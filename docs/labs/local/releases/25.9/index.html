@@ -380,7 +380,7 @@ curl http://localhost:8123/
 <h3>🚨 Important Notes</h3>
 <ul>
 <li>All features verified on ClickHouse 25.9.7.56</li>
-<li><strong>Experimental Features</strong>: Join Reordering and Text Index are experimental in 25.9</li>
+<li><strong>Experimental Features</strong>: Text Index is experimental in 25.9 (<code>SET allow_experimental_full_text_index = 1</code>, as in <code>02-text-index.sql</code>). Join reordering runs with its default <code>query_plan_join_swap_table = 'auto'</code>; the lab sets it to <code>false</code> only for the baseline</li>
 <li><strong>Settings Required</strong>: Experimental features must be enabled with appropriate SET commands</li>
 <li><strong>Performance Testing</strong>: Perform performance tests with actual data scale</li>
 <li><strong>Production Use</strong>: Thorough testing required before production deployment</li>
@@ -747,7 +747,7 @@ curl http://localhost:8123/
 </ol>
 <h3>🚨 중요 참고사항</h3>
 <ul>
-<li><strong>Experimental Features</strong>: Join Reordering과 Text Index는 25.9에서 실험적 기능입니다</li>
+<li><strong>Experimental Features</strong>: Text Index는 25.9에서 실험적 기능입니다(<code>02-text-index.sql</code>처럼 <code>SET allow_experimental_full_text_index = 1</code>). Join reordering은 기본값 <code>query_plan_join_swap_table = 'auto'</code>로 동작하고, 실습은 기준선을 잴 때만 <code>false</code>로 둡니다</li>
 <li><strong>Settings Required</strong>: 실험적 기능은 적절한 SET 명령으로 활성화해야 합니다</li>
 <li><strong>Performance Testing</strong>: 실제 데이터 규모로 성능 테스트를 수행하세요</li>
 <li><strong>Production Use</strong>: 프로덕션 환경에서 사용하기 전에 충분한 테스트를 거쳐야 합니다</li>

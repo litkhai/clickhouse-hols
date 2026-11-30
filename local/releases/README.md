@@ -15,26 +15,26 @@ One directory per ClickHouse release, each a self-contained hands-on lab for tha
 | [26.11](26.11/) | 2026-11-24 | 5 | 26.11.5.8 | `INSERT … RETURNING`, quotas over any profile event, `Vortex` format, adaptive aggregator + parallel `DISTINCT` + radix `uniqExact`, sort-aware `dpsub` join choice |
 | [26.10](26.10/) | 2026-10-22 | 5 | 26.10.3.7 | `LATERAL JOIN` + OUTER joins on any `ON`, function composition and `_` placeholders, `IN` sets spilling to disk, LogsQL dialect, XGBoost dictionary |
 | [26.9](26.9/) | 2026-09-21 | 4 | 26.9.1.1629 | `LIMIT ... AFTER` / `UNTIL`, `keyValuePairs` text index tokenizer, `ZSTD(3)` as the default codec, `CREATE TOKEN` + scoped `GRANTS` |
-| [26.8](26.8/) | 2026-08-30 | 3 | 26.8.2.7 | Pipe operators `|>`, `GROUPS` window frame mode, `japanese` / `chinese` / `icu` tokenizers |
-| [26.7](26.7/) | 2026-07-22 | 3 | 26.7.1 | `EXPLAIN ANALYZE`, `AT TIME ZONE` / `AT LOCAL`, `groupFormat` + `-Tuple` combinator |
-| [26.6](26.6/) | 2026-06-25 | 3 | 26.6.2 | Hypothetical indexes + `EXPLAIN WHATIF`, `ADD ENUM VALUES`, SQL compatibility (`SOME`/`ALL`, `* LIKE`, `ESCAPE`, `date_part`) |
+| [26.8](26.8/) | 2026-08-27 | 3 | 26.8.2.7 | Pipe operators `|>`, `GROUPS` window frame mode, `japanese` / `chinese` / `icu` tokenizers |
+| [26.7](26.7/) | 2026-07-22 | 3 | 26.7.38.18 | `EXPLAIN ANALYZE`, `AT TIME ZONE` / `AT LOCAL`, `groupFormat` + `-Tuple` combinator |
+| [26.6](26.6/) | 2026-06-25 | 3 | 26.6.8.7 | Hypothetical indexes + `EXPLAIN WHATIF`, `ADD ENUM VALUES`, SQL compatibility (`SOME`/`ALL`, `* LIKE`, `ESCAPE`, `date_part`) |
 | [26.5](26.5/) | 2026-05-21 | 3 | 26.5.1.882 | `filesystem()` table function, bare function names + `isPrime`, `tokenizeQuery` / `highlightQuery` |
 | [26.4](26.4/) | 2026-04-30 | 3 | 26.4.3.37 | `NATURAL JOIN` on `VALUES`, array functions, string/text functions |
 | [26.3](26.3/) | 2026-03-26 | 3 | 26.3.12.3 | Materialized CTE, natural sort key, Unicode functions |
 | [26.2](26.2/) | 2026-02-26 | 3 | 26.2.19.43 | `primes()` function, XXH3-128 hash, `system.tokenizers` |
-| [26.1](26.1/) | 2026-01-29 | 3 | 26.1.12.23 | `reverseBySeparator`, text index for arrays, Keeper HTTP API |
-| [25.12](25.12/) | 2025-12-18 | 3 | 25.12.11.4 | HMAC function, Naive Bayes classifier, JOIN order optimization (DPSize) |
+| [26.1](26.1/) | 2026-01-29 | 3 | 26.1.12.23 | `reverseBySeparator`, `tokenbf_v1` skip index on arrays, Keeper HTTP API (concept only) |
+| [25.12](25.12/) | 2025-12-18 | 3 | 25.12.11.4 | HMAC function, Naive Bayes computed in SQL, multi-table JOINs |
 | [25.11](25.11/) | 2025-11-27 | 4 | 25.11.2.24 | `HAVING` without `GROUP BY`, fractional `LIMIT`, Map aggregation, geometry functions |
-| [25.10](25.10/) | 2025-10-30 | 5 | 25.10.7.6 | `QBit` vector search, negative `LIMIT`/`OFFSET`, JOIN improvements, `LIMIT BY ALL`, auto statistics |
+| [25.10](25.10/) | 2025-10-31 | 5 | 25.10.7.6 | Vector distance search on `Array(Float32)`, negative `LIMIT`/`OFFSET`, JOIN improvements, `LIMIT BY ALL`, auto statistics |
 | [25.9](25.9/) | 2025-09-25 | 4 | 25.9.7.56 | Global join reordering, text index, streaming secondary indices, `arrayExcept` |
 | [25.8](25.8/) | 2025-08-28 | 6 | 25.8.28.1 | New Parquet reader, hive partitioning, temp data on S3, `UNION ALL` `_table`, data lake features, MinIO |
 | [25.7](25.7/) | 2025-07-24 | 4 | 25.7.8.71 | SQL `UPDATE`/`DELETE`, `count()` optimization, JOIN performance, bulk `UPDATE` |
 | [25.6](25.6/) | 2025-06-26 | 5 | 25.6.13.41 | `CoalescingMergeTree`, `Time`/`Time64` types, Bech32 encoding, `lag`/`lead`, consistent snapshot |
 | [25.5](25.5/) | 2025-05-22 | 5 | 25.5.11.15 | Vector similarity index, Hive Metastore catalog, implicit table, new functions, geo types in Parquet |
-| [25.4](25.4/) | 2025-04-30 | 3 | 25.4.13.22 | Array Levenshtein distance, `sparseGrams`, `toInterval` and editable database comments |
+| [25.4](25.4/) | 2025-04-22 | 3 | 25.4.13.22 | Array Levenshtein distance, `sparseGrams`, `toInterval` and editable database comments |
 | [25.3](25.3/) | 2025-03-20 | 3 | 25.3.14.14 | New functions (`arraySymmetricDifference`, `keccak256`), query condition cache, `estimateCompressionRatio` |
-| [25.2](25.2/) | 2025-03-07 | 3 | 25.2.2.39 | Parquet Bloom filters, `Backup` database engine, `stringCompare` and the progress formats |
-| [25.1](25.1/) | 2025-02-07 | 3 | 25.1.8.25 | Automatic minmax indices, `Merge` tables unifying schemas as `Variant`, `sequenceMatchEvents` |
+| [25.2](25.2/) | 2025-02-27 | 3 | 25.2.2.39 | Parquet Bloom filters, `Backup` database engine, `stringCompare` and the progress formats |
+| [25.1](25.1/) | 2025-01-28 | 3 | 25.1.8.25 | Automatic minmax indices, `Merge` tables unifying schemas as `Variant`, `sequenceMatchEvents` |
 
 **Verified** names the exact server build every lab in that directory was run
 against, end to end, with zero exceptions. All twenty-three have been. Getting
@@ -94,26 +94,26 @@ ClickHouse 릴리스별로 하나의 디렉토리를 두고, 각 버전의 신�
 | [26.11](26.11/) | 2026-11-24 | 5 | 26.11.5.8 | `INSERT … RETURNING`, 임의의 profile event 쿼터, `Vortex` 포맷, adaptive aggregator·병렬 `DISTINCT`·radix `uniqExact`, 정렬 순서를 보는 `dpsub` 조인 선택 |
 | [26.10](26.10/) | 2026-10-22 | 5 | 26.10.3.7 | `LATERAL JOIN` + 임의 `ON`의 OUTER 조인, 함수 합성과 `_` 플레이스홀더, `IN` 집합 디스크 스필, LogsQL 방언, XGBoost 딕셔너리 |
 | [26.9](26.9/) | 2026-09-21 | 4 | 26.9.1.1629 | `LIMIT ... AFTER` / `UNTIL`, `keyValuePairs` 텍스트 인덱스 토크나이저, 기본 코덱 `ZSTD(3)`, `CREATE TOKEN` + 범위 제한 `GRANTS` |
-| [26.8](26.8/) | 2026-08-30 | 3 | 26.8.2.7 | 파이프 연산자 `|>`, `GROUPS` 윈도우 프레임, `japanese`·`chinese`·`icu` 토크나이저 |
-| [26.7](26.7/) | 2026-07-22 | 3 | 26.7.1 | `EXPLAIN ANALYZE`, `AT TIME ZONE` / `AT LOCAL`, `groupFormat` + `-Tuple` 조합자 |
-| [26.6](26.6/) | 2026-06-25 | 3 | 26.6.2 | 가상 인덱스 + `EXPLAIN WHATIF`, `ADD ENUM VALUES`, SQL 호환성 (`SOME`/`ALL`, `* LIKE`, `ESCAPE`, `date_part`) |
+| [26.8](26.8/) | 2026-08-27 | 3 | 26.8.2.7 | 파이프 연산자 `|>`, `GROUPS` 윈도우 프레임, `japanese`·`chinese`·`icu` 토크나이저 |
+| [26.7](26.7/) | 2026-07-22 | 3 | 26.7.38.18 | `EXPLAIN ANALYZE`, `AT TIME ZONE` / `AT LOCAL`, `groupFormat` + `-Tuple` 조합자 |
+| [26.6](26.6/) | 2026-06-25 | 3 | 26.6.8.7 | 가상 인덱스 + `EXPLAIN WHATIF`, `ADD ENUM VALUES`, SQL 호환성 (`SOME`/`ALL`, `* LIKE`, `ESCAPE`, `date_part`) |
 | [26.5](26.5/) | 2026-05-21 | 3 | 26.5.1.882 | `filesystem()` 테이블 함수, 베어 함수 이름 + `isPrime`, `tokenizeQuery` / `highlightQuery` |
 | [26.4](26.4/) | 2026-04-30 | 3 | 26.4.3.37 | `VALUES`에 대한 `NATURAL JOIN`, 배열 함수, 문자열/텍스트 함수 |
 | [26.3](26.3/) | 2026-03-26 | 3 | 26.3.12.3 | 구체화 CTE, 자연 정렬 키, 유니코드 함수 |
 | [26.2](26.2/) | 2026-02-26 | 3 | 26.2.19.43 | `primes()` 함수, XXH3-128 해시, `system.tokenizers` |
-| [26.1](26.1/) | 2026-01-29 | 3 | 26.1.12.23 | `reverseBySeparator`, 배열 텍스트 인덱스, Keeper HTTP API |
-| [25.12](25.12/) | 2025-12-18 | 3 | 25.12.11.4 | HMAC 함수, 나이브 베이즈 분류기, JOIN 순서 최적화 (DPSize) |
+| [26.1](26.1/) | 2026-01-29 | 3 | 26.1.12.23 | `reverseBySeparator`, 배열의 `tokenbf_v1` 스킵 인덱스, Keeper HTTP API (개념만) |
+| [25.12](25.12/) | 2025-12-18 | 3 | 25.12.11.4 | HMAC 함수, SQL로 계산한 나이브 베이즈, 다중 테이블 JOIN |
 | [25.11](25.11/) | 2025-11-27 | 4 | 25.11.2.24 | `GROUP BY` 없는 `HAVING`, 소수 `LIMIT`, Map 집계, 기하 함수 |
-| [25.10](25.10/) | 2025-10-30 | 5 | 25.10.7.6 | `QBit` 벡터 검색, 음수 `LIMIT`/`OFFSET`, JOIN 개선, `LIMIT BY ALL`, 자동 통계 |
+| [25.10](25.10/) | 2025-10-31 | 5 | 25.10.7.6 | `Array(Float32)` 벡터 거리 검색, 음수 `LIMIT`/`OFFSET`, JOIN 개선, `LIMIT BY ALL`, 자동 통계 |
 | [25.9](25.9/) | 2025-09-25 | 4 | 25.9.7.56 | 전역 조인 재정렬, 텍스트 인덱스, 스트리밍 보조 인덱스, `arrayExcept` |
 | [25.8](25.8/) | 2025-08-28 | 6 | 25.8.28.1 | 신규 Parquet 리더, hive 파티셔닝, S3 임시 데이터, `UNION ALL` `_table`, 데이터 레이크, MinIO |
 | [25.7](25.7/) | 2025-07-24 | 4 | 25.7.8.71 | SQL `UPDATE`/`DELETE`, `count()` 최적화, JOIN 성능, 대량 `UPDATE` |
 | [25.6](25.6/) | 2025-06-26 | 5 | 25.6.13.41 | `CoalescingMergeTree`, `Time`/`Time64` 타입, Bech32 인코딩, `lag`/`lead`, 일관된 스냅샷 |
 | [25.5](25.5/) | 2025-05-22 | 5 | 25.5.11.15 | 벡터 유사도 인덱스, Hive Metastore 카탈로그, 암시적 테이블, 신규 함수, Parquet 지오 타입 |
-| [25.4](25.4/) | 2025-04-30 | 3 | 25.4.13.22 | 배열 Levenshtein 거리, `sparseGrams`, `toInterval`과 수정 가능한 DB 코멘트 |
+| [25.4](25.4/) | 2025-04-22 | 3 | 25.4.13.22 | 배열 Levenshtein 거리, `sparseGrams`, `toInterval`과 수정 가능한 DB 코멘트 |
 | [25.3](25.3/) | 2025-03-20 | 3 | 25.3.14.14 | 신규 함수(`arraySymmetricDifference`, `keccak256`), 쿼리 조건 캐시, `estimateCompressionRatio` |
-| [25.2](25.2/) | 2025-03-07 | 3 | 25.2.2.39 | Parquet Bloom 필터, `Backup` 데이터베이스 엔진, `stringCompare`와 진행 포맷 |
-| [25.1](25.1/) | 2025-02-07 | 3 | 25.1.8.25 | 자동 minmax 인덱스, `Merge` 테이블의 `Variant` 스키마 통합, `sequenceMatchEvents` |
+| [25.2](25.2/) | 2025-02-27 | 3 | 25.2.2.39 | Parquet Bloom 필터, `Backup` 데이터베이스 엔진, `stringCompare`와 진행 포맷 |
+| [25.1](25.1/) | 2025-01-28 | 3 | 25.1.8.25 | 자동 minmax 인덱스, `Merge` 테이블의 `Variant` 스키마 통합, `sequenceMatchEvents` |
 
 **검증**은 해당 디렉토리의 모든 랩을 예외 0으로 끝까지 실행해 본 정확한 서버
 빌드입니다. 23개 전부 검증했습니다. 그 과정에서 11개를 고쳐야 했는데, 존재하지

@@ -80,7 +80,7 @@
         </tr>
         <tr data-kw="ai_function_ ai_function_max_api_calls_per_query ai_function_text_default_credentials aiapicalls aifilter aiinputtokens aioutputtokens airedact airowsskipped aisimilarity all anthropic_api_key between bigquery collection current database date32 example.com explain extend following formatqueryfromjson functions.mdx functions.sh groups handler hidden iejoin ko_kr log_comment lts materializedpostgresql max_api_calls_per_query max_insert_threads multipoint named nothas otel_traces parsequerytojson postgresql preceding profileevents query_log range redacted remote_url_allow_hosts row rows splitbystring syntax system.named_collections system.query_log system.settings system.text_log system.tokenizers throw_on_quota_exceeded union update">
           <td><a class="ver" href="labs/local/releases/26.8/index.html">26.8</a></td>
-          <td class="num">2026-08-30</td>
+          <td class="num">2026-08-27</td>
           <td class="num">3</td>
           <td><span class="badge ok">26.8.2.7</span></td>
           <td><span class="en">Pipe operators <code>|&gt;</code>, <code>GROUPS</code> window frame mode, <code>japanese</code> / <code>chinese</code> / <code>icu</code> tokenizers</span><span class="ko">파이프 연산자 <code>|&gt;</code>, <code>GROUPS</code> 윈도우 프레임, <code>japanese</code>·<code>chinese</code>·<code>icu</code> 토크나이저</span></td>
@@ -89,14 +89,14 @@
           <td><a class="ver" href="labs/local/releases/26.7/index.html">26.7</a></td>
           <td class="num">2026-07-22</td>
           <td class="num">3</td>
-          <td><span class="badge ok">26.7.1</span></td>
+          <td><span class="badge ok">26.7.38.18</span></td>
           <td><span class="en"><code>EXPLAIN ANALYZE</code>, <code>AT TIME ZONE</code> / <code>AT LOCAL</code>, <code>groupFormat</code> + <code>-Tuple</code> combinator</span><span class="ko"><code>EXPLAIN ANALYZE</code>, <code>AT TIME ZONE</code> / <code>AT LOCAL</code>, <code>groupFormat</code> + <code>-Tuple</code> 조합자</span></td>
         </tr>
         <tr data-kw="add aiembed all apply argmax argmin arrayall arrayexists bloom_filter column columns date_part depends dequantizeint8tobfloat16 dim_ enum enum16 enum8 enum_col escape except explain extract geojson http hypothetical ilike index indexes.sql listen lowcardinality materialize max_by memory min_by modify mvtboundingbox mvtencode mvtencodegeom not_applicable png quantizebfloat16toint8 refresh regexp_substr reservation resource show skip_ratio some start stop stream system system.data_skipping_indices system.documentation system.hypothetical_indexes tcp tostring ts_ whatif">
           <td><a class="ver" href="labs/local/releases/26.6/index.html">26.6</a></td>
           <td class="num">2026-06-25</td>
           <td class="num">3</td>
-          <td><span class="badge ok">26.6.2</span></td>
+          <td><span class="badge ok">26.6.8.7</span></td>
           <td><span class="en">Hypothetical indexes + <code>EXPLAIN WHATIF</code>, <code>ADD ENUM VALUES</code>, SQL compatibility (<code>SOME</code>/<code>ALL</code>, <code>* LIKE</code>, <code>ESCAPE</code>, <code>date_part</code>)</span><span class="ko">가상 인덱스 + <code>EXPLAIN WHATIF</code>, <code>ADD ENUM VALUES</code>, SQL 호환성 (<code>SOME</code>/<code>ALL</code>, <code>* LIKE</code>, <code>ESCAPE</code>, <code>date_part</code>)</span></td>
         </tr>
         <tr data-kw="array arraycount arrayfilter arraymap arraysum avroconfluent describe deterministic function groupconcat highlightquery isprime isprobableprime join json_exists json_query json_value materialized max_bytes_ratio_before_external_join modification_time pause play.html prettyprintjson query_cache_for_subqueries regexp_instr regexpinstr regexpposition replace string_agg system system.zookeeper_watches t.1 t.2 token_type tokenizequery uint128 uint256 uint64 url url_base use_query_cache user_files user_files_path view">
@@ -127,19 +127,19 @@
           <td><span class="badge ok">26.2.19.43</span></td>
           <td><span class="en"><code>primes()</code> function, XXH3-128 hash, <code>system.tokenizers</code></span><span class="ko"><code>primes()</code> 함수, XXH3-128 해시, <code>system.tokenizers</code></span></td>
         </tr>
-        <tr data-kw="api http reversebyseparator">
+        <tr data-kw="api feature_flags http index mergetree replicatedmergetree reversebyseparator system.tables tokenbf_v1 type">
           <td><a class="ver" href="labs/local/releases/26.1/index.html">26.1</a></td>
           <td class="num">2026-01-29</td>
           <td class="num">3</td>
           <td><span class="badge ok">26.1.12.23</span></td>
-          <td><span class="en"><code>reverseBySeparator</code>, text index for arrays, Keeper HTTP API</span><span class="ko"><code>reverseBySeparator</code>, 배열 텍스트 인덱스, Keeper HTTP API</span></td>
+          <td><span class="en"><code>reverseBySeparator</code>, <code>tokenbf_v1</code> skip index on arrays, Keeper HTTP API (concept only)</span><span class="ko"><code>reverseBySeparator</code>, 배열의 <code>tokenbf_v1</code> 스킵 인덱스, Keeper HTTP API (개념만)</span></td>
         </tr>
-        <tr data-kw="hmac join sha256">
+        <tr data-kw="countif hmac join naivebayesclassifier sha256">
           <td><a class="ver" href="labs/local/releases/25.12/index.html">25.12</a></td>
           <td class="num">2025-12-18</td>
           <td class="num">3</td>
           <td><span class="badge ok">25.12.11.4</span></td>
-          <td><span class="en">HMAC function, Naive Bayes classifier, JOIN order optimization (DPSize)</span><span class="ko">HMAC 함수, 나이브 베이즈 분류기, JOIN 순서 최적화 (DPSize)</span></td>
+          <td><span class="en">HMAC function, Naive Bayes computed in SQL, multi-table JOINs</span><span class="ko">HMAC 함수, SQL로 계산한 나이브 베이즈, 다중 테이블 JOIN</span></td>
         </tr>
         <tr data-kw="arrayremove cume_dist execute flipcoordinates geodistance geohashencode having into_outfile_create_parent_directories lat1 lat2 lon1 lon2 map_column mapadd mapsubtract naivebayesclassifier offset point readwkt readwktpoint readwktpolygon replace summap system.unicode">
           <td><a class="ver" href="labs/local/releases/25.11/index.html">25.11</a></td>
@@ -148,14 +148,14 @@
           <td><span class="badge ok">25.11.2.24</span></td>
           <td><span class="en"><code>HAVING</code> without <code>GROUP BY</code>, fractional <code>LIMIT</code>, Map aggregation, geometry functions</span><span class="ko"><code>GROUP BY</code> 없는 <code>HAVING</code>, 소수 <code>LIMIT</code>, Map 집계, 기하 함수</span></td>
         </tr>
-        <tr data-kw="all auto_statistics_types endswith join naivebayesclassifier offset qbit quantileprometheushistogram reconnect sparse_gram startswith studentttestonesample system zookeeper">
+        <tr data-kw="all auto_statistics_types cosinedistance endswith float32 join l2distance naivebayesclassifier offset qbit quantileprometheushistogram reconnect sparse_gram startswith studentttestonesample system zookeeper">
           <td><a class="ver" href="labs/local/releases/25.10/index.html">25.10</a></td>
-          <td class="num">2025-10-30</td>
+          <td class="num">2025-10-31</td>
           <td class="num">5</td>
           <td><span class="badge ok">25.10.7.6</span></td>
-          <td><span class="en"><code>QBit</code> vector search, negative <code>LIMIT</code>/<code>OFFSET</code>, JOIN improvements, <code>LIMIT BY ALL</code>, auto statistics</span><span class="ko"><code>QBit</code> 벡터 검색, 음수 <code>LIMIT</code>/<code>OFFSET</code>, JOIN 개선, <code>LIMIT BY ALL</code>, 자동 통계</span></td>
+          <td><span class="en">Vector distance search on <code>Array(Float32)</code>, negative <code>LIMIT</code>/<code>OFFSET</code>, JOIN improvements, <code>LIMIT BY ALL</code>, auto statistics</span><span class="ko"><code>Array(Float32)</code> 벡터 거리 검색, 음수 <code>LIMIT</code>/<code>OFFSET</code>, JOIN 개선, <code>LIMIT BY ALL</code>, 자동 통계</span></td>
         </tr>
-        <tr data-kw="arrayexcept describe_compact_output intelligent_tiering query_plan_join_swap_table setup.sh update use_skip_indexes_on_data_read">
+        <tr data-kw="allow_experimental_full_text_index arrayexcept describe_compact_output index.sql intelligent_tiering query_plan_join_swap_table setup.sh update use_skip_indexes_on_data_read">
           <td><a class="ver" href="labs/local/releases/25.9/index.html">25.9</a></td>
           <td class="num">2025-09-25</td>
           <td class="num">4</td>
@@ -192,7 +192,7 @@
         </tr>
         <tr data-kw="analytics_marts arraylevenshteindistance arraylevenshteindistanceweighted arraymap arraysimilarity bind_host checkout_v2 comment database deltalakeazure deltalakes3 editdistance explain hasall icebergmetadatafilescache ilike illegal_type_of_argument interval modify multiif ngrambf_v1 no_common_type serialize_query_plan sparsegrams sparsegramshashes sparsegramsutf8 system.databases tointerval tokenbf_v1 unit_ unit_column use_skip_indexes utf8">
           <td><a class="ver" href="labs/local/releases/25.4/index.html">25.4</a></td>
-          <td class="num">2025-04-30</td>
+          <td class="num">2025-04-22</td>
           <td class="num">3</td>
           <td><span class="badge ok">25.4.13.22</span></td>
           <td><span class="en">Array Levenshtein distance, <code>sparseGrams</code>, <code>toInterval</code> and editable database comments</span><span class="ko">배열 Levenshtein 거리, <code>sparseGrams</code>, <code>toInterval</code>과 수정 가능한 DB 코멘트</span></td>
@@ -206,14 +206,14 @@
         </tr>
         <tr data-kw="backup backup_already_exists backups.allowed_path bad_arguments bits_per_value database elapsed_ns initial_query_start_time initialquerystarttime input_format_parquet_bloom_filter_push_down jsoncompacteachrowwithprogress jsoncompactstringseachrowwithprogress multiif output_format_parquet_bloom_filter_bits_per_value output_format_parquet_write_bloom_filter read_rows snapshot_v1 stringcompare system.formats system.latency_buckets total_rows_to_read user_files">
           <td><a class="ver" href="labs/local/releases/25.2/index.html">25.2</a></td>
-          <td class="num">2025-03-07</td>
+          <td class="num">2025-02-27</td>
           <td class="num">3</td>
           <td><span class="badge ok">25.2.2.39</span></td>
           <td><span class="en">Parquet Bloom filters, <code>Backup</code> database engine, <code>stringCompare</code> and the progress formats</span><span class="ko">Parquet Bloom 필터, <code>Backup</code> 데이터베이스 엔진, <code>stringCompare</code>와 진행 포맷</span></td>
         </tr>
         <tr data-kw="add add_minmax_index_for_numeric_columns add_minmax_index_for_string_columns arraynormalizedgini auto_minmax_index_ cond1 current_query_id currentqueryid explain generateserialid index materialize minmax modify no_elements_in_config normalized_gini perfect_gini readonly_setting sequencematch sequencematchevents setting system.azure_queue system.data_skipping_indices system.query_log tostring uint32 user_id variantelement varianttype">
           <td><a class="ver" href="labs/local/releases/25.1/index.html">25.1</a></td>
-          <td class="num">2025-02-07</td>
+          <td class="num">2025-01-28</td>
           <td class="num">3</td>
           <td><span class="badge ok">25.1.8.25</span></td>
           <td><span class="en">Automatic minmax indices, <code>Merge</code> tables unifying schemas as <code>Variant</code>, <code>sequenceMatchEvents</code></span><span class="ko">자동 minmax 인덱스, <code>Merge</code> 테이블의 <code>Variant</code> 스키마 통합, <code>sequenceMatchEvents</code></span></td>
@@ -234,7 +234,7 @@
             <a href="labs/local/oss-docker/index.html"><code>local/oss-docker</code></a>
             <p><span class="en">ClickHouse OSS on Docker (macOS, Linux); <code>set.sh &lt;version&gt;</code> switches versions and every release lab builds on it</span><span class="ko">Docker 기반 ClickHouse OSS (macOS·Linux). <code>set.sh &lt;버전&gt;</code>으로 버전을 전환하며, 모든 릴리스 랩이 이 환경을 사용</span></p>
           </li>
-          <li data-kw="add after all analyze arrayexcept arraysymmetricdifference coalescingmergetree date_part delete distinct enum escape estimatecompressionratio explain grants groupformat groups having highlightquery isprime join keccak256 keyvaluepairs lateral local natural offset outer qbit readme.md returning reversebyseparator sequencematchevents set.sh setup.sh some sparsegrams start.sh stringcompare system.tokenizers time time64 tointerval token tokenizequery union uniqexact until update verify_release_lab.sh whatif zone zstd">
+          <li data-kw="add after all analyze arrayexcept arraysymmetricdifference coalescingmergetree date_part delete distinct enum escape estimatecompressionratio explain float32 grants groupformat groups having highlightquery isprime join keccak256 keyvaluepairs lateral local natural offset outer readme.md returning reversebyseparator sequencematchevents set.sh setup.sh some sparsegrams start.sh stringcompare system.tokenizers time time64 tointerval token tokenbf_v1 tokenizequery union uniqexact until update verify_release_lab.sh whatif zone zstd">
             <a href="labs/local/releases/index.html"><code>local/releases</code></a>
             <p><span class="en"><strong>23 per-release feature labs, 25.1 → 26.11</strong> — one directory per release, each with runnable SQL for that version&#x27;s new features. All 23 have been executed against their own server build; the <a href="labs/local/releases/index.html">index</a> records which</span><span class="ko"><strong>릴리스별 기능 랩 23개, 25.1 → 26.11</strong> — 릴리스마다 디렉토리 하나, 해당 버전 신기능의 실행 가능한 SQL 포함. 23개 모두 해당 서버 빌드에서 실제 실행 검증했으며, 빌드 번호는 <a href="labs/local/releases/index.html">인덱스</a>에 표기</span></p>
           </li>

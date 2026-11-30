@@ -6,7 +6,7 @@
 
 ## English
 
-A hands-on laboratory for learning and testing ClickHouse 25.4 new features. This directory focuses on verified and working features newly added in ClickHouse 25.4 (released 2025-04-30).
+A hands-on laboratory for learning and testing ClickHouse 25.4 new features. This directory focuses on verified and working features newly added in ClickHouse 25.4 (released 2025-04-22).
 
 ### 📋 Overview
 
@@ -204,7 +204,7 @@ For questions, see the main [clickhouse-hols README](../../../README.md).
 
 ## 한국어
 
-ClickHouse 25.4 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 4월 30일 출시된 ClickHouse 25.4에서 검증된 작동 기능에 집중합니다.
+ClickHouse 25.4 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 4월 22일 출시된 ClickHouse 25.4에서 검증된 작동 기능에 집중합니다.
 
 ### 📋 개요
 

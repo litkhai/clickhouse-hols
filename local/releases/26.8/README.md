@@ -6,7 +6,7 @@
 
 ## English
 
-**Released 2026-08-30 · LTS · verified here against 26.8.2.7**
+**Released 2026-08-27 · LTS · verified here against 26.8.2.7**
 
 26.8 is an LTS release and a large one — the changelog runs to 21 backward
 incompatible changes, 46 new features and 89 performance improvements. This lab
@@ -353,7 +353,7 @@ so the version at the top of this page is unchanged.
 
 ## 한국어
 
-**2026-08-30 릴리스 · LTS · 여기서는 26.8.2.7로 검증**
+**2026-08-27 릴리스 · LTS · 여기서는 26.8.2.7로 검증**
 
 26.8은 LTS이고 규모가 큽니다 — changelog에 하위 호환성 변경 21개, 신기능 46개,
 성능 개선 89개가 있습니다. 이 랩은 그중 **컨테이너 하나에서 눈으로 확인할 수

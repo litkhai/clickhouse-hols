@@ -41,12 +41,12 @@
 <blockquote>
 <p><strong>Related notes</strong> (Korean): <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-join/">ClickHouse에서의 JOIN 기능 발전 연대기</a> · <a href="https://clickhouse.litkhai.dev/articles/feature/clickhouse-26-2-qbit/">ClickHouse 26.2 QBit: 쿼리 시점에 정밀도를 고르는 벡터 데이터 타입</a></p>
 </blockquote>
-<p>A hands-on laboratory for learning and testing ClickHouse 25.10 new features. This directory focuses on verified and working features newly added in ClickHouse 25.10 (released 2025-10-30).</p>
+<p>A hands-on laboratory for learning and testing ClickHouse 25.10 new features. This directory focuses on verified and working features newly added in ClickHouse 25.10 (released 2025-10-31).</p>
 <h3>📋 Overview</h3>
 <p>ClickHouse 25.10 includes JOIN performance improvements, new data types for vector search, and several query convenience enhancements.</p>
 <h3>🎯 Key Features</h3>
 <ol>
-<li><strong>QBit Data Type</strong> - New data type for vector search</li>
+<li><strong>Vector Distance Search</strong> - L2/cosine distance search on <code>Array(Float32)</code> (the <code>QBit</code> type itself is not exercised by this lab)</li>
 <li><strong>Negative LIMIT/OFFSET</strong> - Reverse lookup using negative values</li>
 <li><strong>JOIN Improvements</strong> - Lazy materialization, filter push-down, automatic condition derivation</li>
 <li><strong>LIMIT BY ALL</strong> - New syntax for per-group record limiting</li>
@@ -81,10 +81,10 @@ cd ../releases/25.10
 source 01-qbit-vector-search.sql
 </code></pre>
 <h3>📚 Feature Details</h3>
-<h4>1. QBit Vector Search (01-qbit-vector-search)</h4>
-<p><strong>New Feature:</strong> Efficient vector search through QBit data type</p>
+<h4>1. Vector Distance Search (01-qbit-vector-search)</h4>
+<p><strong>What it runs:</strong> Vector distance search on an <code>Array(Float32)</code> column. The file name says <code>qbit</code>, but the SQL has no <code>QBit</code> column; the <code>QBit</code> type itself is not exercised by this lab.</p>
 <p><strong>Test Content:</strong>
-- QBit data type creation and usage
+- Table with an <code>Array(Float32)</code> embedding column (no <code>QBit</code> type)
 - L2 Distance (Euclidean distance) calculation
 - Cosine Distance calculation
 - Similarity search and vector operations</p>
@@ -94,9 +94,9 @@ source 01-qbit-vector-search.sql
 cat 01-qbit-vector-search.sql | docker exec -i clickhouse-25-10 clickhouse-client --multiline --multiquery
 </code></pre>
 <p><strong>Key Learning Points:</strong>
-- Vector embedding storage and search
-- Similarity calculation using distance functions
-- Memory-efficient vector storage</p>
+- Vector embedding storage and search with <code>Array(Float32)</code>
+- Similarity calculation using <code>L2Distance</code> / <code>cosineDistance</code>
+- <code>QBit</code> (quantised vector storage) is not covered here</p>
 <hr />
 <h4>2. Negative LIMIT/OFFSET (02-negative-limit-offset)</h4>
 <p><strong>New Feature:</strong> Support for negative values in LIMIT and OFFSET</p>
@@ -190,8 +190,8 @@ docker logs clickhouse-25-10
 <pre><code>25.10/
 ├── README.md                      # This document
 ├── 00-setup.sh                    # ClickHouse 25.10 installation script
-├── 01-qbit-vector-search.sh       # QBit vector search test execution
-├── 01-qbit-vector-search.sql      # QBit vector search SQL
+├── 01-qbit-vector-search.sh       # Vector distance search test execution (Array(Float32), no QBit)
+├── 01-qbit-vector-search.sql      # Vector distance search SQL (Array(Float32), no QBit)
 ├── 02-negative-limit-offset.sh    # Negative LIMIT/OFFSET test execution
 ├── 02-negative-limit-offset.sql   # Negative LIMIT/OFFSET SQL
 ├── 03-join-improvements.sh        # JOIN improvements test execution
@@ -267,12 +267,12 @@ docker logs clickhouse-25-10
   <div class="readme ko"><blockquote>
 <p><strong>관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-join/">ClickHouse에서의 JOIN 기능 발전 연대기</a> · <a href="https://clickhouse.litkhai.dev/articles/feature/clickhouse-26-2-qbit/">ClickHouse 26.2 QBit: 쿼리 시점에 정밀도를 고르는 벡터 데이터 타입</a></p>
 </blockquote>
-<p>ClickHouse 25.10 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 10월 30일 출시된 ClickHouse 25.10에서 새롭게 추가된 기능들을 실습하고 반복 학습할 수 있도록 구성되어 있습니다.</p>
+<p>ClickHouse 25.10 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 10월 31일 출시된 ClickHouse 25.10에서 새롭게 추가된 기능들을 실습하고 반복 학습할 수 있도록 구성되어 있습니다.</p>
 <h3>📋 개요</h3>
 <p>ClickHouse 25.10은 JOIN 성능 개선, 벡터 검색을 위한 새로운 데이터 타입, 그리고 쿼리 편의성을 높이는 여러 기능들을 포함합니다.</p>
 <h3>🎯 주요 기능</h3>
 <ol>
-<li><strong>QBit Data Type</strong> - 벡터 검색을 위한 새로운 데이터 타입</li>
+<li><strong>Vector Distance Search</strong> - <code>Array(Float32)</code> 위의 L2/cosine 거리 검색 (<code>QBit</code> 타입 자체는 이 랩에서 사용하지 않음)</li>
 <li><strong>Negative LIMIT/OFFSET</strong> - 음수 값을 사용한 역방향 조회</li>
 <li><strong>JOIN Improvements</strong> - Lazy materialization, filter push-down, 자동 조건 유도</li>
 <li><strong>LIMIT BY ALL</strong> - 그룹별 레코드 제한을 위한 새로운 문법</li>
@@ -307,10 +307,10 @@ cd ../releases/25.10
 source 01-qbit-vector-search.sql
 </code></pre>
 <h3>📚 기능 상세</h3>
-<h4>1. QBit Vector Search (01-qbit-vector-search)</h4>
-<p><strong>새로운 기능:</strong> QBit 데이터 타입을 통한 효율적인 벡터 검색</p>
+<h4>1. Vector Distance Search (01-qbit-vector-search)</h4>
+<p><strong>실행 내용:</strong> <code>Array(Float32)</code> 컬럼에 대한 벡터 거리 검색. 파일 이름에는 <code>qbit</code>가 있지만 SQL에 <code>QBit</code> 컬럼은 없으며, <code>QBit</code> 타입 자체는 이 랩에서 사용하지 않습니다.</p>
 <p><strong>테스트 내용:</strong>
-- QBit 데이터 타입 생성 및 사용
+- <code>Array(Float32)</code> 임베딩 컬럼이 있는 테이블 (<code>QBit</code> 타입 아님)
 - L2 Distance (유클리드 거리) 계산
 - Cosine Distance 계산
 - 유사도 검색 및 벡터 연산</p>
@@ -320,9 +320,9 @@ source 01-qbit-vector-search.sql
 cat 01-qbit-vector-search.sql | docker exec -i clickhouse-25-10 clickhouse-client --multiline --multiquery
 </code></pre>
 <p><strong>주요 학습 포인트:</strong>
-- 벡터 임베딩 저장 및 검색
-- 거리 함수를 이용한 유사도 계산
-- 메모리 효율적인 벡터 저장</p>
+- <code>Array(Float32)</code>를 이용한 벡터 임베딩 저장 및 검색
+- <code>L2Distance</code> / <code>cosineDistance</code>를 이용한 유사도 계산
+- <code>QBit</code>(양자화 벡터 저장)는 여기서 다루지 않음</p>
 <hr />
 <h4>2. Negative LIMIT/OFFSET (02-negative-limit-offset)</h4>
 <p><strong>새로운 기능:</strong> LIMIT과 OFFSET에 음수 값 사용 지원</p>
@@ -416,8 +416,8 @@ docker logs clickhouse-25-10
 <pre><code>25.10/
 ├── README.md                      # 이 문서
 ├── 00-setup.sh                    # ClickHouse 25.10 설치 스크립트
-├── 01-qbit-vector-search.sh       # QBit 벡터 검색 테스트 실행
-├── 01-qbit-vector-search.sql      # QBit 벡터 검색 SQL
+├── 01-qbit-vector-search.sh       # 벡터 거리 검색 테스트 실행 (Array(Float32), QBit 아님)
+├── 01-qbit-vector-search.sql      # 벡터 거리 검색 SQL (Array(Float32), QBit 아님)
 ├── 02-negative-limit-offset.sh    # Negative LIMIT/OFFSET 테스트 실행
 ├── 02-negative-limit-offset.sql   # Negative LIMIT/OFFSET SQL
 ├── 03-join-improvements.sh        # JOIN 개선 테스트 실행

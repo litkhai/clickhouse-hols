@@ -17,7 +17,7 @@ ClickHouse 26.1 includes significant enhancements in data management, text searc
 ### 🎯 Key Features
 
 1. **reverseBySeparator Function** - New string function for flexible text manipulation
-2. **Text Index for Array Columns** - Full-text search capabilities extended to arrays
+2. **tokenbf_v1 Skip Index on Array Columns** - Bloom-filter skip index on array/string data (the 26.1 `text` index type is not used)
 3. **HTTP API for ClickHouse Keeper** - Built-in web UI and REST API for keeper monitoring
 4. **DeltaLake Deletion Vectors** - Efficient row-level deletion support for data lakes
 
@@ -77,7 +77,7 @@ cat 01-reverse-by-separator.sql | docker exec -i clickhouse-26-1 clickhouse-clie
 ```
 
 **Key Learning Points:**
-- `reverseBySeparator(separator, string)` reverses substring order
+- `reverseBySeparator(string, separator)` reverses substring order
 - Useful for path normalization and format conversion
 - Works with any string separator (/, ., -, etc.)
 - Preserves empty segments in the string
@@ -96,12 +96,12 @@ cat 01-reverse-by-separator.sql | docker exec -i clickhouse-26-1 clickhouse-clie
 
 ---
 
-#### 2. Text Index for Array Columns (02-text-index-arrays)
+#### 2. tokenbf_v1 Skip Index on Array Columns (02-text-index-arrays)
 
-**New Feature:** Text indexing capabilities extended to support Array data types for full-text search
+**What it runs:** A `tokenbf_v1` bloom-filter skip index on array/string data. The file name says `text-index`, but the 26.1 `text` index type is not used by this lab.
 
 **Test Content:**
-- Creating text indexes on Array(String) columns
+- Creating a `tokenbf_v1` skip index on an Array(String) column
 - Multi-keyword search in arrays
 - Tag and category search optimization
 - Product feature search
@@ -114,12 +114,9 @@ cat 01-reverse-by-separator.sql | docker exec -i clickhouse-26-1 clickhouse-clie
 ```
 
 **Key Learning Points:**
-- Text indexes now work on `Array(String)` columns
-- Significantly improves search performance on array data
-- Uses same syntax as regular text indexes
-- Supports various tokenizers (ngrams, tokens, etc.)
-- Can index tags, categories, and multi-value fields
-- Reduces query latency for array searches
+- `tokenbf_v1(256, 3, 0)` bloom-filter skip index on an array column (`INDEX ... TYPE tokenbf_v1`)
+- Compared against a table without the index
+- The 26.1 `text` index type is not used
 
 **Use Cases:**
 - Product tag and category search
@@ -135,14 +132,13 @@ cat 01-reverse-by-separator.sql | docker exec -i clickhouse-26-1 clickhouse-clie
 
 #### 3. HTTP API for ClickHouse Keeper (03-keeper-http-api)
 
-**New Feature:** Built-in HTTP API and embedded web interface for ClickHouse Keeper monitoring and management
+**What it shows:** The configuration and concept of Keeper's built-in HTTP API and web UI only. The lab sends no request to Keeper's HTTP port and does not call the API (Keeper may not run on a single node); the endpoints are listed as text and `curl` examples.
 
 **Test Content:**
-- Accessing Keeper status via HTTP API
-- Querying cluster configuration
-- Monitoring keeper metrics
-- Inspecting znode data
-- Health check endpoints
+- Listing Keeper HTTP API endpoints (`/status`, `/config`, `/metrics`, `/state`, `/feature_flags`) as text with `curl` examples (no request is sent)
+- Showing the new `rcfg` four-letter command as text
+- Listing Keeper-related system tables from `system.tables`
+- A `ReplicatedMergeTree` definition shown as a comment; on a single node the lab creates a plain `MergeTree` instead
 - Web UI exploration
 
 **Execute:**
@@ -207,8 +203,8 @@ docker logs clickhouse-26-1
 ├── 00-setup.sh                      # ClickHouse 26.1 installation script
 ├── 01-reverse-by-separator.sh       # reverseBySeparator function test
 ├── 01-reverse-by-separator.sql      # reverseBySeparator SQL
-├── 02-text-index-arrays.sh          # Text index for arrays test
-├── 02-text-index-arrays.sql         # Text index for arrays SQL
+├── 02-text-index-arrays.sh          # tokenbf_v1 skip index on arrays test
+├── 02-text-index-arrays.sql         # tokenbf_v1 skip index on arrays SQL
 ├── 03-keeper-http-api.sh            # Keeper HTTP API test
 └── 03-keeper-http-api.sql           # Keeper HTTP API SQL
 ```
@@ -218,15 +214,15 @@ docker logs clickhouse-26-1
 #### For Beginners
 1. **00-setup.sh** - Understand environment setup
 2. **01-reverse-by-separator** - Learn new string manipulation functions
-3. **02-text-index-arrays** - Introduction to full-text search on arrays
+3. **02-text-index-arrays** - Introduction to tokenbf_v1 skip indexes on arrays
 
 #### For Intermediate Users
 1. **03-keeper-http-api** - Explore keeper management and monitoring
-2. Build search features with text indexes on arrays
+2. Build search features with skip indexes on arrays
 3. Integrate string functions into data processing pipelines
 
 #### For Advanced Users
-- Apply text indexes to production array columns
+- Apply skip indexes to production array columns
 - Build keeper monitoring dashboards
 - Performance optimization with new features
 - Integrate keeper API with external monitoring systems
@@ -288,7 +284,7 @@ ClickHouse 26.1은 데이터 관리, 텍스트 검색 기능, keeper 운영 및 
 ### 🎯 주요 기능
 
 1. **reverseBySeparator Function** - 유연한 텍스트 조작을 위한 새로운 문자열 함수
-2. **Text Index for Array Columns** - 배열에 대한 전체 텍스트 검색 기능 확장
+2. **tokenbf_v1 Skip Index on Array Columns** - 배열/문자열 데이터에 대한 블룸 필터 skip 인덱스 (26.1의 `text` 인덱스 타입은 사용하지 않음)
 3. **HTTP API for ClickHouse Keeper** - keeper 모니터링을 위한 내장 웹 UI 및 REST API
 4. **DeltaLake Deletion Vectors** - 데이터 레이크를 위한 효율적인 행 수준 삭제 지원
 
@@ -348,7 +344,7 @@ cat 01-reverse-by-separator.sql | docker exec -i clickhouse-26-1 clickhouse-clie
 ```
 
 **주요 학습 포인트:**
-- `reverseBySeparator(separator, string)`으로 부분 문자열 순서 반전
+- `reverseBySeparator(string, separator)`로 부분 문자열 순서 반전
 - 경로 정규화 및 형식 변환에 유용
 - 모든 문자열 구분자 (/, ., -, 등)와 함께 작동
 - 문자열의 빈 세그먼트 보존
@@ -367,12 +363,12 @@ cat 01-reverse-by-separator.sql | docker exec -i clickhouse-26-1 clickhouse-clie
 
 ---
 
-#### 2. Text Index for Array Columns (02-text-index-arrays)
+#### 2. tokenbf_v1 Skip Index on Array Columns (02-text-index-arrays)
 
-**새로운 기능:** 전체 텍스트 검색을 위해 Array 데이터 타입을 지원하도록 확장된 텍스트 인덱싱 기능
+**실행 내용:** 배열/문자열 데이터에 대한 `tokenbf_v1` 블룸 필터 skip 인덱스. 파일 이름에는 `text-index`가 있지만, 26.1의 `text` 인덱스 타입은 이 랩에서 사용하지 않습니다.
 
 **테스트 내용:**
-- Array(String) 컬럼에 텍스트 인덱스 생성
+- Array(String) 컬럼에 `tokenbf_v1` skip 인덱스 생성
 - 배열 내 다중 키워드 검색
 - 태그 및 카테고리 검색 최적화
 - 제품 기능 검색
@@ -385,11 +381,9 @@ cat 01-reverse-by-separator.sql | docker exec -i clickhouse-26-1 clickhouse-clie
 ```
 
 **주요 학습 포인트:**
-- 텍스트 인덱스가 이제 `Array(String)` 컬럼에서 작동
-- 배열 데이터 검색 성능을 크게 향상
-- 일반 텍스트 인덱스와 동일한 구문 사용
-- 다양한 토크나이저 지원 (ngrams, tokens 등)
-- 태그, 카테고리 및 다중 값 필드 인덱싱 가능
+- 배열 컬럼에 대한 `tokenbf_v1(256, 3, 0)` 블룸 필터 skip 인덱스 (`INDEX ... TYPE tokenbf_v1`)
+- 인덱스가 없는 테이블과 비교
+- 26.1의 `text` 인덱스 타입은 사용하지 않음
 - 배열 검색 쿼리 지연 시간 감소
 
 **사용 사례:**
@@ -406,14 +400,13 @@ cat 01-reverse-by-separator.sql | docker exec -i clickhouse-26-1 clickhouse-clie
 
 #### 3. HTTP API for ClickHouse Keeper (03-keeper-http-api)
 
-**새로운 기능:** ClickHouse Keeper 모니터링 및 관리를 위한 내장 HTTP API 및 임베디드 웹 인터페이스
+**보여주는 내용:** Keeper 내장 HTTP API와 웹 UI의 구성과 개념만 보여줍니다. 이 랩은 Keeper의 HTTP 포트로 요청을 보내지 않고 API를 호출하지 않으며(단일 노드에서는 Keeper가 실행되지 않을 수 있음), 엔드포인트는 텍스트와 `curl` 예시로만 나열합니다.
 
 **테스트 내용:**
-- HTTP API를 통한 Keeper 상태 접근
-- 클러스터 구성 조회
-- Keeper 메트릭 모니터링
-- Znode 데이터 검사
-- 헬스 체크 엔드포인트
+- Keeper HTTP API 엔드포인트(`/status`, `/config`, `/metrics`, `/state`, `/feature_flags`)를 `curl` 예시와 함께 텍스트로 나열 (요청은 보내지 않음)
+- 새 `rcfg` 4글자 명령을 텍스트로 소개
+- `system.tables`에서 Keeper 관련 시스템 테이블 나열
+- `ReplicatedMergeTree` 정의는 주석으로만 보여주고, 단일 노드에서는 일반 `MergeTree`를 만듦
 - 웹 UI 탐색
 
 **실행:**
@@ -478,8 +471,8 @@ docker logs clickhouse-26-1
 ├── 00-setup.sh                      # ClickHouse 26.1 설치 스크립트
 ├── 01-reverse-by-separator.sh       # reverseBySeparator 함수 테스트
 ├── 01-reverse-by-separator.sql      # reverseBySeparator SQL
-├── 02-text-index-arrays.sh          # 배열 텍스트 인덱스 테스트
-├── 02-text-index-arrays.sql         # 배열 텍스트 인덱스 SQL
+├── 02-text-index-arrays.sh          # 배열 tokenbf_v1 skip 인덱스 테스트
+├── 02-text-index-arrays.sql         # 배열 tokenbf_v1 skip 인덱스 SQL
 ├── 03-keeper-http-api.sh            # Keeper HTTP API 테스트
 └── 03-keeper-http-api.sql           # Keeper HTTP API SQL
 ```
@@ -493,11 +486,11 @@ docker logs clickhouse-26-1
 
 #### 중급 사용자
 1. **03-keeper-http-api** - Keeper 관리 및 모니터링 탐색
-2. 배열의 텍스트 인덱스로 검색 기능 구축
+2. 배열의 skip 인덱스로 검색 기능 구축
 3. 데이터 처리 파이프라인에 문자열 함수 통합
 
 #### 고급 사용자
-- 프로덕션 배열 컬럼에 텍스트 인덱스 적용
+- 프로덕션 배열 컬럼에 skip 인덱스 적용
 - Keeper 모니터링 대시보드 구축
 - 새로운 기능으로 성능 최적화
 - 외부 모니터링 시스템과 Keeper API 통합
@@ -515,7 +508,7 @@ docker logs clickhouse-26-1
 - SQL 파일을 직접 읽고 수정하여 실험해보세요
 - 테스트 데이터는 각 SQL 파일 내에서 생성됩니다
 - 정리(cleanup)는 기본적으로 주석 처리되어 검사할 수 있습니다
-- 모든 기능은 ClickHouse 26.1.1에서 검증되었습니다
+- 모든 기능은 ClickHouse 26.1.12.23에서 검증되었습니다
 
 ### 🆕 26.1의 새로운 기능
 

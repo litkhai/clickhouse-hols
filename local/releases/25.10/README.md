@@ -8,7 +8,7 @@
 
 > **Related notes** (Korean): [ClickHouse에서의 JOIN 기능 발전 연대기](https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-join/) · [ClickHouse 26.2 QBit: 쿼리 시점에 정밀도를 고르는 벡터 데이터 타입](https://clickhouse.litkhai.dev/articles/feature/clickhouse-26-2-qbit/)
 
-A hands-on laboratory for learning and testing ClickHouse 25.10 new features. This directory focuses on verified and working features newly added in ClickHouse 25.10 (released 2025-10-30).
+A hands-on laboratory for learning and testing ClickHouse 25.10 new features. This directory focuses on verified and working features newly added in ClickHouse 25.10 (released 2025-10-31).
 
 ### 📋 Overview
 
@@ -16,7 +16,7 @@ ClickHouse 25.10 includes JOIN performance improvements, new data types for vect
 
 ### 🎯 Key Features
 
-1. **QBit Data Type** - New data type for vector search
+1. **Vector Distance Search** - L2/cosine distance search on `Array(Float32)` (the `QBit` type itself is not exercised by this lab)
 2. **Negative LIMIT/OFFSET** - Reverse lookup using negative values
 3. **JOIN Improvements** - Lazy materialization, filter push-down, automatic condition derivation
 4. **LIMIT BY ALL** - New syntax for per-group record limiting
@@ -60,12 +60,12 @@ source 01-qbit-vector-search.sql
 
 ### 📚 Feature Details
 
-#### 1. QBit Vector Search (01-qbit-vector-search)
+#### 1. Vector Distance Search (01-qbit-vector-search)
 
-**New Feature:** Efficient vector search through QBit data type
+**What it runs:** Vector distance search on an `Array(Float32)` column. The file name says `qbit`, but the SQL has no `QBit` column; the `QBit` type itself is not exercised by this lab.
 
 **Test Content:**
-- QBit data type creation and usage
+- Table with an `Array(Float32)` embedding column (no `QBit` type)
 - L2 Distance (Euclidean distance) calculation
 - Cosine Distance calculation
 - Similarity search and vector operations
@@ -78,9 +78,9 @@ cat 01-qbit-vector-search.sql | docker exec -i clickhouse-25-10 clickhouse-clien
 ```
 
 **Key Learning Points:**
-- Vector embedding storage and search
-- Similarity calculation using distance functions
-- Memory-efficient vector storage
+- Vector embedding storage and search with `Array(Float32)`
+- Similarity calculation using `L2Distance` / `cosineDistance`
+- `QBit` (quantised vector storage) is not covered here
 
 ---
 
@@ -209,8 +209,8 @@ docker logs clickhouse-25-10
 25.10/
 ├── README.md                      # This document
 ├── 00-setup.sh                    # ClickHouse 25.10 installation script
-├── 01-qbit-vector-search.sh       # QBit vector search test execution
-├── 01-qbit-vector-search.sql      # QBit vector search SQL
+├── 01-qbit-vector-search.sh       # Vector distance search test execution (Array(Float32), no QBit)
+├── 01-qbit-vector-search.sql      # Vector distance search SQL (Array(Float32), no QBit)
 ├── 02-negative-limit-offset.sh    # Negative LIMIT/OFFSET test execution
 ├── 02-negative-limit-offset.sql   # Negative LIMIT/OFFSET SQL
 ├── 03-join-improvements.sh        # JOIN improvements test execution
@@ -294,7 +294,7 @@ For questions or issues, please refer to the main [clickhouse-hols README](../..
 
 > **관련 글**: [ClickHouse에서의 JOIN 기능 발전 연대기](https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-join/) · [ClickHouse 26.2 QBit: 쿼리 시점에 정밀도를 고르는 벡터 데이터 타입](https://clickhouse.litkhai.dev/articles/feature/clickhouse-26-2-qbit/)
 
-ClickHouse 25.10 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 10월 30일 출시된 ClickHouse 25.10에서 새롭게 추가된 기능들을 실습하고 반복 학습할 수 있도록 구성되어 있습니다.
+ClickHouse 25.10 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 10월 31일 출시된 ClickHouse 25.10에서 새롭게 추가된 기능들을 실습하고 반복 학습할 수 있도록 구성되어 있습니다.
 
 ### 📋 개요
 
@@ -302,7 +302,7 @@ ClickHouse 25.10은 JOIN 성능 개선, 벡터 검색을 위한 새로운 데이
 
 ### 🎯 주요 기능
 
-1. **QBit Data Type** - 벡터 검색을 위한 새로운 데이터 타입
+1. **Vector Distance Search** - `Array(Float32)` 위의 L2/cosine 거리 검색 (`QBit` 타입 자체는 이 랩에서 사용하지 않음)
 2. **Negative LIMIT/OFFSET** - 음수 값을 사용한 역방향 조회
 3. **JOIN Improvements** - Lazy materialization, filter push-down, 자동 조건 유도
 4. **LIMIT BY ALL** - 그룹별 레코드 제한을 위한 새로운 문법
@@ -346,12 +346,12 @@ source 01-qbit-vector-search.sql
 
 ### 📚 기능 상세
 
-#### 1. QBit Vector Search (01-qbit-vector-search)
+#### 1. Vector Distance Search (01-qbit-vector-search)
 
-**새로운 기능:** QBit 데이터 타입을 통한 효율적인 벡터 검색
+**실행 내용:** `Array(Float32)` 컬럼에 대한 벡터 거리 검색. 파일 이름에는 `qbit`가 있지만 SQL에 `QBit` 컬럼은 없으며, `QBit` 타입 자체는 이 랩에서 사용하지 않습니다.
 
 **테스트 내용:**
-- QBit 데이터 타입 생성 및 사용
+- `Array(Float32)` 임베딩 컬럼이 있는 테이블 (`QBit` 타입 아님)
 - L2 Distance (유클리드 거리) 계산
 - Cosine Distance 계산
 - 유사도 검색 및 벡터 연산
@@ -364,9 +364,9 @@ cat 01-qbit-vector-search.sql | docker exec -i clickhouse-25-10 clickhouse-clien
 ```
 
 **주요 학습 포인트:**
-- 벡터 임베딩 저장 및 검색
-- 거리 함수를 이용한 유사도 계산
-- 메모리 효율적인 벡터 저장
+- `Array(Float32)`를 이용한 벡터 임베딩 저장 및 검색
+- `L2Distance` / `cosineDistance`를 이용한 유사도 계산
+- `QBit`(양자화 벡터 저장)는 여기서 다루지 않음
 
 ---
 
@@ -495,8 +495,8 @@ docker logs clickhouse-25-10
 25.10/
 ├── README.md                      # 이 문서
 ├── 00-setup.sh                    # ClickHouse 25.10 설치 스크립트
-├── 01-qbit-vector-search.sh       # QBit 벡터 검색 테스트 실행
-├── 01-qbit-vector-search.sql      # QBit 벡터 검색 SQL
+├── 01-qbit-vector-search.sh       # 벡터 거리 검색 테스트 실행 (Array(Float32), QBit 아님)
+├── 01-qbit-vector-search.sql      # 벡터 거리 검색 SQL (Array(Float32), QBit 아님)
 ├── 02-negative-limit-offset.sh    # Negative LIMIT/OFFSET 테스트 실행
 ├── 02-negative-limit-offset.sql   # Negative LIMIT/OFFSET SQL
 ├── 03-join-improvements.sh        # JOIN 개선 테스트 실행

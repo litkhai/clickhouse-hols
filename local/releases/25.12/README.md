@@ -17,8 +17,8 @@ ClickHouse 25.12 includes significant enhancements in security, machine learning
 ### 🎯 Key Features
 
 1. **HMAC Function** - Hash-based Message Authentication Code for API security
-2. **Naive Bayes Classifier** - Built-in machine learning for classification tasks
-3. **JOIN Order Optimization (DPSize)** - Advanced algorithm for optimal query performance
+2. **Naive Bayes Classifier in SQL** - Priors and word likelihoods computed by aggregation (the built-in `naiveBayesClassifier` function is not called)
+3. **Multi-table JOINs** - 2 to 5 table JOINs and one EXPLAIN (does not compare DPSize on/off)
 4. **Delta Lake Change Data Feed** - CDC support for data lakes (requires additional setup)
 
 ### 🚀 Quick Start
@@ -77,7 +77,7 @@ cat 01-hmac-function.sql | docker exec -i clickhouse-25-12 clickhouse-client --m
 ```
 
 **Key Learning Points:**
-- `HMAC(message, key, 'sha256')` generates authentication codes
+- `HMAC('sha256', message, key)` generates authentication codes
 - Used extensively in webhook validation (GitHub, Stripe, etc.)
 - Essential for API security and authentication
 - Prevents tampering and replay attacks
@@ -96,7 +96,7 @@ cat 01-hmac-function.sql | docker exec -i clickhouse-25-12 clickhouse-client --m
 
 #### 2. Naive Bayes Classifier (02-naive-bayes-classifier)
 
-**New Feature:** Built-in support for Naive Bayes classification, a simple yet powerful probabilistic classifier
+**What it runs:** A Naive Bayes classifier computed in SQL: class priors with `countIf` and per-class word probabilities with `avg`. The built-in `naiveBayesClassifier` function is not called by this lab.
 
 **Test Content:**
 - Email spam detection model
@@ -133,7 +133,7 @@ cat 01-hmac-function.sql | docker exec -i clickhouse-25-12 clickhouse-client --m
 
 #### 3. JOIN Order Optimization (03-join-optimization)
 
-**New Feature:** DPSize algorithm for more exhaustive search of optimal JOIN order in multi-table queries
+**What it runs:** 2-, 3-, 4- and 5-table JOINs and one EXPLAIN. The SQL does not toggle DPSize and measures no time or memory, so this lab does not compare DPSize on/off.
 
 **Test Content:**
 - 2-table, 3-table, 4-table, and 5-table JOINs
@@ -141,7 +141,7 @@ cat 01-hmac-function.sql | docker exec -i clickhouse-25-12 clickhouse-client --m
 - Complex JOIN conditions
 - LEFT JOIN optimization
 - EXPLAIN query analysis
-- Performance comparison scenarios
+- Multi-table query scenarios (no timing or memory measurement)
 
 **Execute:**
 ```bash
@@ -149,12 +149,9 @@ cat 01-hmac-function.sql | docker exec -i clickhouse-25-12 clickhouse-client --m
 ```
 
 **Key Learning Points:**
-- DPSize algorithm automatically optimizes JOIN order
-- Reduces query execution time and memory usage
-- Transparent to query writers
-- Handles complex multi-table JOINs efficiently
-- Works with star and snowflake schemas
-- Use EXPLAIN to understand execution plan
+- Writing 2- to 5-table JOINs, including star-schema patterns and LEFT JOIN
+- EXPLAIN shows the plan of one JOIN query
+- This lab does not toggle DPSize and measures no time or memory
 
 **Use Cases:**
 - Complex analytics queries with multiple tables
@@ -204,8 +201,8 @@ docker logs clickhouse-25-12
 ├── 00-setup.sh                      # ClickHouse 25.12 installation script
 ├── 01-hmac-function.sh              # HMAC function test execution
 ├── 01-hmac-function.sql             # HMAC function SQL
-├── 02-naive-bayes-classifier.sh     # Naive Bayes classifier test execution
-├── 02-naive-bayes-classifier.sql    # Naive Bayes classifier SQL
+├── 02-naive-bayes-classifier.sh     # Naive Bayes (computed in SQL) test execution
+├── 02-naive-bayes-classifier.sql    # Naive Bayes (computed in SQL) SQL
 ├── 03-join-optimization.sh          # JOIN optimization test execution
 └── 03-join-optimization.sql         # JOIN optimization SQL
 ```
@@ -285,8 +282,8 @@ ClickHouse 25.12는 보안, 머신러닝, 쿼리 최적화, 데이터 레이크 
 ### 🎯 주요 기능
 
 1. **HMAC Function** - API 보안을 위한 해시 기반 메시지 인증 코드
-2. **Naive Bayes Classifier** - 분류 작업을 위한 내장 머신러닝
-3. **JOIN Order Optimization (DPSize)** - 최적의 쿼리 성능을 위한 고급 알고리즘
+2. **Naive Bayes Classifier in SQL** - 집계로 계산한 사전 확률과 단어 우도 (내장 `naiveBayesClassifier` 함수는 호출하지 않음)
+3. **Multi-table JOINs** - 2~5개 테이블 JOIN과 EXPLAIN 1개 (DPSize 켜기/끄기 비교는 하지 않음)
 4. **Delta Lake Change Data Feed** - 데이터 레이크용 CDC 지원 (추가 설정 필요)
 
 ### 🚀 빠른 시작
@@ -345,7 +342,7 @@ cat 01-hmac-function.sql | docker exec -i clickhouse-25-12 clickhouse-client --m
 ```
 
 **주요 학습 포인트:**
-- `HMAC(message, key, 'sha256')`로 인증 코드 생성
+- `HMAC('sha256', message, key)`로 인증 코드 생성
 - 웹훅 검증에 광범위하게 사용 (GitHub, Stripe 등)
 - API 보안 및 인증에 필수적
 - 변조 및 재생 공격 방지
@@ -364,7 +361,7 @@ cat 01-hmac-function.sql | docker exec -i clickhouse-25-12 clickhouse-client --m
 
 #### 2. Naive Bayes Classifier (02-naive-bayes-classifier)
 
-**새로운 기능:** 간단하지만 강력한 확률적 분류기인 Naive Bayes 분류에 대한 내장 지원
+**실행 내용:** SQL로 계산한 Naive Bayes 분류기: `countIf`로 클래스 사전 확률, `avg`로 클래스별 단어 확률을 구합니다. 내장 `naiveBayesClassifier` 함수는 이 랩에서 호출하지 않습니다.
 
 **테스트 내용:**
 - 이메일 스팸 감지 모델
@@ -401,7 +398,7 @@ cat 01-hmac-function.sql | docker exec -i clickhouse-25-12 clickhouse-client --m
 
 #### 3. JOIN Order Optimization (03-join-optimization)
 
-**새로운 기능:** 다중 테이블 쿼리에서 최적의 JOIN 순서를 더 철저하게 찾는 DPSize 알고리즘
+**실행 내용:** 2·3·4·5개 테이블 JOIN과 EXPLAIN 1개. SQL은 DPSize를 켜고 끄지 않고 시간·메모리도 측정하지 않으므로, 이 랩은 DPSize 켜기/끄기를 비교하지 않습니다.
 
 **테스트 내용:**
 - 2테이블, 3테이블, 4테이블, 5테이블 JOIN
@@ -409,7 +406,7 @@ cat 01-hmac-function.sql | docker exec -i clickhouse-25-12 clickhouse-client --m
 - 복잡한 JOIN 조건
 - LEFT JOIN 최적화
 - EXPLAIN 쿼리 분석
-- 성능 비교 시나리오
+- 다중 테이블 쿼리 시나리오 (시간·메모리 측정 없음)
 
 **실행:**
 ```bash
@@ -417,12 +414,9 @@ cat 01-hmac-function.sql | docker exec -i clickhouse-25-12 clickhouse-client --m
 ```
 
 **주요 학습 포인트:**
-- DPSize 알고리즘이 JOIN 순서를 자동으로 최적화
-- 쿼리 실행 시간 및 메모리 사용량 감소
-- 쿼리 작성자에게 투명함
-- 복잡한 다중 테이블 JOIN을 효율적으로 처리
-- 스타 및 스노우플레이크 스키마에서 작동
-- EXPLAIN을 사용하여 실행 계획 이해
+- 스타 스키마 패턴과 LEFT JOIN을 포함한 2~5개 테이블 JOIN 작성
+- EXPLAIN으로 JOIN 쿼리 1개의 실행 계획 확인
+- 이 랩은 DPSize를 켜고 끄지 않으며 시간·메모리도 측정하지 않음
 
 **사용 사례:**
 - 여러 테이블이 있는 복잡한 분석 쿼리
@@ -472,8 +466,8 @@ docker logs clickhouse-25-12
 ├── 00-setup.sh                      # ClickHouse 25.12 설치 스크립트
 ├── 01-hmac-function.sh              # HMAC 함수 테스트 실행
 ├── 01-hmac-function.sql             # HMAC 함수 SQL
-├── 02-naive-bayes-classifier.sh     # Naive Bayes 분류기 테스트 실행
-├── 02-naive-bayes-classifier.sql    # Naive Bayes 분류기 SQL
+├── 02-naive-bayes-classifier.sh     # Naive Bayes(SQL로 계산) 테스트 실행
+├── 02-naive-bayes-classifier.sql    # Naive Bayes(SQL로 계산) SQL
 ├── 03-join-optimization.sh          # JOIN 최적화 테스트 실행
 └── 03-join-optimization.sql         # JOIN 최적화 SQL
 ```
@@ -510,7 +504,7 @@ docker logs clickhouse-25-12
 - SQL 파일을 직접 읽고 수정하여 실험해보세요
 - 테스트 데이터는 각 SQL 파일 내에서 생성됩니다
 - 정리(cleanup)는 기본적으로 주석 처리되어 검사할 수 있습니다
-- 모든 기능은 ClickHouse 25.12.1에서 검증되었습니다
+- 모든 기능은 ClickHouse 25.12.11.4에서 검증되었습니다
 
 ### 🆕 25.12의 새로운 기능
 
