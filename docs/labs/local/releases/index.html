@@ -74,7 +74,7 @@
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/26.8">26.8</a></td>
-<td>2026-08-30</td>
+<td>2026-08-27</td>
 <td>3</td>
 <td>26.8.2.7</td>
 <td>Pipe operators <code>|&gt;</code>, <code>GROUPS</code> window frame mode, <code>japanese</code> / <code>chinese</code> / <code>icu</code> tokenizers</td>
@@ -83,14 +83,14 @@
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/26.7">26.7</a></td>
 <td>2026-07-22</td>
 <td>3</td>
-<td>26.7.1</td>
+<td>26.7.38.18</td>
 <td><code>EXPLAIN ANALYZE</code>, <code>AT TIME ZONE</code> / <code>AT LOCAL</code>, <code>groupFormat</code> + <code>-Tuple</code> combinator</td>
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/26.6">26.6</a></td>
 <td>2026-06-25</td>
 <td>3</td>
-<td>26.6.2</td>
+<td>26.6.8.7</td>
 <td>Hypothetical indexes + <code>EXPLAIN WHATIF</code>, <code>ADD ENUM VALUES</code>, SQL compatibility (<code>SOME</code>/<code>ALL</code>, <code>* LIKE</code>, <code>ESCAPE</code>, <code>date_part</code>)</td>
 </tr>
 <tr>
@@ -126,14 +126,14 @@
 <td>2026-01-29</td>
 <td>3</td>
 <td>26.1.12.23</td>
-<td><code>reverseBySeparator</code>, text index for arrays, Keeper HTTP API</td>
+<td><code>reverseBySeparator</code>, <code>tokenbf_v1</code> skip index on arrays, Keeper HTTP API (concept only)</td>
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.12">25.12</a></td>
 <td>2025-12-18</td>
 <td>3</td>
 <td>25.12.11.4</td>
-<td>HMAC function, Naive Bayes classifier, JOIN order optimization (DPSize)</td>
+<td>HMAC function, Naive Bayes computed in SQL, multi-table JOINs</td>
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.11">25.11</a></td>
@@ -144,10 +144,10 @@
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.10">25.10</a></td>
-<td>2025-10-30</td>
+<td>2025-10-31</td>
 <td>5</td>
 <td>25.10.7.6</td>
-<td><code>QBit</code> vector search, negative <code>LIMIT</code>/<code>OFFSET</code>, JOIN improvements, <code>LIMIT BY ALL</code>, auto statistics</td>
+<td>Vector distance search on <code>Array(Float32)</code>, negative <code>LIMIT</code>/<code>OFFSET</code>, JOIN improvements, <code>LIMIT BY ALL</code>, auto statistics</td>
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.9">25.9</a></td>
@@ -186,7 +186,7 @@
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.4">25.4</a></td>
-<td>2025-04-30</td>
+<td>2025-04-22</td>
 <td>3</td>
 <td>25.4.13.22</td>
 <td>Array Levenshtein distance, <code>sparseGrams</code>, <code>toInterval</code> and editable database comments</td>
@@ -200,14 +200,14 @@
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.2">25.2</a></td>
-<td>2025-03-07</td>
+<td>2025-02-27</td>
 <td>3</td>
 <td>25.2.2.39</td>
 <td>Parquet Bloom filters, <code>Backup</code> database engine, <code>stringCompare</code> and the progress formats</td>
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.1">25.1</a></td>
-<td>2025-02-07</td>
+<td>2025-01-28</td>
 <td>3</td>
 <td>25.1.8.25</td>
 <td>Automatic minmax indices, <code>Merge</code> tables unifying schemas as <code>Variant</code>, <code>sequenceMatchEvents</code></td>
@@ -307,7 +307,7 @@ column they aggregated. Re-run any of them yourself with
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/26.8">26.8</a></td>
-<td>2026-08-30</td>
+<td>2026-08-27</td>
 <td>3</td>
 <td>26.8.2.7</td>
 <td>파이프 연산자 <code>|&gt;</code>, <code>GROUPS</code> 윈도우 프레임, <code>japanese</code>·<code>chinese</code>·<code>icu</code> 토크나이저</td>
@@ -316,14 +316,14 @@ column they aggregated. Re-run any of them yourself with
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/26.7">26.7</a></td>
 <td>2026-07-22</td>
 <td>3</td>
-<td>26.7.1</td>
+<td>26.7.38.18</td>
 <td><code>EXPLAIN ANALYZE</code>, <code>AT TIME ZONE</code> / <code>AT LOCAL</code>, <code>groupFormat</code> + <code>-Tuple</code> 조합자</td>
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/26.6">26.6</a></td>
 <td>2026-06-25</td>
 <td>3</td>
-<td>26.6.2</td>
+<td>26.6.8.7</td>
 <td>가상 인덱스 + <code>EXPLAIN WHATIF</code>, <code>ADD ENUM VALUES</code>, SQL 호환성 (<code>SOME</code>/<code>ALL</code>, <code>* LIKE</code>, <code>ESCAPE</code>, <code>date_part</code>)</td>
 </tr>
 <tr>
@@ -359,14 +359,14 @@ column they aggregated. Re-run any of them yourself with
 <td>2026-01-29</td>
 <td>3</td>
 <td>26.1.12.23</td>
-<td><code>reverseBySeparator</code>, 배열 텍스트 인덱스, Keeper HTTP API</td>
+<td><code>reverseBySeparator</code>, 배열의 <code>tokenbf_v1</code> 스킵 인덱스, Keeper HTTP API (개념만)</td>
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.12">25.12</a></td>
 <td>2025-12-18</td>
 <td>3</td>
 <td>25.12.11.4</td>
-<td>HMAC 함수, 나이브 베이즈 분류기, JOIN 순서 최적화 (DPSize)</td>
+<td>HMAC 함수, SQL로 계산한 나이브 베이즈, 다중 테이블 JOIN</td>
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.11">25.11</a></td>
@@ -377,10 +377,10 @@ column they aggregated. Re-run any of them yourself with
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.10">25.10</a></td>
-<td>2025-10-30</td>
+<td>2025-10-31</td>
 <td>5</td>
 <td>25.10.7.6</td>
-<td><code>QBit</code> 벡터 검색, 음수 <code>LIMIT</code>/<code>OFFSET</code>, JOIN 개선, <code>LIMIT BY ALL</code>, 자동 통계</td>
+<td><code>Array(Float32)</code> 벡터 거리 검색, 음수 <code>LIMIT</code>/<code>OFFSET</code>, JOIN 개선, <code>LIMIT BY ALL</code>, 자동 통계</td>
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.9">25.9</a></td>
@@ -419,7 +419,7 @@ column they aggregated. Re-run any of them yourself with
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.4">25.4</a></td>
-<td>2025-04-30</td>
+<td>2025-04-22</td>
 <td>3</td>
 <td>25.4.13.22</td>
 <td>배열 Levenshtein 거리, <code>sparseGrams</code>, <code>toInterval</code>과 수정 가능한 DB 코멘트</td>
@@ -433,14 +433,14 @@ column they aggregated. Re-run any of them yourself with
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.2">25.2</a></td>
-<td>2025-03-07</td>
+<td>2025-02-27</td>
 <td>3</td>
 <td>25.2.2.39</td>
 <td>Parquet Bloom 필터, <code>Backup</code> 데이터베이스 엔진, <code>stringCompare</code>와 진행 포맷</td>
 </tr>
 <tr>
 <td><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.1">25.1</a></td>
-<td>2025-02-07</td>
+<td>2025-01-28</td>
 <td>3</td>
 <td>25.1.8.25</td>
 <td>자동 minmax 인덱스, <code>Merge</code> 테이블의 <code>Variant</code> 스키마 통합, <code>sequenceMatchEvents</code></td>

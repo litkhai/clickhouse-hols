@@ -164,7 +164,7 @@ cat 01-vector-similarity-index.sql | docker exec -i clickhouse-25-5 clickhouse-c
 
 #### 4. New Functions (04-new-functions)
 
-**New Feature:** Eight new functions introduced in ClickHouse 25.5
+**New Feature:** Six new functions introduced in ClickHouse 25.5
 
 **Test Content:**
 - `sparseGrams(string, n)` - substring extraction for text analysis
@@ -560,7 +560,7 @@ cat 01-vector-similarity-index.sql | docker exec -i clickhouse-25-5 clickhouse-c
 
 #### 4. New Functions (04-new-functions)
 
-**새로운 기능:** ClickHouse 25.5에 도입된 8개의 새로운 함수
+**새로운 기능:** ClickHouse 25.5에 도입된 6개의 새로운 함수
 
 **테스트 내용:**
 - `sparseGrams(string, n)` - 텍스트 분석을 위한 부분 문자열 추출

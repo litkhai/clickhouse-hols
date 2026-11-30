@@ -203,7 +203,7 @@ docker logs clickhouse-26-7
 
 ### 📝 Notes
 
-- All features verified on ClickHouse 26.7.1
+- All features verified on ClickHouse 26.7.38.18
 - Each script can be executed independently
 - Test data is generated within each SQL file
 - Cleanup is commented out for inspection
@@ -355,7 +355,7 @@ cd local/releases/26.7
 
 ### 📝 참고사항
 
-- 모든 기능은 ClickHouse 26.7.1에서 검증
+- 모든 기능은 ClickHouse 26.7.38.18에서 검증
 - 각 스크립트는 독립적으로 실행 가능
 - 테스트 데이터는 각 SQL 파일 안에서 생성
 - 정리(cleanup) 구문은 확인을 위해 주석 처리

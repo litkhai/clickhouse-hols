@@ -6,7 +6,7 @@
 
 ## English
 
-A hands-on laboratory for learning and testing ClickHouse 25.2 new features. This directory focuses on verified and working features newly added in ClickHouse 25.2 (released 2025-03-07, with 12 new features, 15 performance optimizations and 72 bug fixes).
+A hands-on laboratory for learning and testing ClickHouse 25.2 new features. This directory focuses on verified and working features newly added in ClickHouse 25.2 (released 2025-02-27, with 12 new features, 15 performance optimizations and 72 bug fixes).
 
 ### 📋 Overview
 
@@ -207,7 +207,7 @@ For questions, see the main [clickhouse-hols README](../../../README.md).
 
 ## 한국어
 
-ClickHouse 25.2 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 3월 7일 출시된 ClickHouse 25.2에서 검증된 작동 기능에 집중합니다. 신기능 12건, 성능 최적화 15건, 버그 수정 72건을 포함합니다.
+ClickHouse 25.2 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 2월 27일 출시된 ClickHouse 25.2에서 검증된 작동 기능에 집중합니다. 신기능 12건, 성능 최적화 15건, 버그 수정 72건을 포함합니다.
 
 ### 📋 개요
 

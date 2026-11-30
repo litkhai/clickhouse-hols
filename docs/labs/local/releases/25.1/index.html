@@ -38,7 +38,7 @@
   </nav>
   <div class="readme en"><h1>ClickHouse 25.1 New Features Lab</h1>
 <hr />
-<p>A hands-on laboratory for learning and testing ClickHouse 25.1 new features. This directory focuses on verified and working features newly added in ClickHouse 25.1 (released 2025-02-07, the first release of 2025 with 15 new features, 36 performance optimizations and 77 bug fixes).</p>
+<p>A hands-on laboratory for learning and testing ClickHouse 25.1 new features. This directory focuses on verified and working features newly added in ClickHouse 25.1 (released 2025-01-28, the first release of 2025 with 15 new features, 36 performance optimizations and 77 bug fixes).</p>
 <h3>📋 Overview</h3>
 <p>ClickHouse 25.1 trims boilerplate off two everyday jobs. A table setting builds minmax skip indices on every suitable column, so a wide table no longer needs an <code>INDEX</code> clause per column. <code>Merge</code> tables stop breaking when the underlying schemas have drifted: a column whose type differs between tables now surfaces as a <code>Variant</code>. On the function side, <code>sequenceMatchEvents</code> returns the rows a funnel pattern matched rather than a yes/no.</p>
 <h3>🎯 Key Features</h3>
@@ -191,7 +191,7 @@ docker logs clickhouse-25-1
 <p><strong>Happy Learning! 🚀</strong></p>
 <p>For questions, see the main <a href="https://github.com/litkhai/clickhouse-hols/blob/main/README.md">clickhouse-hols README</a>.</p>
 <hr /></div>
-  <div class="readme ko"><p>ClickHouse 25.1 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 2월 7일 출시된 ClickHouse 25.1에서 검증된 작동 기능에 집중합니다. 25.1은 2025년 첫 릴리스로 신기능 15건, 성능 최적화 36건, 버그 수정 77건을 포함합니다.</p>
+  <div class="readme ko"><p>ClickHouse 25.1 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 1월 28일 출시된 ClickHouse 25.1에서 검증된 작동 기능에 집중합니다. 25.1은 2025년 첫 릴리스로 신기능 15건, 성능 최적화 36건, 버그 수정 77건을 포함합니다.</p>
 <h3>📋 개요</h3>
 <p>ClickHouse 25.1은 일상적인 두 작업의 보일러플레이트를 걷어냅니다. 테이블 설정 하나로 적합한 모든 컬럼에 minmax 스킵 인덱스를 만들어, 넓은 테이블에 컬럼마다 <code>INDEX</code> 절을 쓸 필요가 없어집니다. 스키마가 달라진 테이블들을 <code>Merge</code>로 묶어도 더 이상 실패하지 않고, 타입이 다른 컬럼은 <code>Variant</code>로 노출됩니다. 함수 쪽에서는 <code>sequenceMatchEvents</code>가 퍼널 패턴의 매칭 여부가 아니라 <strong>매칭된 행</strong>을 돌려줍니다.</p>
 <h3>🎯 주요 기능</h3>
