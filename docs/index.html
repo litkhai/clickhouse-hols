@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ClickHouse Hands-On Labs</title>
-<meta name="description" content="Hands-on ClickHouse labs: 22 per-release feature labs (25.1 to 26.10), Cloud integrations, workload benchmarks and workshops.">
+<meta name="description" content="Hands-on ClickHouse labs: 23 per-release feature labs (25.1 to 26.11), Cloud integrations, workload benchmarks and workshops.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' fill='%23faff69'/><g fill='%23000'><rect x='10' y='12' width='8' height='40'/><rect x='22' y='12' width='8' height='40'/><rect x='34' y='12' width='8' height='40'/><rect x='46' y='28' width='8' height='8'/></g></svg>">
 <link rel="stylesheet" href="assets/site.css">
@@ -35,9 +35,9 @@
     <h1><span class="en">Hands-on ClickHouse labs</span><span class="ko">ClickHouse 실습 랩</span></h1>
     <p><span class="en">One directory per ClickHouse release, plus Cloud integrations, workload experiments and workshops. Every lab brings up what it needs, generates its own data, and can be run on its own.</span><span class="ko">ClickHouse 릴리스마다 디렉토리 하나, 여기에 Cloud 연동·워크로드 실험·워크숍을 더했습니다. 각 랩은 필요한 환경을 스스로 띄우고 테스트 데이터를 생성하므로 독립적으로 실행됩니다.</span></p>
     <div class="stats">
-      <div class="stat"><b>22</b><span><span class="en">release labs</span><span class="ko">릴리스 랩</span></span></div>
-      <div class="stat"><b>25.1 → 26.10</b><span><span class="en">versions covered</span><span class="ko">다루는 버전</span></span></div>
-      <div class="stat"><b>81</b><span><span class="en">runnable SQL labs</span><span class="ko">실행 가능한 SQL 랩</span></span></div>
+      <div class="stat"><b>23</b><span><span class="en">release labs</span><span class="ko">릴리스 랩</span></span></div>
+      <div class="stat"><b>25.1 → 26.11</b><span><span class="en">versions covered</span><span class="ko">다루는 버전</span></span></div>
+      <div class="stat"><b>86</b><span><span class="en">runnable SQL labs</span><span class="ko">실행 가능한 SQL 랩</span></span></div>
     </div>
   </div>
 
@@ -57,6 +57,13 @@
       <tr><th><span class="en">Version</span><span class="ko">버전</span></th><th><span class="en">Released</span><span class="ko">출시일</span></th><th><span class="en">Labs</span><span class="ko">랩</span></th><th><span class="en">Verified</span><span class="ko">검증</span></th><th><span class="en">Features covered</span><span class="ko">다루는 기능</span></th></tr>
     </thead>
     <tbody>
+        <tr data-kw="admin alias allow_parallel_distinct arraycombinations arraypartialpermutations arraypermutations async_insert asyncinsertquery bad_arguments cast clickhose codec columns count_distinct_optimization create_table_query customers.customer_id date_bin datetime datetime64 deltalake describe distinct editdistanceratio enable_adaptive_aggregator engine_full explain filesystem_isolation firstapplicable fullsortingmergejoin functions generateserialid generateuuidv7 geography geometry geospatialstatistics getqueryprofileevent granulesdroppedby handler hashjoin ie_join information_schema inner interval is_obsolete join join_algorithm json json_remove jsonremove kill kill_throw_if_noop lab02.big local materialized max max_execution_time max_profile_events max_threads mergetree mutation networksendbytes no_elements_in_config nosuchevent not_implemented notempty optimize_uniq_exact_radix_partitioning order_id orders.customer_id output_format_vortex_string_as_string parallel_hash partition pco prewhere profile_events profileevents put query query_id query_log query_plan_join_order_use_interesting_orders query_plan_optimize_join_order_algorithm quota read_rows remotesecure resource returning revoke selectedrows settings setup.sh shared show sorting_key spillinghashjoin stringsimilarityratio system.connections system.events system.one system.query_log system.quota_limits system.quotas_usage system.tables table.csv throwif time_bucket tostartofinterval ttl uint32 uint64 uniqexact used_data_skipping_indices user_id utc utf8 uuid verify_release_lab.sh wait_for_async_insert workload xff yshaped zstd zxc">
+          <td><a class="ver" href="labs/local/releases/26.11/index.html">26.11</a></td>
+          <td class="num">2026-11-24</td>
+          <td class="num">5</td>
+          <td><span class="badge ok">26.11.5.8</span></td>
+          <td><span class="en"><code>INSERT … RETURNING</code>, quotas over any profile event, <code>Vortex</code> format, adaptive aggregator + parallel <code>DISTINCT</code> + radix <code>uniqExact</code>, sort-aware <code>dpsub</code> join choice</span><span class="ko"><code>INSERT … RETURNING</code>, 임의의 profile event 쿼터, <code>Vortex</code> 포맷, adaptive aggregator·병렬 <code>DISTINCT</code>·radix <code>uniqExact</code>, 정렬 순서를 보는 <code>dpsub</code> 조인 선택</span></td>
+        </tr>
         <tr data-kw="accuratecast alias all_connection_tries_failed allow_block_nested_loop_join allow_experimental_lateral_join argument. array array_count_legacy_uint32_result arraycount arrayfold arrayjoin arraymap arraymaxindex arrayminindex arrayremoveat attach backup bitor blocknestedloopjoin bytes_allocated c.id codec config.xml constant cross customer_id data decodequotedprintable deltalake dictget dictionary distinct element_count enable_logsql_dialect enable_optimize_predicate_expression enable_pco_codec enable_xgboost encodequotedprintable enum16 except explain file filelog fillingrightjoinside final format full generaterandom global grace_hash grant hash hastoken ie_join inner input_format_null_as_default int32 int64 intervalsecond invalid_join_on_expression join join.sh join_use_nulls json keyvaluepairs lateral left lifetime limitby log_comment logsql logsql_message_column logsql_time_column mad_over_time mapcontainskeyvalue mapentries mapremove materialized max_bytes_before_external_join max_bytes_before_external_set max_bytes_in_join max_bytes_ratio_before_external_set max_memory_before_spill max_memory_to_spill_ratio max_memory_usage max_rows_in_join max_threads memory_limit_exceeded normalizedqueryhashunordered not_found_column_in_block o.customer_id ok. outer parse. partition pco predictxgboost query query_cache_on_disk_cache_name query_log query_log.used_join_algorithms read regexp_like reload remotesecure replace reset role runningdifference semi setup.sh similar skip_unavailable_shards spilled_to_disk sql_compatible_division_for_integers sqlite starts_with stddev_over_time summap summingmergetree system system.dictionaries system.metric_log system.server_settings system.table_functions ties tointervalsecond tostring traceview tree try_cast ttl uint32 uint64 uniqexact unknown_element_in_config unsupported_method use_columns_cache use_query_condition_cache use_unity_catalog_v2 used_join_ used_join_algorithms used_join_kinds used_number_of_joins user validate_mutation_query variant write written_rows xgboost">
           <td><a class="ver" href="labs/local/releases/26.10/index.html">26.10</a></td>
           <td class="num">2026-10-22</td>
@@ -227,9 +234,9 @@
             <a href="labs/local/oss-docker/index.html"><code>local/oss-docker</code></a>
             <p><span class="en">ClickHouse OSS on Docker (macOS, Linux); <code>set.sh &lt;version&gt;</code> switches versions and every release lab builds on it</span><span class="ko">Docker 기반 ClickHouse OSS (macOS·Linux). <code>set.sh &lt;버전&gt;</code>으로 버전을 전환하며, 모든 릴리스 랩이 이 환경을 사용</span></p>
           </li>
-          <li data-kw="add after all analyze arrayexcept arraysymmetricdifference coalescingmergetree date_part delete enum escape estimatecompressionratio explain grants groupformat groups having highlightquery isprime join keccak256 keyvaluepairs lateral local natural offset outer qbit readme.md reversebyseparator sequencematchevents set.sh setup.sh some sparsegrams start.sh stringcompare system.tokenizers time time64 tointerval token tokenizequery union until update verify_release_lab.sh whatif zone zstd">
+          <li data-kw="add after all analyze arrayexcept arraysymmetricdifference coalescingmergetree date_part delete distinct enum escape estimatecompressionratio explain grants groupformat groups having highlightquery isprime join keccak256 keyvaluepairs lateral local natural offset outer qbit readme.md returning reversebyseparator sequencematchevents set.sh setup.sh some sparsegrams start.sh stringcompare system.tokenizers time time64 tointerval token tokenizequery union uniqexact until update verify_release_lab.sh whatif zone zstd">
             <a href="labs/local/releases/index.html"><code>local/releases</code></a>
-            <p><span class="en"><strong>22 per-release feature labs, 25.1 → 26.10</strong> — one directory per release, each with runnable SQL for that version&#x27;s new features. All 22 have been executed against their own server build; the <a href="labs/local/releases/index.html">index</a> records which</span><span class="ko"><strong>릴리스별 기능 랩 22개, 25.1 → 26.10</strong> — 릴리스마다 디렉토리 하나, 해당 버전 신기능의 실행 가능한 SQL 포함. 22개 모두 해당 서버 빌드에서 실제 실행 검증했으며, 빌드 번호는 <a href="labs/local/releases/index.html">인덱스</a>에 표기</span></p>
+            <p><span class="en"><strong>23 per-release feature labs, 25.1 → 26.11</strong> — one directory per release, each with runnable SQL for that version&#x27;s new features. All 23 have been executed against their own server build; the <a href="labs/local/releases/index.html">index</a> records which</span><span class="ko"><strong>릴리스별 기능 랩 23개, 25.1 → 26.11</strong> — 릴리스마다 디렉토리 하나, 해당 버전 신기능의 실행 가능한 SQL 포함. 23개 모두 해당 서버 빌드에서 실제 실행 검증했으며, 빌드 번호는 <a href="labs/local/releases/index.html">인덱스</a>에 표기</span></p>
           </li>
           <li data-kw="a1a14e... aaa... access_denied all allow_database_iceberg allow_database_unity_catalog allow_experimental_database_hms_catalog amazonaws.com auth_scope b18b261e... b7d31bd... boto3 c60a2a8... catalog.sh catalog_credential catalog_type catalogs.sh cdacdc5e... cgr.dev clickhouse_container compose.yml config.env d102ba29... d2aa4a7... database datalakecatalog datalakecatalog.sh dccd2a6... deltalake.sh dockerfile.jupyter e099a... e7... float64 ghcr.io initschema int64 invalidaccesskeyid jupyter_port keep lab.events mc_host_myminio minio minio_console_port minio_port oauth_server_uri postgres_port principal_role release.2026 s3.eu s3a seed.txt seed_catalogs.py server.properties setup.sh sha256 show site.xml storage_endpoint system.settings t20 tables unity_server_properties unity_storage_endpoint unity_v2 use_unity_catalog_v2 v0.7.0 v1.0 v2.0 v3.0 v3.1 vended_credentials">
             <a href="labs/local/datalake-minio-catalog/index.html"><code>local/datalake-minio-catalog</code></a>
@@ -473,7 +480,7 @@
   <section id="g-start">
   <h2><span class="en">Getting started</span><span class="ko">시작하기</span></h2>
   <pre><code>git clone https://github.com/litkhai/clickhouse-hols.git
-cd clickhouse-hols/local/releases/26.10
+cd clickhouse-hols/local/releases/26.11
 ./00-setup.sh</code></pre>
   <p class="lede"><span class="en">Then run the numbered scripts in order. Every lab documents its own setup and teardown; nothing is global.</span><span class="ko">이후 번호 순서대로 스크립트를 실행하세요. 각 랩이 자체 설정과 정리 방법을 문서화하며, 전역 설정은 없습니다.</span></p>
   </section>

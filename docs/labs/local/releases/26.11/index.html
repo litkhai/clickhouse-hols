@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClickHouse 26.11 · ClickHouse HOLs</title>
+<meta name="description" content="ClickHouse 26.11 — hands-on ClickHouse lab.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' fill='%23faff69'/><g fill='%23000'><rect x='10' y='12' width='8' height='40'/><rect x='22' y='12' width='8' height='40'/><rect x='34' y='12' width='8' height='40'/><rect x='46' y='28' width='8' height='8'/></g></svg>">
+<link rel="stylesheet" href="../../../../assets/site.css">
+<script src="../../../../assets/site.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../../../index.html">
+      <span class="mark" aria-hidden="true"></span>ClickHouse HOLs
+    </a>
+    <div class="spacer"></div>
+    <div class="switch" role="group" aria-label="Language">
+      <button type="button" data-set-lang="ko" aria-pressed="false">KO</button>
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+    </div>
+    <div class="switch" role="group" aria-label="Theme">
+      <button type="button" data-set-theme="light" title="Light" aria-pressed="false">☀</button>
+      <button type="button" data-set-theme="auto" title="System" aria-pressed="true">◐</button>
+      <button type="button" data-set-theme="dark" title="Dark" aria-pressed="false">☾</button>
+    </div>
+    <a class="ghlink" href="https://github.com/litkhai/clickhouse-hols">GitHub</a>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <nav class="crumbs">
+    <a href="../../../../index.html"><span class="en">All labs</span><span class="ko">전체 실습</span></a>
+    <span aria-hidden="true">/</span><code>local/releases/26.11</code>
+    <span class="badge ok"><span class="en">verified on</span><span class="ko">검증</span> 26.11.5.8</span>
+  </nav>
+  <div class="readme en"><h1>ClickHouse 26.11</h1>
+<hr />
+<p><strong>Released 2026-11-24 · verified here against 26.11.5.8</strong></p>
+<p>The 26.11 changelog lists 48 backward incompatible changes, 40 new features,
+54 experimental features, 364 performance improvements and 932 bug fixes
+(entries counted in the
+<a href="https://github.com/ClickHouse/ClickHouse/blob/master/CHANGELOG.md#2611">changelog</a>,
+read 2026-11-29). The release webinar leads with <code>INSERT … RETURNING</code>,
+high-cardinality <code>GROUP BY</code> and parallel <code>DISTINCT</code>, cost-based join planning,
+faster window functions, the Vortex format and quotas over profile events.</p>
+<p>This lab takes five that you can see working in a single container, and asks
+of each what it actually does, not just whether it parses.</p>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Feature</th>
+<th>Why it is here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.11/01-insert-returning.sql">01</a></td>
+<td><code>INSERT … RETURNING (SELECT …)</code></td>
+<td>Generated values back from the insert itself — and three places where it does not behave the way you would guess</td>
+</tr>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.11/02-profile-event-quotas.sql">02</a></td>
+<td>Quotas over any profile event</td>
+<td>Budgets on <code>SelectedRows</code>, <code>NetworkSendBytes</code>, CPU time, and when they refuse a query compared with the old <code>read_rows</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.11/03-vortex.sql">03</a></td>
+<td><code>Vortex</code> input/output format</td>
+<td>A round trip next to Parquet: size, types, results, and the UTF-8 rule</td>
+</tr>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.11/04-high-cardinality-aggregation.sql">04</a></td>
+<td>Adaptive aggregator, parallel <code>DISTINCT</code>, radix <code>uniqExact</code></td>
+<td>17 million groups, each new setting on and off</td>
+</tr>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.11/05-sort-aware-joins.sql">05</a></td>
+<td><code>dpsub</code> join ordering with interesting orders</td>
+<td>A join on the sorting key becomes a merge join with no hash table</td>
+</tr>
+</tbody>
+</table>
+<h3>Quick start</h3>
+<pre><code class="language-bash">./00-setup.sh                 # brings up ClickHouse 26.11 via local/oss-docker
+./01-insert-returning.sh
+./02-profile-event-quotas.sh
+./03-vortex.sh
+./04-high-cardinality-aggregation.sh   # 40 million rows, 18 timed queries
+./05-sort-aware-joins.sh               # two 20-million-row tables
+</code></pre>
+<p>Each <code>NN-*.sh</code> pipes the matching <code>.sql</code> into <code>clickhouse-client</code>, then runs
+the statements that are <em>supposed</em> to fail, one connection each. An error stops
+a <code>.sql</code> file at that line, so every <code>.sql</code> here is exception-free and every
+refusal lives in its <code>.sh</code>. Read the SQL — the comments are the lab.</p>
+<p>None of the five needs an experimental setting: everything here is on by default
+in 26.11.</p>
+<hr />
+<h3>01 · <code>INSERT … RETURNING</code></h3>
+<pre><code class="language-sql">CREATE TABLE ev (
+    id       UUID DEFAULT generateUUIDv7(),
+    created  DateTime64(3) DEFAULT now64(3),
+    name     String,
+    name_len UInt32 MATERIALIZED length(name),
+    slug     String ALIAS lower(name)
+) ENGINE = MergeTree ORDER BY id;
+
+INSERT INTO ev (name) RETURNING (SELECT id, created, name, name_len FROM ev)
+VALUES ('Alice'), ('Bob');
+</code></pre>
+<p>The insert streams back a result set computed from the rows it wrote, so the
+client gets the server-generated <code>UUID</code>, timestamp and <code>MATERIALIZED</code> value
+without a second query. Inside the <code>RETURNING</code> query, the target table's name
+means <strong>this insert's rows only</strong>: with 2 rows already in <code>ev</code>, an insert of 3
+with <code>RETURNING (SELECT count() FROM ev)</code> returns <code>3</code>, not <code>5</code>. <code>FROM</code> can be
+left out. <code>ALIAS</code> columns, <code>WHERE</code>, a <code>JOIN</code> to another table and
+<code>IN (SELECT … FROM other)</code> all work, and a materialized view on the target
+still fires.</p>
+<p>What the run on 26.11.5.8 showed beyond that:</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INSERT … SELECT</code> of 10 rows in blocks of 3, <code>RETURNING (SELECT count() …)</code></td>
+<td>One row, <code>10</code> — one result for the whole insert, not one per block</td>
+</tr>
+<tr>
+<td><code>RETURNING (SELECT count() FROM v)</code> where <code>v</code> is a view over the target</td>
+<td>The table's count <strong>before</strong> the insert (<code>13</code>, same as the <code>SELECT count()</code> just before). A view reads the table, not the inserted rows</td>
+</tr>
+<tr>
+<td>The target named twice (<code>FROM ev AS a, ev AS b</code>)</td>
+<td><code>Code: 48 NOT_IMPLEMENTED</code> — the data <em>can be read only once in a query</em></td>
+</tr>
+<tr>
+<td><code>async_insert = 1</code> with <code>RETURNING</code></td>
+<td>The rows come back and are in the table at once, even with <code>wait_for_async_insert = 0</code> and a 60 s busy timeout. <code>ProfileEvents['AsyncInsertQuery']</code> is <code>0</code> for it and <code>1</code> for the same insert without <code>RETURNING</code>: <strong><code>async_insert</code> is silently ignored</strong></td>
+</tr>
+<tr>
+<td><code>SETTINGS</code> placement</td>
+<td>After <code>RETURNING (…)</code>, before <code>VALUES</code>. <code>INSERT INTO t SETTINGS … RETURNING</code> is a syntax error</td>
+</tr>
+</tbody>
+</table>
+<p><strong>It is not atomic.</strong> Ten rows in blocks of 3 with
+<code>RETURNING (SELECT k, throwIf(k = 8) FROM t2)</code> fail with <code>Code: 395</code> — and
+<code>SELECT count() FROM t2</code> afterwards is <code>6</code>: the two blocks before the failing
+one were committed (<code>max_threads = 1</code>; with several threads a run kept <code>0</code>, so
+how much is kept depends on scheduling). When the failure is in the only block,
+nothing is kept. An exception in <code>RETURNING</code> does not roll the insert back; a
+client that retries on error must expect partial data.</p>
+<hr />
+<h3>02 · Quotas over profile events</h3>
+<pre><code class="language-sql">CREATE QUOTA q_rows FOR INTERVAL 1 hour MAX SelectedRows = 25000000 TO quota_rows;
+CREATE QUOTA q_net  FOR INTERVAL 1 day
+    MAX NetworkSendBytes = '100M', OSCPUVirtualTimeMicroseconds = 600000000 TO quota_net;
+</code></pre>
+<p>The name after <code>MAX</code> can now be any event in <code>system.events</code>. <code>'100M'</code> is
+stored as <code>100000000</code> (<code>SHOW CREATE QUOTA</code>). Limits are in the new
+<code>max_profile_events</code> Map of <code>system.quota_limits</code>, usage in <code>profile_events</code>
+of <code>system.quotas_usage</code>. An unknown name is <code>Code: 62</code>, <em>Quota limit cannot be
+set for <code>NoSuchEvent</code></em>.</p>
+<p>The lab spends each budget with a query that reads all 10 million rows of
+<code>lab02.big</code>, a separate connection per run, and prints the usage after each:</p>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th><code>SelectedRows = 25M</code> (new)</th>
+<th><code>read_rows = 25M</code> (classic)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ok · 10,000,000</td>
+<td>ok · 10,000,000</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ok · 20,000,000</td>
+<td>ok · 20,000,000</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>ok</strong> · 30,000,000</td>
+<td><strong><code>Code: 201</code></strong> part-way · 25,701,632</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>Code: 201</code> · 30,000,000</td>
+<td><code>Code: 201</code> · 26,291,456</td>
+</tr>
+</tbody>
+</table>
+<p>The two behave differently at the limit. The profile-event quota let the query
+that crossed it <strong>finish</strong> — usage ended at 30M against a 25M limit — and
+refused the next. The classic <code>read_rows</code> quota aborted the crossing query
+while it ran, and a refused query still read a little (usage kept growing).
+Plan budgets accordingly: with a profile-event quota, the overshoot can be one
+whole query.</p>
+<p>Once over, a 10-row read from <code>numbers(10)</code> was refused too, but <code>SELECT 1</code> and
+<code>SELECT count() FROM system.one</code> still ran. The network quota behaved the same
+way: 4 million rows sent twice (91.2M, then 182.6M bytes against 100M), the
+third refused.</p>
+<hr />
+<h3>03 · The Vortex format</h3>
+<pre><code class="language-sql">INSERT INTO FUNCTION file('lab03_logs.vortex', 'Vortex') SELECT * FROM lab03.logs;
+SELECT count(), sum(latency_ms), uniqExact(url) FROM file('lab03_logs.vortex', 'Vortex');
+</code></pre>
+<p>The same 2 million web-log rows written three ways (sizes from the <code>_size</code>
+virtual column, cross-checked with <code>ls -l</code>):</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parquet (default <code>zstd</code>)</td>
+<td>24,920,780</td>
+</tr>
+<tr>
+<td>Vortex (default: <code>String</code> as <code>Utf8</code>)</td>
+<td>35,853,020</td>
+</tr>
+<tr>
+<td>Vortex with <code>output_format_vortex_string_as_string = 0</code> (<code>Binary</code>)</td>
+<td>128,174,252</td>
+</tr>
+</tbody>
+</table>
+<p>On this data Vortex is about 1.4 times the size of zstd Parquet. The changelog's
+claim is about <code>Utf8</code> against <code>Binary</code> inside Vortex, and that holds here by a
+factor of 3.5–3.6. The sizes are not byte-stable between runs of the same SQL: the
+run through <code>00-setup.sh</code> wrote 36,075,812 (Vortex), 125,684,548 (Binary) and
+24,923,593 (Parquet) bytes. Vortex moved by up to a few percent (34.2 MB in
+the first probe), Parquet by a few kilobytes.</p>
+<p>The round trip keeps the data — count, sum and distinct count equal the source
+table — and the types, except that <code>DateTime</code> comes back as
+<code>DateTime64(0, 'UTC')</code> (Parquet gives <code>DateTime64(3, 'UTC')</code>). Filters and
+<code>empty</code>/<code>notEmpty</code> work on the file.</p>
+<p>The <code>Utf8</code> default has a rule: a <code>String</code> that is not valid UTF-8 (the byte
+<code>0xFF</code> here) fails with <code>Code: 117</code>, and the message names the fix. With the
+setting at <code>0</code> it is written as <code>Binary</code> and reads back as <code>String</code> <code>FF</code>.</p>
+<hr />
+<h3>04 · High-cardinality <code>GROUP BY</code>, <code>DISTINCT</code>, <code>count(DISTINCT)</code></h3>
+<p>Three settings, all on by default in 26.11, over 40 million rows with
+17,291,572 distinct <code>user_id</code> values. Each query ran three times on and three
+times off; peak memory and minimum duration from <code>system.query_log</code>, for
+the two full runs in <strong>Verified</strong> (the hol container, then <code>00-setup.sh</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Setting</th>
+<th>Peak memory on → off</th>
+<th>Min time on → off, run 1 · run 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SELECT DISTINCT user_id</code></td>
+<td><code>allow_parallel_distinct</code></td>
+<td>424–481 MiB → 768–775 MiB</td>
+<td>585 → 1,947 ms · 380 → 1,174 ms</td>
+</tr>
+<tr>
+<td><code>SELECT user_id, count() … GROUP BY user_id</code></td>
+<td><code>enable_adaptive_aggregator</code></td>
+<td>458–460 MiB → 2.75 GiB</td>
+<td>174 → 1,822 ms · 173 → 312 ms</td>
+</tr>
+<tr>
+<td><code>SELECT count(DISTINCT user_id)</code></td>
+<td><code>optimize_uniq_exact_radix_partitioning</code></td>
+<td>371–380 MiB → 1.52–1.65 GiB</td>
+<td>194 → 811 ms · 83 → 370 ms</td>
+</tr>
+</tbody>
+</table>
+<p>Measured in Docker Desktop on an Apple M4 Pro (12 CPUs, 16 GB given to the VM).
+The memory was the same in both runs; the times were not — the <code>GROUP BY</code> with
+the setting off took 1,822 ms in one run and 312 ms in the other. Every pair
+was faster with the setting on, but by how much depends on the run, so the
+memory is the reliable number here. The results are identical either way: the
+same 17,291,572 groups, 40,000,000 rows and checksum on and off.</p>
+<p>The <code>GROUP BY</code> memory is the number to note: 2.75 GiB down to under 0.5 GiB
+for the same answer. <code>count_distinct_optimization</code>, the old rewrite of
+<code>count(DISTINCT)</code> into a <code>GROUP BY</code>, is obsolete in 26.11 for this reason.</p>
+<hr />
+<h3>05 · The join algorithm chosen from the sort order</h3>
+<pre><code class="language-sql">-- orders and payments: 20 million rows each, both ORDER BY order_id
+SELECT count(), sum(o.amount) FROM orders o JOIN payments p ON p.order_id = o.order_id;
+</code></pre>
+<p><code>dpsub</code> is now the default join-order algorithm
+(<code>query_plan_optimize_join_order_algorithm = 'dpsub,greedy'</code>), and with
+<code>query_plan_join_order_use_interesting_orders = 1</code> it weighs the tables' sort
+order: two <code>MergeTree</code> tables joined on their sorting key are read in order and
+merged.</p>
+<table>
+<thead>
+<tr>
+<th>Plan</th>
+<th><code>Algorithm</code> in <code>EXPLAIN</code></th>
+<th>Min time · peak memory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default</td>
+<td><code>FullSortingMergeJoin</code> (<code>JOIN YShaped</code>)</td>
+<td>115 ms · 56.6 MiB</td>
+</tr>
+<tr>
+<td><code>query_plan_join_order_use_interesting_orders = 0</code></td>
+<td><code>SpillingHashJoin(HashJoin)</code></td>
+<td>242 ms · 1.20 GiB</td>
+</tr>
+<tr>
+<td><code>query_plan_optimize_join_order_algorithm = 'greedy'</code></td>
+<td><code>SpillingHashJoin(HashJoin)</code></td>
+<td>335 ms · 1.19 GiB</td>
+</tr>
+</tbody>
+</table>
+<p>Run 1 is in the table. The run through <code>00-setup.sh</code> gave 128 ms · 51.6 MiB
+for the merge join and 740 / 495 ms · 1.19–1.20 GiB for the two hash plans.
+Same machine and caveat as lab 04: the times moved, the memory gap — about
+55 MiB against 1.2 GiB — did not.</p>
+<p>Where it does not apply, the plan stays a hash join: a key that is not the left
+table's sorting key (<code>orders.customer_id = customers.customer_id</code>), and keys of
+different types (<code>UInt64</code> against a <code>UInt32</code> copy of <code>payments</code>, which the plan
+shows as <code>CAST(order_id AS UInt64)</code>). In a three-table join the sorted pair is
+merged and the dimension is hash-joined on top.</p>
+<hr />
+<h3>Also in 26.11, not covered by these labs</h3>
+<p>Where a row says <em>checked</em>, it was run on 26.11.5.8 in a separate container.
+Everything else is from the changelog.</p>
+<p><strong>Breaking changes worth reading before an upgrade</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Outbound TLS verifies the host name</strong></td>
+<td><code>clickhouse-client --secure</code>, <code>remoteSecure</code>, secure <code>Distributed</code>, secure Keeper and HTTPS clients (<code>s3</code>, <code>url</code>, HTTP dictionaries, JWT endpoints) now check that the certificate names the host. An endpoint reached by IP or by a name the certificate does not list starts failing</td>
+</tr>
+<tr>
+<td><strong><code>KILL QUERY</code> / <code>KILL MUTATION</code> that match nothing throw</strong></td>
+<td><code>kill_throw_if_noop</code> defaults to <code>true</code>. <em>Checked</em>: <code>KILL QUERY WHERE query_id = 'nope'</code> → <code>Code: 785</code>. Scripts that kill "if running" need the setting off or a <code>compatibility</code> below <code>26.11</code></td>
+</tr>
+<tr>
+<td><code>toStartOfInterval</code> keeps the argument's type</td>
+<td>Also <code>time_bucket</code> and <code>date_bin</code>. <em>Checked</em>: a <code>DateTime</code> with <code>INTERVAL 1 month</code> is <code>DateTime</code>, no longer <code>Date</code></td>
+</tr>
+<tr>
+<td><code>parallel_hash</code> is an alias of <code>hash</code></td>
+<td><em>Checked</em>: <code>join_algorithm = 'parallel_hash'</code> reads back as <code>hash</code>; the default is <code>direct,hash,ie_join</code></td>
+</tr>
+<tr>
+<td><code>count_distinct_optimization</code> is obsolete</td>
+<td><em>Checked</em>: <code>is_obsolete = 1</code>. Lab 04 measures what replaced it</td>
+</tr>
+<tr>
+<td><code>LOCAL</code> before <code>JOIN</code> is a join qualifier</td>
+<td><em>Checked</em>: <code>t local JOIN u</code> is parsed as <code>LOCAL INNER JOIN</code>, so an implicit alias named <code>local</code> no longer works</td>
+</tr>
+<tr>
+<td>Virtual column names are reserved in <code>MergeTree</code></td>
+<td><em>Checked</em>: a column named <code>_part</code> → <code>Code: 44</code></td>
+</tr>
+<tr>
+<td>Negative <code>Seconds</code> settings are rejected</td>
+<td><em>Checked</em>: <code>SET max_execution_time = -1</code> → <code>Code: 36</code></td>
+</tr>
+<tr>
+<td><code>system.tables</code> schema columns need <code>SHOW COLUMNS</code></td>
+<td><code>create_table_query</code>, <code>engine_full</code>, <code>sorting_key</code> and others, like <code>DESCRIBE</code></td>
+</tr>
+<tr>
+<td>Privilege groups split out</td>
+<td><code>AI FUNCTIONS</code>, <code>HANDLER ADMIN</code>, and <code>CREATE</code>/<code>DROP</code> <code>WORKLOAD</code>/<code>RESOURCE</code> now need their own grants</td>
+</tr>
+<tr>
+<td><code>REVOKE … ON &lt;source&gt;('&lt;regexp&gt;')</code></td>
+<td>Revokes only the grant with that exact filter</td>
+</tr>
+<tr>
+<td>Aliases in key, <code>TTL</code>, skip-index and constraint expressions</td>
+<td>Rejected with <code>BAD_ARGUMENTS</code> in <code>CREATE</code> and <code>ALTER</code></td>
+</tr>
+<tr>
+<td><code>clickhouse-local</code> keeps its data</td>
+<td>In the user's data directory when <code>--path</code> is not given</td>
+</tr>
+<tr>
+<td><code>ZXC</code> codec format v9</td>
+<td>Beta now; format-v8 data must be rewritten before the upgrade</td>
+</tr>
+<tr>
+<td>Legacy <code>DeltaLake</code> reader removed</td>
+<td>Always <code>delta-kernel-rs</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>New features</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP <code>PUT</code> uploads into tables</td>
+<td><code>PUT /database/table.CSV</code></td>
+</tr>
+<tr>
+<td><code>filesystem_isolation</code></td>
+<td>The server moves into a mount namespace that shows only the paths its configuration needs — no shell</td>
+</tr>
+<tr>
+<td><code>Parquet</code> <code>GEOMETRY</code> / <code>GEOGRAPHY</code></td>
+<td>Read as geo types, with spatial pruning from <code>GeospatialStatistics</code></td>
+</tr>
+<tr>
+<td><code>JSON(SHARED a UInt32, …)</code></td>
+<td>Typed paths stored together in a fixed set of files</td>
+</tr>
+<tr>
+<td><code>CODEC(FirstApplicable(PCO, ZSTD(3)))</code></td>
+<td>The first listed codec that applies to the column's type</td>
+</tr>
+<tr>
+<td>Array combinatorics</td>
+<td><em>Checked</em>: <code>arrayCombinations([1,2,3], 2)</code> = <code>[[1,2],[1,3],[2,3]]</code>; also <code>arrayPermutations</code>, <code>arrayPartialPermutations</code></td>
+</tr>
+<tr>
+<td>String similarity</td>
+<td><em>Checked</em>: <code>stringSimilarityRatio('ClickHouse', 'ClickHose')</code> = 0.947, <code>editDistanceRatio('kitten', 'sitting')</code> = 0.571</td>
+</tr>
+<tr>
+<td><code>JSONRemove</code> / <code>JSON_REMOVE</code></td>
+<td><em>Checked</em>: <code>JSONRemove('{"a":1,"b":2}', '$.b')</code> = <code>{"a":1}</code>; the path is JSONPath — a bare <code>'b'</code> is <code>Code: 36</code></td>
+</tr>
+<tr>
+<td><code>getQueryProfileEvent</code></td>
+<td>The current query's value of a profile event, per block</td>
+</tr>
+<tr>
+<td><code>system.connections</code>, <code>INFORMATION_SCHEMA</code> privilege views</td>
+<td>For MySQL-compatible tools</td>
+</tr>
+<tr>
+<td><code>clickhouse-benchmark --arrival-rate</code></td>
+<td>Open-loop load at a fixed average rate</td>
+</tr>
+<tr>
+<td><code>used_data_skipping_indices</code> in <code>query_log</code></td>
+<td>Plus <code>GranulesDroppedBy*</code> and <code>PREWHERE</code> profile events</td>
+</tr>
+<tr>
+<td><code>Puffin</code> output, Iceberg <code>variant</code> writes</td>
+<td>Iceberg v3 deletion vectors</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Experimental</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Distributed Cascades optimizer</td>
+<td>Window functions with <code>PARTITION BY</code>, and <code>DISTINCT</code>, run on every node</td>
+</tr>
+</tbody>
+</table>
+<h3>Verified</h3>
+<p>Every query in the five <code>.sql</code> files was run against <strong>26.11.5.8</strong>
+(<code>clickhouse/clickhouse-server:26.11</code>, pulled 2026-11-29) with
+<code>.github/scripts/verify_release_lab.sh 26.11</code> (five OK) and
+<code>tools/hol run local/releases/26.11</code> (five PASS), and every <code>NN-*.sh</code> was run
+end to end against the <code>clickhouse-26-11</code> container. The numbers, plans and
+error codes above are from that run. <code>00-setup.sh</code> was then run as a reader
+would, through <code>local/oss-docker</code>, and the five <code>NN-*.sh</code> were run against it
+again: all five exited 0 with no exception, and the quota, Vortex, plan and
+memory results matched. Its last check prints <em>Could not verify version</em> while
+the server is up, as in 26.10 — it looks for a version string in the reply to
+<code>/</code>, which is <code>Ok.</code>.</p>
+<p>Four things the first probe got wrong, corrected by the runs and noted in the
+SQL: <code>RETURNING</code> over <code>INSERT … SELECT</code> is one result, not one per block; an
+async insert with <code>RETURNING</code> is a synchronous insert, not an empty result
+(the probe had put <code>SETTINGS</code> before <code>RETURNING</code>, a syntax error its output
+hid); the view in lab 01 shows the count from before the insert; and the
+partial commit in lab 01 needs <code>max_threads = 1</code> to be reproducible.</p>
+<p><code>generateSerialID</code> was the first choice of generated column for lab 01. It
+needs Keeper (<code>Code: 139 NO_ELEMENTS_IN_CONFIG</code> on a single server), so the
+lab uses <code>generateUUIDv7</code>.</p>
+<hr /></div>
+  <div class="readme ko"><p><strong>2026-11-24 릴리스 · 26.11.5.8에서 검증</strong></p>
+<p>26.11 changelog에는 하위 호환이 깨지는 변경 48개, 새 기능 40개, 실험 기능 54개,
+성능 개선 364개, 버그 수정 932개가 있습니다(2026-11-29에
+<a href="https://github.com/ClickHouse/ClickHouse/blob/master/CHANGELOG.md#2611">changelog</a>
+항목 수를 셈). 릴리스 웨비나는 <code>INSERT … RETURNING</code>, 카디널리티가 높은 <code>GROUP BY</code>와
+병렬 <code>DISTINCT</code>, 비용 기반 조인 계획, 빨라진 윈도우 함수, Vortex 포맷, profile event
+기반 쿼터를 앞세웠습니다.</p>
+<p>이 실습은 컨테이너 하나에서 눈으로 확인할 수 있는 다섯 가지를 골라, 문법이 통하는지가
+아니라 실제로 무엇을 하는지를 봅니다.</p>
+<table>
+<thead>
+<tr>
+<th>실습</th>
+<th>기능</th>
+<th>다루는 이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.11/01-insert-returning.sql">01</a></td>
+<td><code>INSERT … RETURNING (SELECT …)</code></td>
+<td>INSERT가 생성된 값을 바로 돌려줌 — 그리고 짐작과 다르게 동작하는 세 곳</td>
+</tr>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.11/02-profile-event-quotas.sql">02</a></td>
+<td>임의의 profile event 쿼터</td>
+<td><code>SelectedRows</code>, <code>NetworkSendBytes</code>, CPU 시간 예산이 언제 쿼리를 거부하는지, 기존 <code>read_rows</code>와 비교</td>
+</tr>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.11/03-vortex.sql">03</a></td>
+<td><code>Vortex</code> 입출력 포맷</td>
+<td>Parquet 옆에서 왕복: 크기, 타입, 결과, UTF-8 규칙</td>
+</tr>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.11/04-high-cardinality-aggregation.sql">04</a></td>
+<td>adaptive aggregator, 병렬 <code>DISTINCT</code>, radix <code>uniqExact</code></td>
+<td>그룹 1,700만 개, 새 설정을 켜고 끄며 비교</td>
+</tr>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.11/05-sort-aware-joins.sql">05</a></td>
+<td>interesting orders를 쓰는 <code>dpsub</code> 조인 순서</td>
+<td>정렬 키로 하는 조인이 해시 테이블 없는 merge join이 됨</td>
+</tr>
+</tbody>
+</table>
+<h3>빠른 시작</h3>
+<pre><code class="language-bash">./00-setup.sh                 # local/oss-docker로 ClickHouse 26.11 실행
+./01-insert-returning.sh
+./02-profile-event-quotas.sh
+./03-vortex.sh
+./04-high-cardinality-aggregation.sh   # 4천만 행, 측정 쿼리 18개
+./05-sort-aware-joins.sh               # 2천만 행 테이블 두 개
+</code></pre>
+<p>각 <code>NN-*.sh</code>는 같은 이름의 <code>.sql</code>을 <code>clickhouse-client</code>에 넣은 뒤, <em>실패해야 하는</em>
+문장을 연결 하나씩 따로 실행합니다. <code>.sql</code> 파일은 오류가 난 줄에서 멈추므로 여기 있는
+<code>.sql</code>은 모두 예외 없이 끝나고, 거부되는 경우는 모두 <code>.sh</code>에 있습니다. SQL 주석이 곧
+실습 내용이니 SQL을 읽어 보세요.</p>
+<p>다섯 실습 모두 실험 설정이 필요 없습니다. 여기서 다루는 기능은 26.11에서 기본으로 켜져
+있습니다.</p>
+<hr />
+<h3>01 · <code>INSERT … RETURNING</code></h3>
+<pre><code class="language-sql">CREATE TABLE ev (
+    id       UUID DEFAULT generateUUIDv7(),
+    created  DateTime64(3) DEFAULT now64(3),
+    name     String,
+    name_len UInt32 MATERIALIZED length(name),
+    slug     String ALIAS lower(name)
+) ENGINE = MergeTree ORDER BY id;
+
+INSERT INTO ev (name) RETURNING (SELECT id, created, name, name_len FROM ev)
+VALUES ('Alice'), ('Bob');
+</code></pre>
+<p>INSERT가 쓴 행으로 계산한 결과를 바로 돌려주므로, 서버가 만든 <code>UUID</code>, 타임스탬프,
+<code>MATERIALIZED</code> 값을 두 번째 쿼리 없이 받습니다. <code>RETURNING</code> 쿼리 안에서 대상 테이블
+이름은 <strong>이번 INSERT의 행만</strong> 가리킵니다. <code>ev</code>에 이미 2행이 있을 때 3행을 넣으며
+<code>RETURNING (SELECT count() FROM ev)</code>를 쓰면 <code>5</code>가 아니라 <code>3</code>이 나옵니다. <code>FROM</code>은
+생략할 수 있습니다. <code>ALIAS</code> 컬럼, <code>WHERE</code>, 다른 테이블과의 <code>JOIN</code>,
+<code>IN (SELECT … FROM other)</code>가 모두 되고, 대상 테이블의 materialized view도 그대로
+동작합니다.</p>
+<p>26.11.5.8에서 실행해 보니 이런 점도 있었습니다.</p>
+<table>
+<thead>
+<tr>
+<th>경우</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10행을 3행 블록으로 <code>INSERT … SELECT</code>, <code>RETURNING (SELECT count() …)</code></td>
+<td>한 행, <code>10</code> — 블록마다가 아니라 INSERT 전체에 결과 하나</td>
+</tr>
+<tr>
+<td>대상 테이블 위의 뷰 <code>v</code>로 <code>RETURNING (SELECT count() FROM v)</code></td>
+<td>INSERT <strong>이전</strong>의 테이블 행 수(<code>13</code>, 바로 앞 <code>SELECT count()</code>와 같음). 뷰는 넣은 행이 아니라 테이블을 읽음</td>
+</tr>
+<tr>
+<td>대상 테이블을 두 번 참조(<code>FROM ev AS a, ev AS b</code>)</td>
+<td><code>Code: 48 NOT_IMPLEMENTED</code> — <em>can be read only once in a query</em></td>
+</tr>
+<tr>
+<td><code>RETURNING</code>과 함께 <code>async_insert = 1</code></td>
+<td><code>wait_for_async_insert = 0</code>, busy timeout 60초에서도 행이 돌아오고 테이블에 바로 들어감. <code>ProfileEvents['AsyncInsertQuery']</code>가 이 INSERT는 <code>0</code>, <code>RETURNING</code> 없는 같은 INSERT는 <code>1</code>: <strong><code>async_insert</code>가 조용히 무시됨</strong></td>
+</tr>
+<tr>
+<td><code>SETTINGS</code> 위치</td>
+<td><code>RETURNING (…)</code> 뒤, <code>VALUES</code> 앞. <code>INSERT INTO t SETTINGS … RETURNING</code>은 문법 오류</td>
+</tr>
+</tbody>
+</table>
+<p><strong>원자적이지 않습니다.</strong> 10행을 3행 블록으로 넣으며
+<code>RETURNING (SELECT k, throwIf(k = 8) FROM t2)</code>를 쓰면 <code>Code: 395</code>로 실패하는데,
+그 뒤 <code>SELECT count() FROM t2</code>는 <code>6</code>입니다. 실패한 블록 앞의 두 블록이 이미
+커밋됐습니다(<code>max_threads = 1</code>. 스레드가 여럿일 때는 <code>0</code>이 남은 실행도 있어서, 얼마나
+남는지는 스케줄링에 달려 있습니다). 실패가 유일한 블록에서 나면 아무것도 남지 않습니다.
+<code>RETURNING</code>의 예외는 INSERT를 되돌리지 않으므로, 오류 시 재시도하는 클라이언트는 일부만
+들어간 데이터를 예상해야 합니다.</p>
+<hr />
+<h3>02 · profile event 쿼터</h3>
+<pre><code class="language-sql">CREATE QUOTA q_rows FOR INTERVAL 1 hour MAX SelectedRows = 25000000 TO quota_rows;
+CREATE QUOTA q_net  FOR INTERVAL 1 day
+    MAX NetworkSendBytes = '100M', OSCPUVirtualTimeMicroseconds = 600000000 TO quota_net;
+</code></pre>
+<p>이제 <code>MAX</code> 뒤에 <code>system.events</code>의 어떤 이벤트 이름이든 쓸 수 있습니다. <code>'100M'</code>은
+<code>100000000</code>으로 저장됩니다(<code>SHOW CREATE QUOTA</code>). 한도는 <code>system.quota_limits</code>의 새
+<code>max_profile_events</code> Map에, 사용량은 <code>system.quotas_usage</code>의 <code>profile_events</code>에
+있습니다. 없는 이름은 <code>Code: 62</code>, <em>Quota limit cannot be set for <code>NoSuchEvent</code></em>
+입니다.</p>
+<p>실습은 <code>lab02.big</code>의 1천만 행을 모두 읽는 쿼리로 예산을 씁니다. 실행마다 연결을 새로
+열고, 실행 뒤마다 사용량을 출력합니다.</p>
+<table>
+<thead>
+<tr>
+<th>실행</th>
+<th><code>SelectedRows = 25M</code> (신규)</th>
+<th><code>read_rows = 25M</code> (기존)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ok · 10,000,000</td>
+<td>ok · 10,000,000</td>
+</tr>
+<tr>
+<td>2</td>
+<td>ok · 20,000,000</td>
+<td>ok · 20,000,000</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>ok</strong> · 30,000,000</td>
+<td>실행 중 <strong><code>Code: 201</code></strong> · 25,701,632</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>Code: 201</code> · 30,000,000</td>
+<td><code>Code: 201</code> · 26,291,456</td>
+</tr>
+</tbody>
+</table>
+<p>두 쿼터는 한도에서 다르게 동작합니다. profile event 쿼터는 한도를 넘기는 쿼리를
+<strong>끝까지 실행</strong>하고(25M 한도에 사용량 30M) 그다음 쿼리를 거부했습니다. 기존 <code>read_rows</code>
+쿼터는 넘기는 쿼리를 실행 도중에 끊었고, 거부된 쿼리도 조금은 읽어서 사용량이 계속
+늘었습니다. profile event 쿼터에서는 쿼리 하나만큼 넘칠 수 있다는 점을 예산에 넣어야
+합니다.</p>
+<p>한도를 넘긴 뒤에는 <code>numbers(10)</code>에서 10행을 읽는 쿼리도 거부됐지만, <code>SELECT 1</code>과
+<code>SELECT count() FROM system.one</code>은 실행됐습니다. 네트워크 쿼터도 같았습니다. 4백만 행을
+두 번 보내고(100M 한도에 91.2M, 이어서 182.6M 바이트) 세 번째가 거부됐습니다.</p>
+<hr />
+<h3>03 · Vortex 포맷</h3>
+<pre><code class="language-sql">INSERT INTO FUNCTION file('lab03_logs.vortex', 'Vortex') SELECT * FROM lab03.logs;
+SELECT count(), sum(latency_ms), uniqExact(url) FROM file('lab03_logs.vortex', 'Vortex');
+</code></pre>
+<p>같은 웹 로그 2백만 행을 세 가지로 썼습니다(크기는 <code>_size</code> 가상 컬럼, <code>ls -l</code>로 교차
+확인).</p>
+<table>
+<thead>
+<tr>
+<th>파일</th>
+<th>바이트</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parquet (기본 <code>zstd</code>)</td>
+<td>24,920,780</td>
+</tr>
+<tr>
+<td>Vortex (기본: <code>String</code>을 <code>Utf8</code>로)</td>
+<td>35,853,020</td>
+</tr>
+<tr>
+<td><code>output_format_vortex_string_as_string = 0</code>인 Vortex (<code>Binary</code>)</td>
+<td>128,174,252</td>
+</tr>
+</tbody>
+</table>
+<p>이 데이터에서 Vortex는 zstd Parquet의 약 1.4배입니다. changelog가 말하는 압축 이득은
+Vortex 안에서 <code>Utf8</code>과 <code>Binary</code>를 비교한 것이고, 여기서도 3.5–3.6배로 확인됩니다. 같은
+SQL을 다시 실행해도 크기가 바이트 단위로 같지는 않았습니다. <code>00-setup.sh</code>로 한 실행은
+36,075,812(Vortex), 125,684,548(Binary), 24,923,593(Parquet) 바이트를 썼습니다.
+Vortex는 최대 몇 퍼센트(처음 probe 34.2 MB), Parquet은 몇 킬로바이트 차이가 났습니다.</p>
+<p>왕복해도 데이터는 그대로입니다. 행 수, 합계, 고유값 수가 원본 테이블과 같습니다. 타입도
+유지되는데, <code>DateTime</code>만 <code>DateTime64(0, 'UTC')</code>로 돌아옵니다(Parquet은
+<code>DateTime64(3, 'UTC')</code>). 파일에 대한 필터와 <code>empty</code>/<code>notEmpty</code>도 동작합니다.</p>
+<p><code>Utf8</code> 기본값에는 규칙이 하나 있습니다. 올바른 UTF-8이 아닌 <code>String</code>(여기서는 바이트
+<code>0xFF</code>)은 <code>Code: 117</code>로 실패하고, 오류 메시지가 해결 방법을 알려 줍니다. 설정을 <code>0</code>으로
+하면 <code>Binary</code>로 쓰이고 <code>String</code> <code>FF</code>로 읽힙니다.</p>
+<hr />
+<h3>04 · 카디널리티가 높은 <code>GROUP BY</code>, <code>DISTINCT</code>, <code>count(DISTINCT)</code></h3>
+<p>26.11에서 기본으로 켜진 설정 세 가지를, <code>user_id</code> 고유값이 17,291,572개인 4천만 행에서
+비교합니다. 각 쿼리를 설정을 켜고 세 번, 끄고 세 번 실행했습니다. 최대 메모리와 최소 실행 시간은
+<code>system.query_log</code>에서 가져왔고, <strong>검증</strong> 절의 전체 실행 두 번(hol 컨테이너, 이어서
+<code>00-setup.sh</code>)의 값입니다.</p>
+<table>
+<thead>
+<tr>
+<th>쿼리</th>
+<th>설정</th>
+<th>최대 메모리 켬 → 끔</th>
+<th>최소 시간 켬 → 끔, 1회 · 2회</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SELECT DISTINCT user_id</code></td>
+<td><code>allow_parallel_distinct</code></td>
+<td>424–481 MiB → 768–775 MiB</td>
+<td>585 → 1,947 ms · 380 → 1,174 ms</td>
+</tr>
+<tr>
+<td><code>SELECT user_id, count() … GROUP BY user_id</code></td>
+<td><code>enable_adaptive_aggregator</code></td>
+<td>458–460 MiB → 2.75 GiB</td>
+<td>174 → 1,822 ms · 173 → 312 ms</td>
+</tr>
+<tr>
+<td><code>SELECT count(DISTINCT user_id)</code></td>
+<td><code>optimize_uniq_exact_radix_partitioning</code></td>
+<td>371–380 MiB → 1.52–1.65 GiB</td>
+<td>194 → 811 ms · 83 → 370 ms</td>
+</tr>
+</tbody>
+</table>
+<p>Apple M4 Pro의 Docker Desktop(VM에 CPU 12개, 16 GB)에서 잰 값입니다. 메모리는 두 번
+모두 같았지만 시간은 달랐습니다. 설정을 끈 <code>GROUP BY</code>가 한 번은 1,822 ms, 다른 한 번은
+312 ms였습니다. 모든 쌍에서 설정을 켠 쪽이 빨랐지만 차이는 실행마다 다르므로, 여기서
+믿을 만한 숫자는 메모리입니다. 결과는 켜고 끄는 것과 상관없이
+같습니다. 그룹 17,291,572개, 40,000,000행, 체크섬이 모두 일치합니다.</p>
+<p>눈여겨볼 숫자는 <code>GROUP BY</code>의 메모리입니다. 같은 답을 내면서 2.75 GiB에서 0.5 GiB
+아래로 줄었습니다. <code>count(DISTINCT)</code>를 <code>GROUP BY</code>로 바꿔 쓰던 기존
+<code>count_distinct_optimization</code>이 26.11에서 obsolete가 된 이유입니다.</p>
+<hr />
+<h3>05 · 정렬 순서로 고르는 조인 알고리즘</h3>
+<pre><code class="language-sql">-- orders, payments: 각각 2천만 행, 둘 다 ORDER BY order_id
+SELECT count(), sum(o.amount) FROM orders o JOIN payments p ON p.order_id = o.order_id;
+</code></pre>
+<p>이제 기본 조인 순서 알고리즘은 <code>dpsub</code>입니다
+(<code>query_plan_optimize_join_order_algorithm = 'dpsub,greedy'</code>).
+<code>query_plan_join_order_use_interesting_orders = 1</code>이면 테이블의 정렬 순서도
+고려하므로, 정렬 키로 조인하는 <code>MergeTree</code> 테이블 두 개는 순서대로 읽어서 병합합니다.</p>
+<table>
+<thead>
+<tr>
+<th>계획</th>
+<th><code>EXPLAIN</code>의 <code>Algorithm</code></th>
+<th>최소 시간 · 최대 메모리</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>기본</td>
+<td><code>FullSortingMergeJoin</code> (<code>JOIN YShaped</code>)</td>
+<td>115 ms · 56.6 MiB</td>
+</tr>
+<tr>
+<td><code>query_plan_join_order_use_interesting_orders = 0</code></td>
+<td><code>SpillingHashJoin(HashJoin)</code></td>
+<td>242 ms · 1.20 GiB</td>
+</tr>
+<tr>
+<td><code>query_plan_optimize_join_order_algorithm = 'greedy'</code></td>
+<td><code>SpillingHashJoin(HashJoin)</code></td>
+<td>335 ms · 1.19 GiB</td>
+</tr>
+</tbody>
+</table>
+<p>표는 1회 실행 값입니다. <code>00-setup.sh</code>로 한 실행에서는 merge join이 128 ms · 51.6 MiB,
+두 해시 계획이 740 / 495 ms · 1.19–1.20 GiB였습니다. 실습 04와 같은 머신, 같은 주의
+사항입니다. 시간은 달라졌지만 메모리 차이(약 55 MiB 대 1.2 GiB)는 그대로였습니다.</p>
+<p>적용되지 않는 경우에는 해시 조인이 그대로 쓰입니다. 왼쪽 테이블의 정렬 키가 아닌 키로
+조인할 때(<code>orders.customer_id = customers.customer_id</code>), 그리고 키 타입이 다를 때
+(<code>UInt64</code>와 <code>payments</code>의 <code>UInt32</code> 사본, 계획에 <code>CAST(order_id AS UInt64)</code>로 보임)입니다.
+세 테이블 조인에서는 정렬된 두 테이블을 병합하고, 그 위에 차원 테이블을 해시 조인합니다.</p>
+<hr />
+<h3>26.11의 다른 변경 (이 실습에서 다루지 않음)</h3>
+<p><em>확인</em>이라고 적힌 행은 26.11.5.8 별도 컨테이너에서 실행해 본 것이고, 나머지는
+changelog 내용입니다.</p>
+<p><strong>업그레이드 전에 읽어 둘 호환성 변경</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>외부 TLS 연결이 호스트 이름을 검증</strong></td>
+<td><code>clickhouse-client --secure</code>, <code>remoteSecure</code>, secure <code>Distributed</code>, secure Keeper, HTTPS 클라이언트(<code>s3</code>, <code>url</code>, HTTP 딕셔너리, JWT 엔드포인트)가 인증서에 호스트 이름이 있는지 확인합니다. IP나 인증서에 없는 이름으로 접속하던 엔드포인트는 실패하기 시작합니다</td>
+</tr>
+<tr>
+<td><strong>아무것도 못 찾은 <code>KILL QUERY</code> / <code>KILL MUTATION</code>이 예외</strong></td>
+<td><code>kill_throw_if_noop</code> 기본값이 <code>true</code>. <em>확인</em>: <code>KILL QUERY WHERE query_id = 'nope'</code> → <code>Code: 785</code>. "실행 중이면 끊기" 스크립트는 설정을 끄거나 <code>compatibility</code>를 <code>26.11</code> 미만으로</td>
+</tr>
+<tr>
+<td><code>toStartOfInterval</code>이 인자 타입을 유지</td>
+<td><code>time_bucket</code>, <code>date_bin</code>도. <em>확인</em>: <code>DateTime</code>에 <code>INTERVAL 1 month</code>가 <code>Date</code>가 아니라 <code>DateTime</code></td>
+</tr>
+<tr>
+<td><code>parallel_hash</code>는 <code>hash</code>의 별칭</td>
+<td><em>확인</em>: <code>join_algorithm = 'parallel_hash'</code>가 <code>hash</code>로 읽힘. 기본값은 <code>direct,hash,ie_join</code></td>
+</tr>
+<tr>
+<td><code>count_distinct_optimization</code> obsolete</td>
+<td><em>확인</em>: <code>is_obsolete = 1</code>. 대신 들어온 것은 실습 04에서 측정</td>
+</tr>
+<tr>
+<td><code>JOIN</code> 앞의 <code>LOCAL</code>은 조인 한정어</td>
+<td><em>확인</em>: <code>t local JOIN u</code>가 <code>LOCAL INNER JOIN</code>으로 파싱되므로 <code>local</code>이라는 암묵적 별칭은 더 이상 안 됨</td>
+</tr>
+<tr>
+<td><code>MergeTree</code>에서 가상 컬럼 이름 예약</td>
+<td><em>확인</em>: <code>_part</code>라는 컬럼 → <code>Code: 44</code></td>
+</tr>
+<tr>
+<td>음수 <code>Seconds</code> 설정 거부</td>
+<td><em>확인</em>: <code>SET max_execution_time = -1</code> → <code>Code: 36</code></td>
+</tr>
+<tr>
+<td><code>system.tables</code>의 스키마 컬럼에 <code>SHOW COLUMNS</code> 필요</td>
+<td><code>create_table_query</code>, <code>engine_full</code>, <code>sorting_key</code> 등, <code>DESCRIBE</code>와 같은 권한</td>
+</tr>
+<tr>
+<td>권한 그룹 분리</td>
+<td><code>AI FUNCTIONS</code>, <code>HANDLER ADMIN</code>, <code>CREATE</code>/<code>DROP</code> <code>WORKLOAD</code>/<code>RESOURCE</code>를 따로 부여해야 함</td>
+</tr>
+<tr>
+<td><code>REVOKE … ON &lt;source&gt;('&lt;regexp&gt;')</code></td>
+<td>그 필터와 정확히 같은 grant만 회수</td>
+</tr>
+<tr>
+<td>키, <code>TTL</code>, skip index, 제약식의 별칭</td>
+<td><code>CREATE</code>, <code>ALTER</code>에서 <code>BAD_ARGUMENTS</code>로 거부</td>
+</tr>
+<tr>
+<td><code>clickhouse-local</code>이 데이터를 보존</td>
+<td><code>--path</code>가 없으면 사용자 데이터 디렉터리에</td>
+</tr>
+<tr>
+<td><code>ZXC</code> 코덱 포맷 v9</td>
+<td>이제 베타. 포맷 v8 데이터는 업그레이드 전에 다시 써야 함</td>
+</tr>
+<tr>
+<td>기존 <code>DeltaLake</code> 리더 제거</td>
+<td>항상 <code>delta-kernel-rs</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>새 기능</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP <code>PUT</code>으로 테이블에 업로드</td>
+<td><code>PUT /database/table.CSV</code></td>
+</tr>
+<tr>
+<td><code>filesystem_isolation</code></td>
+<td>서버가 설정에 필요한 경로만 보이는 mount namespace로 들어감 — 셸 없음</td>
+</tr>
+<tr>
+<td><code>Parquet</code> <code>GEOMETRY</code> / <code>GEOGRAPHY</code></td>
+<td>geo 타입으로 읽고, <code>GeospatialStatistics</code>로 공간 pruning</td>
+</tr>
+<tr>
+<td><code>JSON(SHARED a UInt32, …)</code></td>
+<td>타입이 지정된 경로를 고정된 파일 묶음에 함께 저장</td>
+</tr>
+<tr>
+<td><code>CODEC(FirstApplicable(PCO, ZSTD(3)))</code></td>
+<td>컬럼 타입에 적용되는 첫 코덱 사용</td>
+</tr>
+<tr>
+<td>배열 조합 함수</td>
+<td><em>확인</em>: <code>arrayCombinations([1,2,3], 2)</code> = <code>[[1,2],[1,3],[2,3]]</code>. <code>arrayPermutations</code>, <code>arrayPartialPermutations</code>도</td>
+</tr>
+<tr>
+<td>문자열 유사도</td>
+<td><em>확인</em>: <code>stringSimilarityRatio('ClickHouse', 'ClickHose')</code> = 0.947, <code>editDistanceRatio('kitten', 'sitting')</code> = 0.571</td>
+</tr>
+<tr>
+<td><code>JSONRemove</code> / <code>JSON_REMOVE</code></td>
+<td><em>확인</em>: <code>JSONRemove('{"a":1,"b":2}', '$.b')</code> = <code>{"a":1}</code>. 경로는 JSONPath — <code>'b'</code>만 쓰면 <code>Code: 36</code></td>
+</tr>
+<tr>
+<td><code>getQueryProfileEvent</code></td>
+<td>현재 쿼리의 profile event 값을 블록마다</td>
+</tr>
+<tr>
+<td><code>system.connections</code>, <code>INFORMATION_SCHEMA</code> 권한 뷰</td>
+<td>MySQL 호환 도구용</td>
+</tr>
+<tr>
+<td><code>clickhouse-benchmark --arrival-rate</code></td>
+<td>평균 도착률을 고정한 open-loop 부하</td>
+</tr>
+<tr>
+<td><code>query_log</code>의 <code>used_data_skipping_indices</code></td>
+<td><code>GranulesDroppedBy*</code>, <code>PREWHERE</code> profile event도</td>
+</tr>
+<tr>
+<td><code>Puffin</code> 출력, Iceberg <code>variant</code> 쓰기</td>
+<td>Iceberg v3 삭제 벡터</td>
+</tr>
+</tbody>
+</table>
+<p><strong>실험 기능</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>분산 Cascades 옵티마이저</td>
+<td><code>PARTITION BY</code> 윈도우 함수와 <code>DISTINCT</code>를 모든 노드에서 실행</td>
+</tr>
+</tbody>
+</table>
+<h3>검증</h3>
+<p>다섯 <code>.sql</code> 파일의 모든 쿼리를 <strong>26.11.5.8</strong>(<code>clickhouse/clickhouse-server:26.11</code>,
+2026-11-29 pull)에서 <code>.github/scripts/verify_release_lab.sh 26.11</code>(다섯 개 OK)과
+<code>tools/hol run local/releases/26.11</code>(다섯 개 PASS)로 실행했고, 모든 <code>NN-*.sh</code>를
+<code>clickhouse-26-11</code> 컨테이너에서 처음부터 끝까지 실행했습니다. 위의 숫자, 계획, 오류 코드는
+그 실행에서 나온 것입니다. 그다음 독자처럼 <code>local/oss-docker</code>를 통해 <code>00-setup.sh</code>를
+실행하고, 다섯 <code>NN-*.sh</code>를 다시 실행했습니다. 다섯 개 모두 예외 없이 0으로 끝났고, 쿼터,
+Vortex, 실행 계획, 메모리 결과가 같았습니다. 서버가 떠 있는데도 마지막 확인은
+<em>Could not verify version</em>을 출력합니다. 26.10과 같은 현상으로, <code>/</code> 응답(<code>Ok.</code>)에서
+버전 문자열을 찾기 때문입니다.</p>
+<p>처음 probe가 틀렸다가 실행으로 바로잡힌 네 가지는 SQL에도 적어 두었습니다.
+<code>INSERT … SELECT</code>의 <code>RETURNING</code>은 블록마다가 아니라 결과 하나입니다. <code>RETURNING</code>이 있는
+비동기 INSERT는 빈 결과가 아니라 동기 INSERT가 됩니다(probe는 <code>SETTINGS</code>를 <code>RETURNING</code>
+앞에 둬서 문법 오류였는데, 출력이 그 오류를 가렸습니다). 실습 01의 뷰는 INSERT 이전의
+행 수를 보여 줍니다. 실습 01의 부분 커밋은 <code>max_threads = 1</code>이어야 재현됩니다.</p>
+<p>실습 01의 생성 컬럼으로 처음에는 <code>generateSerialID</code>를 쓰려 했습니다. 이 함수는 Keeper가
+필요해서(단일 서버에서 <code>Code: 139 NO_ELEMENTS_IN_CONFIG</code>) <code>generateUUIDv7</code>을 썼습니다.</p></div>
+  <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/26.11"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
+  <nav class="pager"><span class="step empty"></span><a class="step next" href="../../../../labs/local/releases/26.10/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">ClickHouse 26.10</span></a></nav>
+</main>
+
+<footer class="wrap">
+  <p><span class="en">Generated from the repository by <code>.github/scripts/build_site.py</code>. <a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a>, except where a directory says otherwise. <a href="https://github.com/litkhai/clickhouse-hols">Source on GitHub</a>.</span><span class="ko">저장소 내용에서 <code>.github/scripts/build_site.py</code>로 생성됩니다. <a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a>, 디렉토리에 별도 표기가 있는 경우는 예외입니다. <a href="https://github.com/litkhai/clickhouse-hols">GitHub 저장소</a>.</span></p>
+</footer>
+</body>
+</html>
