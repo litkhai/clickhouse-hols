@@ -4,3 +4,12 @@ tier: T0            # SQL only, one ClickHouse server, self-generated data
 clickhouse: "25.1"   # image tag clickhouse/clickhouse-server:<this>
 services: [clickhouse]
 verified_on: "25.1.8.25"   # build the SQL was last run against end to end
+
+# Publishing keys (tools/lab.schema.md) — published 2026-11-29, owner's choice (#171)
+web: true
+title_ko: "ClickHouse 25.1 새 기능 실습"
+summary_ko: "자동 minmax 인덱스, merge()의 Variant 스키마 통합, sequenceMatchEvents·arrayNormalizedGini·currentQueryID 등 ClickHouse 25.1 새 기능을 SQL 스크립트로 실습합니다."
+title_en: "ClickHouse 25.1 new features"
+summary_en: "SQL scripts for ClickHouse 25.1: automatic minmax indexes, Variant schema unification in merge(), sequenceMatchEvents, arrayNormalizedGini and currentQueryID."
+category: feature
+tags: [roadmap, index, mergetree]

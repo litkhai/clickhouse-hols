@@ -4,3 +4,12 @@ tier: T0            # SQL only, one ClickHouse server, self-generated data
 clickhouse: "26.7"   # image tag clickhouse/clickhouse-server:<this>
 services: [clickhouse]
 verified_on: "26.7.1"   # build the SQL was last run against end to end
+
+# Publishing keys (tools/lab.schema.md) — published 2026-11-29, owner's choice (#171)
+web: true
+title_ko: "ClickHouse 26.7 새 기능 실습"
+summary_ko: "EXPLAIN ANALYZE의 노드별 실측 카운터, AT TIME ZONE / AT LOCAL 후위 연산자, groupFormat과 -Tuple 조합자 등 ClickHouse 26.7 새 기능을 SQL 스크립트로 실습합니다."
+title_en: "ClickHouse 26.7 new features"
+summary_en: "SQL scripts for ClickHouse 26.7: EXPLAIN ANALYZE with measured per-node counters, AT TIME ZONE / AT LOCAL, groupFormat and the -Tuple combinator."
+category: feature
+tags: [roadmap, performance, timeseries]
