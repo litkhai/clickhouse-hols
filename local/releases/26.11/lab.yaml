@@ -4,3 +4,12 @@ tier: T0            # SQL only, one ClickHouse server, self-generated data
 clickhouse: "26.11"   # image tag clickhouse/clickhouse-server:<this>
 services: [clickhouse]
 verified_on: "26.11.5.8"   # build the SQL was last run against end to end
+
+# Publishing keys (tools/lab.schema.md) — published 2026-11-29, owner's choice (#171)
+web: true
+title_ko: "ClickHouse 26.11 새 기능 실습"
+summary_ko: "INSERT … RETURNING, profile event 쿼터, Vortex 포맷, 카디널리티 높은 집계 설정, 정렬 순서를 쓰는 조인 순서 등 ClickHouse 26.11 새 기능을 SQL 스크립트로 실습합니다."
+title_en: "ClickHouse 26.11 new features"
+summary_en: "SQL scripts for ClickHouse 26.11: INSERT … RETURNING, profile event quotas, the Vortex format, high-cardinality aggregation settings and sort-aware join ordering."
+category: feature
+tags: [roadmap, ingestion, performance, join]
