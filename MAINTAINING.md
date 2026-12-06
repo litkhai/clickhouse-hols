@@ -98,10 +98,12 @@ The `hygiene` job enforces the shared Secrets rules below.
 `tools/hol` is a generated copy (see its second line); changes to the runner arrive as pull requests from its source. Do not edit it here.
 
 A lab opts in to the runner with a flat `lab.yaml` next to its README
-(`target`, `tier`, `clickhouse`, `services`, `verified_on`). The 22 release
-labs, `usecase/korean-rag-tokenizers`, `usecase/langfuse-on-clickhouse` and
-`usecase/oss-network-quality-lake` have one. 24 are tier **T0** — SQL
-only, one ClickHouse server, self-generated data — and run in `smoke`. `local/releases/25.8` is
+(`target`, `tier`, `clickhouse`, `services`, `verified_on`). Only a lab with a
+`tier` runs; a `lab.yaml` without one carries publishing keys only. On 2026-12-06
+`tools/hol list` shows 82 labs, 32 with a tier: 31 are tier **T0** — SQL
+only, one ClickHouse server, self-generated data — and run in `smoke`
+(the release labs except 25.8, three `usecase/` and six `workload/` labs;
+`tools/hol list --tier T0` gives the current list). `local/releases/25.8` is
 **T1**: its `06-minio-integration.sql` needs a MinIO next to ClickHouse
 (reached as `host.docker.internal`, which only Docker Desktop provides), so
 `smoke` skips it; run it by hand with MinIO up.

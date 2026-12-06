@@ -34,21 +34,22 @@ gitleaks detect --config .gitleaks.toml --no-banner --redact
 
 ## Inventory
 
-45 indexed labs plus 22 per-release labs (2026-11-07). Counts are rows in the **English**
-area tables of `README.md`:
+57 indexed labs plus 23 per-release labs (2026-12-06). Area counts are rows in the **English**
+area tables of `README.md`; the release count is directories under `local/releases/`:
 
 | Area | Labs |
 |------|-----:|
-| `chc/` — ClickHouse Cloud integrations | 10 |
-| `local/` — local environments | 8 |
-| `usecase/` | 16 |
-| `workload/` | 11 |
-| `local/releases/` — per-release feature labs | 22 |
+| `chc/` — ClickHouse Cloud integrations | 11 |
+| `local/` — local environments | 9 |
+| `usecase/` | 18 |
+| `workload/` | 19 |
+| `local/releases/` — per-release feature labs | 23 |
 
 ```bash
 for a in chc local usecase workload; do
   printf '%-18s %s\n' "$a" "$(grep -c "^| \[$a/" README.md)"   # EN+KO, so halve
 done
+ls -d local/releases/*/ | wc -l
 ```
 
 ### Related repositories
