@@ -1,0 +1,8 @@
+<!-- Mirrors a ClickHouse Cloud 12 GiB replica: 3 vCPU, server memory limit ~10.6 GiB (0.9 x ~11.8 GiB),
+     spill thresholds at half the memory, join_algorithm as Cloud sets it. Read from a Cloud 8 GiB service on 2026-12-13
+     (max_server_memory_usage_to_ram_ratio 0.9, max_bytes_before_external_group_by/sort = half the memory, max_threads = vCPU). -->
+<clickhouse>
+    <max_server_memory_usage>11381663334</max_server_memory_usage>
+    <merges_mutations_memory_usage_to_ram_ratio>0.5</merges_mutations_memory_usage_to_ram_ratio>
+    <logger><level>warning</level></logger>
+</clickhouse>

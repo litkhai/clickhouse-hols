@@ -1,0 +1,15 @@
+# bin/join_bench.sh, 2026-12-13, 26.8.39.19 OSS, --cpus 3, idle server (no other queries), brand tile on the view, default user (max_threads 3)
+    ┌─variant───────────────┬─ok─┬─code─┬───ms─┬─peak_memory─┬─spilled───┬─join_spilled─┐
+ 1. │ default               │  1 │    0 │ 1375 │ 403.65 MiB  │ 0.00 B    │ 0.00 B       │
+ 2. │ hash                  │  1 │    0 │ 1489 │ 425.27 MiB  │ 0.00 B    │ 0.00 B       │
+ 3. │ parallel_hash         │  1 │    0 │ 1402 │ 404.42 MiB  │ 0.00 B    │ 0.00 B       │
+ 4. │ grace_hash_256M       │  1 │    0 │ 1655 │ 405.96 MiB  │ 24.96 MiB │ 24.96 MiB    │
+ 5. │ partial_merge         │  1 │    0 │ 1219 │ 463.98 MiB  │ 0.00 B    │ 0.00 B       │
+ 6. │ full_sorting_merge    │  1 │    0 │ 1948 │ 424.59 MiB  │ 0.00 B    │ 0.00 B       │
+ 7. │ spill_gb_256M         │  1 │    0 │ 1531 │ 410.23 MiB  │ 2.02 MiB  │ 0.00 B       │
+ 8. │ grace_256M_spill_256M │  1 │    0 │ 1550 │ 404.60 MiB  │ 24.95 MiB │ 24.95 MiB    │
+ 9. │ cap_1G_default        │  1 │    0 │ 1282 │ 403.06 MiB  │ 0.00 B    │ 0.00 B       │
+10. │ cap_1G_grace_spill    │  1 │    0 │ 1333 │ 404.72 MiB  │ 24.95 MiB │ 24.95 MiB    │
+    └───────────────────────┴────┴──────┴──────┴─────────────┴───────────┴──────────────┘
+
+[exited with code 0]
