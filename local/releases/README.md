@@ -12,6 +12,7 @@ One directory per ClickHouse release, each a self-contained hands-on lab for tha
 
 | Version | Released | Labs | Verified | Features Covered |
 |---------|----------|------|----------|------------------|
+| [26.12](26.12/) | 2026-12-19 | 5 | 26.12.1.2964 | `Chart` output format (text and SVG), `XLSX` in and out, `ATTACH`/`MOVE PARTITION` across partition keys, `intersectAggregations`, `LIMIT BY` spilling to disk |
 | [26.11](26.11/) | 2026-11-24 | 5 | 26.11.5.8 | `INSERT … RETURNING`, quotas over any profile event, `Vortex` format, adaptive aggregator + parallel `DISTINCT` + radix `uniqExact`, sort-aware `dpsub` join choice |
 | [26.10](26.10/) | 2026-10-22 | 5 | 26.10.3.7 | `LATERAL JOIN` + OUTER joins on any `ON`, function composition and `_` placeholders, `IN` sets spilling to disk, LogsQL dialect, XGBoost dictionary |
 | [26.9](26.9/) | 2026-09-21 | 4 | 26.9.1.1629 | `LIMIT ... AFTER` / `UNTIL`, `keyValuePairs` text index tokenizer, `ZSTD(3)` as the default codec, `CREATE TOKEN` + scoped `GRANTS` |
@@ -91,6 +92,7 @@ ClickHouse 릴리스별로 하나의 디렉토리를 두고, 각 버전의 신�
 
 | 버전 | 출시일 | 랩 수 | 검증 | 다루는 기능 |
 |------|--------|-------|------|-------------|
+| [26.12](26.12/) | 2026-12-19 | 5 | 26.12.1.2964 | `Chart` 출력 포맷(텍스트와 SVG), `XLSX` 입출력, 파티션 키가 다른 테이블 사이의 `ATTACH`/`MOVE PARTITION`, `intersectAggregations`, `LIMIT BY` 디스크 스필 |
 | [26.11](26.11/) | 2026-11-24 | 5 | 26.11.5.8 | `INSERT … RETURNING`, 임의의 profile event 쿼터, `Vortex` 포맷, adaptive aggregator·병렬 `DISTINCT`·radix `uniqExact`, 정렬 순서를 보는 `dpsub` 조인 선택 |
 | [26.10](26.10/) | 2026-10-22 | 5 | 26.10.3.7 | `LATERAL JOIN` + 임의 `ON`의 OUTER 조인, 함수 합성과 `_` 플레이스홀더, `IN` 집합 디스크 스필, LogsQL 방언, XGBoost 딕셔너리 |
 | [26.9](26.9/) | 2026-09-21 | 4 | 26.9.1.1629 | `LIMIT ... AFTER` / `UNTIL`, `keyValuePairs` 텍스트 인덱스 토크나이저, 기본 코덱 `ZSTD(3)`, `CREATE TOKEN` + 범위 제한 `GRANTS` |

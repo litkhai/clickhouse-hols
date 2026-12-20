@@ -1,0 +1,15 @@
+# Read by tools/hol. Keys: see tools/hol and AGENTS.md.
+target: oss
+tier: T0            # SQL only, one ClickHouse server, self-generated data
+clickhouse: "26.12"   # image tag clickhouse/clickhouse-server:<this>
+services: [clickhouse]
+verified_on: "26.12.1.2964"   # build the SQL was last run against end to end
+
+# Publishing keys (tools/lab.schema.md) — published, owner's choice 2026-12-20
+web: true
+title_ko: "ClickHouse 26.12 새 기능 실습"
+summary_ko: "Chart 포맷, XLSX 입출력, 파티션 키가 다른 테이블 사이의 ATTACH/MOVE PARTITION, intersectAggregations 리텐션, LIMIT BY 디스크 스필 등 ClickHouse 26.12 새 기능을 SQL 스크립트로 실습합니다."
+title_en: "ClickHouse 26.12 new features"
+summary_en: "SQL scripts for ClickHouse 26.12: the Chart format, XLSX in and out, ATTACH/MOVE PARTITION across partition keys, retention with intersectAggregations, and LIMIT BY spilling to disk."
+category: feature
+tags: [roadmap, ingestion, mergetree, performance]

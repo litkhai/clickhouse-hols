@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClickHouse 26.12 · ClickHouse HOLs</title>
+<meta name="description" content="ClickHouse 26.12 — hands-on ClickHouse lab.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' fill='%23faff69'/><g fill='%23000'><rect x='10' y='12' width='8' height='40'/><rect x='22' y='12' width='8' height='40'/><rect x='34' y='12' width='8' height='40'/><rect x='46' y='28' width='8' height='8'/></g></svg>">
+<link rel="stylesheet" href="../../../../assets/site.css">
+<script src="../../../../assets/site.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../../../index.html">
+      <span class="mark" aria-hidden="true"></span>ClickHouse HOLs
+    </a>
+    <div class="spacer"></div>
+    <div class="switch" role="group" aria-label="Language">
+      <button type="button" data-set-lang="ko" aria-pressed="false">KO</button>
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+    </div>
+    <div class="switch" role="group" aria-label="Theme">
+      <button type="button" data-set-theme="light" title="Light" aria-pressed="false">☀</button>
+      <button type="button" data-set-theme="auto" title="System" aria-pressed="true">◐</button>
+      <button type="button" data-set-theme="dark" title="Dark" aria-pressed="false">☾</button>
+    </div>
+    <a class="ghlink" href="https://github.com/litkhai/clickhouse-hols">GitHub</a>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <nav class="crumbs">
+    <a href="../../../../index.html"><span class="en">All labs</span><span class="ko">전체 실습</span></a>
+    <span aria-hidden="true">/</span><code>local/releases/26.12</code>
+    <span class="badge ok"><span class="en">verified on</span><span class="ko">검증</span> 26.12.1.2964</span>
+  </nav>
+  <div class="readme en"><h1>ClickHouse 26.12</h1>
+<hr />
+<p><strong>Released 2026-12-19 (v26.12.1.2964-stable) · verified here against 26.12.1.2964</strong></p>
+<p>The 26.12 section of the changelog was still marked <em>in progress</em> when this lab
+was written. It then listed 51 backward incompatible changes, 31 new features,
+103 experimental features, 372 performance improvements, 168 improvements and
+772 bug fixes (entries counted in the
+<a href="https://github.com/ClickHouse/ClickHouse/blob/master/CHANGELOG.md#2612">changelog</a>,
+read 2026-12-20). Among the new features: the <code>Iceberg</code>, <code>Unity</code> and <code>Glue</code>
+catalogs of <code>DataLakeCatalog</code> are GA and on by default, the AI assistant of
+<code>clickhouse-client</code> became an agent, and there are new formats (<code>Chart</code>,
+<code>XLSX</code>, <code>PCAP</code>, <code>LaTeX</code>), <code>Int512</code> types and a queryable <code>system.changelog</code>.</p>
+<p>This lab takes five that you can see working in a single container, and asks
+of each what it actually does, not just whether it parses.</p>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Feature</th>
+<th>Why it is here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.12/01-chart.sql">01</a></td>
+<td><code>FORMAT Chart</code></td>
+<td>A query result drawn as a chart: text in a terminal, SVG over HTTP, and what it refuses to draw</td>
+</tr>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.12/02-xlsx.sql">02</a></td>
+<td><code>XLSX</code> in and out</td>
+<td>What each type becomes in a sheet, what schema inference gives back, ranges and sheets, <code>INTO OUTFILE</code> over HTTP</td>
+</tr>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.12/03-partition-keys.sql">03</a></td>
+<td><code>ATTACH</code> / <code>MOVE PARTITION</code> across partition keys</td>
+<td>Daily partitions into a monthly table or one without a key, by hard link</td>
+</tr>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.12/04-intersect-aggregations.sql">04</a></td>
+<td><code>intersectAggregations</code></td>
+<td>Retention from stored daily user states, exact and approximate</td>
+</tr>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.12/05-limit-by-spill.sql">05</a></td>
+<td><code>LIMIT BY</code> spilling to disk</td>
+<td>20 million keys under a 1 GB limit: fails before, finishes now</td>
+</tr>
+</tbody>
+</table>
+<h3>Quick start</h3>
+<pre><code class="language-bash">./00-setup.sh                    # brings up ClickHouse 26.12 via local/oss-docker
+./01-chart.sh                    # HTTP parts use $CH_HTTP, default http://localhost:8123
+./02-xlsx.sh
+./03-partition-keys.sh
+./04-intersect-aggregations.sh
+./05-limit-by-spill.sh           # 60 million rows, about 15 s
+</code></pre>
+<p>Each <code>NN-*.sh</code> pipes the matching <code>.sql</code> into <code>clickhouse-client</code>, then runs
+the statements that are <em>supposed</em> to fail, one connection each, and the HTTP
+calls. Read the SQL — the comments are the lab. Files the scripts produce go to
+<code>out/</code> (ignored by git).</p>
+<p>None of the five needs an experimental setting.</p>
+<p><strong>This run</strong> (2026-12-20): the official image <code>clickhouse/clickhouse-server:26.12</code>
+(26.12.1.2964) as a standalone container named <code>clickhouse-26-12</code> with HTTP on
+port 2612, because 8123 was taken by another stack on the same machine; so
+<code>CH_HTTP=http://localhost:2612</code>. <code>00-setup.sh</code> itself was not run. Docker VM
+16 GiB. Full log: <a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.12/results/2026-12-20-26.12.1.2964.txt">results/2026-12-20-26.12.1.2964.txt</a>.</p>
+<hr />
+<h3>01 · <code>FORMAT Chart</code></h3>
+<pre><code class="language-sql">SELECT toStartOfInterval(t, INTERVAL 30 MINUTE) AS time, service, round(quantile(0.95)(ms)) AS p95_ms
+FROM lab01.requests GROUP BY time, service ORDER BY time
+FORMAT Chart
+</code></pre>
+<p>The format picks the chart from the result: a time or number first column gives
+a line chart, a String first column a bar chart, two numeric columns a scatter
+plot, and <code>chart_type = 'heatmap'</code> draws tiles. A String column next to the
+numbers splits the series. <code>chart_x</code>, <code>chart_y</code>, <code>chart_series</code>, <code>chart_value</code>
+and <code>chart_title</code> override the choices.</p>
+<p>What it draws depends on where the output goes. <code>chart_output = 'auto'</code> means
+Unicode text <strong>only when the output is a terminal</strong>: the same query piped into
+<code>clickhouse-client</code>, as these scripts do, gives SVG markup. So the <code>.sql</code> sets
+<code>chart_output = 'unicode'</code>. Over HTTP the query above came back as
+<code>Content-Type: image/svg+xml</code> and <code>X-ClickHouse-Format: Chart</code>: a 19,616-byte
+SVG with three polylines and 144 hover tooltips, light and dark styles built in.</p>
+<p><img src="images/01-latency.svg" width="800" height="400" alt="Line chart titled p95 latency per 30 minutes in ms for 2026-12-19: payment flat near 62, cart and checkout near 47, and checkout jumping to about 228 between 14:00 and 16:00"></p>
+<p>The same release makes <code>Content-Type</code> follow the format settings:
+<code>JSONEachRow</code> is <code>application/x-ndjson</code>, and with
+<code>output_format_json_array_of_rows = 1</code> it is <code>application/json</code>.</p>
+<p>Two refusals, both on purpose:</p>
+<table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2,000,000 rows</td>
+<td><code>Code: 158</code>: more than <code>chart_max_rows</code> (1,000,000). The message says why: a chart of part of the data would mislead; aggregate in the query</td>
+</tr>
+<tr>
+<td>only a String column</td>
+<td><code>Code: 36</code>: needs at least one numeric column for the Y axis</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>02 · <code>XLSX</code></h3>
+<p><code>INSERT INTO FUNCTION file('lab02.xlsx', 'XLSX') SELECT …</code> wrote one sheet with
+a bold, frozen header row. Unzipping the file shows what each type became:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>ClickHouse type</th>
+<th>Cell</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code>, <code>big</code>, <code>amount</code></td>
+<td><code>UInt64</code>, <code>UInt64</code> above 2^53, <code>Decimal64(4)</code></td>
+<td>number: <code>9007199254740993</code>, <code>1234.5678</code></td>
+</tr>
+<tr>
+<td><code>d</code></td>
+<td><code>Date</code></td>
+<td>number <code>46376</code> with format <code>yyyy-mm-dd</code></td>
+</tr>
+<tr>
+<td><code>ts</code></td>
+<td><code>DateTime64(3, 'UTC')</code></td>
+<td>number <code>46376.4244484375</code> with format <code>yyyy-mm-dd hh:mm:ss.000</code>: wall-clock time, no time zone</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td><code>String</code> <code>'00123'</code></td>
+<td>string: the leading zeros stay</td>
+</tr>
+<tr>
+<td><code>maybe</code></td>
+<td><code>Nullable(String)</code></td>
+<td>NULL is no cell at all</td>
+</tr>
+<tr>
+<td><code>flag</code></td>
+<td><code>Bool</code></td>
+<td>number <code>1</code> / <code>0</code></td>
+</tr>
+<tr>
+<td><code>arr</code></td>
+<td><code>Array(UInt8)</code></td>
+<td>string <code>[1,2]</code></td>
+</tr>
+</tbody>
+</table>
+<p>Reading it back with schema inference, every column is <code>Nullable</code>; <code>Decimal</code>
+came back as <code>Float64</code>, <code>Bool</code> as <code>Int64</code>, <code>Date</code> as <code>Date32</code> and the array as
+a <code>String</code>. ClickHouse read <code>9007199254740993</code> back exactly, digit for digit.
+Excel itself keeps 15 significant digits
+(<a href="https://support.microsoft.com/en-us/office/excel-specifications-and-limits-1672b34d-7043-467e-8e27-269d656771c3">Excel specifications and limits</a>;
+not tested here), so a file meant for people should carry such IDs as strings.
+An explicit structure in <code>file(…, 'XLSX', 'id UInt64, … flag Bool, arr Array(UInt8)')</code>
+gave every original type back.</p>
+<p><code>input_format_excel_range = 'B2:C3'</code> read two cells wide and two rows down,
+with columns <code>c1</code>, <code>c2</code> (the range has no header). <code>'B1:C'</code> with
+<code>input_format_excel_header = '1'</code> read to the end with the names. 1,100,000 rows
+went to two sheets: <code>Sheet1</code> with 1,048,575 data rows (the limit of a sheet is
+1,048,576 rows, header included) and <code>Sheet1 (2)</code> with 51,425;
+<code>input_format_excel_sheet</code> takes the name or the index <code>'2'</code>.</p>
+<p>Over HTTP, <code>… INTO OUTFILE 'report.xlsx'</code> is now a download:
+<code>Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</code>
+and <code>Content-Disposition: attachment; filename="report.xlsx"</code>, format taken from
+the file name.</p>
+<hr />
+<h3>03 · <code>ATTACH</code> / <code>MOVE PARTITION</code> across partition keys</h3>
+<pre><code class="language-sql">ALTER TABLE monthly ATTACH PARTITION '2026-11-30' FROM daily;   -- PARTITION BY toDate(t) → toYYYYMM(t)
+ALTER TABLE daily MOVE PARTITION '2026-12-01' TO TABLE archive; -- → no partition key
+</code></pre>
+<p>Until 26.12 both needed the same partition key. Now the destination key may be
+coarser, as long as every row of the source partition falls in one destination
+partition (found from the part's min-max index):</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>daily</code>, three days</td>
+<td>1,036,800 rows per day, one part of 63.7 MiB each</td>
+</tr>
+<tr>
+<td><code>ATTACH</code> one day into <code>monthly</code></td>
+<td>partition <code>202611</code>, part <code>202611_1_1_1</code>, 1,036,800 rows. <strong>1 ms, 1.29 KiB written</strong></td>
+</tr>
+<tr>
+<td><code>MOVE</code> one day into <code>archive</code></td>
+<td>partition <code>tuple()</code>, part <code>all_1_1_1</code>. 1 ms, 1.79 KiB written. <code>daily</code> keeps an empty part (0 rows, 135 B) covering the moved one</td>
+</tr>
+<tr>
+<td>insert 1,000 rows for 2026-11-15 into <code>monthly</code>, <code>OPTIMIZE FINAL</code></td>
+<td>one part, 1,037,800 rows: the attached part merges like any other</td>
+</tr>
+</tbody>
+</table>
+<p>The bytes written are the new part's metadata; the 63.7 MiB of column data is
+hard-linked. Refused:</p>
+<table>
+<thead>
+<tr>
+<th>Destination</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PARTITION BY toStartOfHour(t)</code> (finer)</td>
+<td><code>Code: 36</code>: cannot prove that all rows belong to one part</td>
+</tr>
+<tr>
+<td>same keys but <code>ORDER BY t</code></td>
+<td><code>Code: 36</code>: tables have different ordering</td>
+</tr>
+</tbody>
+</table>
+<p>One trap the lab ran into: <code>CREATE TABLE monthly AS daily ENGINE = MergeTree ORDER BY …</code>
+keeps <code>daily</code>'s <code>PARTITION BY</code> unless you write one, so the tables here are
+written out in full.</p>
+<hr />
+<h3>04 · <code>intersectAggregations</code></h3>
+<p>Eight days of 1,000,000 users each, consecutive days sharing 950,000; one row
+per day of <code>uniqExact</code>, <code>uniq</code>, <code>uniqTheta</code> and <code>groupBitmap</code> states.</p>
+<table>
+<thead>
+<tr>
+<th>Day 1 ∩ day 8</th>
+<th>Users</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>exact (<code>INTERSECT</code> over the raw rows)</td>
+<td>650,000</td>
+</tr>
+<tr>
+<td><code>uniqExact</code> states</td>
+<td><strong>650,000</strong></td>
+</tr>
+<tr>
+<td><code>groupBitmap</code> states</td>
+<td><strong>650,000</strong></td>
+</tr>
+<tr>
+<td><code>uniq</code> states</td>
+<td>651,006 (+0.15 %)</td>
+</tr>
+<tr>
+<td><code>uniqTheta</code> states</td>
+<td>652,388 (+0.37 %)</td>
+</tr>
+</tbody>
+</table>
+<p>The result is a state of the same type (<code>AggregateFunction(uniqExact, UInt64)</code>),
+so it can be finalized, merged or intersected again. A retention row for the
+day-1 cohort came from the stored states alone: 100, 95, 90 … 65 %. Three states
+at once (days 1, 4, 8) gave 650,000. Refused: states of two different functions
+(<code>Code: 43</code>, must be the same aggregate function) and a function without set
+semantics such as <code>sum</code> (<code>Code: 43</code>).</p>
+<hr />
+<h3>05 · <code>LIMIT BY</code> spilling to disk</h3>
+<p><code>LIMIT 2 BY k</code> over 60 million rows and 20 million keys, the checksum of the
+result the same in every run:</p>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Time</th>
+<th>Peak memory</th>
+<th>Spill files</th>
+<th>Spilled (compressed)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>in memory (<code>max_bytes_ratio_before_external_limit_by = 0</code>)</td>
+<td>2.1 s</td>
+<td><strong>1.63 GiB</strong></td>
+<td>0</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>max_bytes_before_external_limit_by = 50000000</code></td>
+<td>3.1 s</td>
+<td><strong>76.3 MiB</strong></td>
+<td>17</td>
+<td>458.6 MiB</td>
+</tr>
+<tr>
+<td><code>max_memory_usage = 1 GB</code>, defaults</td>
+<td>3.5 s</td>
+<td>476.9 MiB</td>
+<td>4</td>
+<td>261.4 MiB</td>
+</tr>
+<tr>
+<td><code>max_memory_usage = 1 GB</code>, spilling off</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td><strong><code>Code: 241</code> MEMORY_LIMIT_EXCEEDED</strong>, would use 1.63 GiB</td>
+</tr>
+</tbody>
+</table>
+<p>The default ratio (0.5 of the memory available to the query) is what turns the
+last row into the one above it: with no setting changed, a query that used to
+fail at its memory limit now spills and finishes, about 1.7× slower than in
+memory. With <code>ORDER BY k DESC, v LIMIT 1 BY k</code>, spilling and in-memory runs
+returned the same first five rows in the same order. The spill shows in
+<code>ProfileEvents</code> as <code>ExternalLimitByWritePart</code>, <code>ExternalLimitByMerge</code> and
+<code>ExternalLimitByCompressedBytes</code>.</p>
+<hr />
+<h3>Side note: <code>system.changelog</code></h3>
+<p>26.12 adds a <code>system.changelog</code> table with one row per changelog entry. In
+26.12.1.2964 it ends at 26.11 (1,702 rows for 26.11, the same counts per
+category as the published changelog): the build does not include its own
+release, whose changelog was still in progress.</p>
+<hr /></div>
+  <div class="readme ko"><p><strong>2026-12-19 릴리스(v26.12.1.2964-stable) · 26.12.1.2964에서 검증</strong></p>
+<p>이 실습을 쓸 때 changelog의 26.12 항목은 아직 <em>in progress</em> 상태였습니다. 그 시점에
+하위 호환이 깨지는 변경 51개, 새 기능 31개, 실험 기능 103개, 성능 개선 372개, 개선 168개,
+버그 수정 772개가 있었습니다(2026-12-20에
+<a href="https://github.com/ClickHouse/ClickHouse/blob/master/CHANGELOG.md#2612">changelog</a>
+항목 수를 셈). 새 기능으로는 <code>DataLakeCatalog</code>의 <code>Iceberg</code>, <code>Unity</code>, <code>Glue</code> 카탈로그가
+GA가 되어 기본으로 켜졌고, <code>clickhouse-client</code>의 AI 도우미가 에이전트가 됐으며, 새 포맷
+(<code>Chart</code>, <code>XLSX</code>, <code>PCAP</code>, <code>LaTeX</code>)과 <code>Int512</code> 타입, 조회할 수 있는 <code>system.changelog</code>가
+추가됐습니다.</p>
+<p>이 실습은 컨테이너 하나에서 눈으로 확인할 수 있는 다섯 가지를 골라, 문법이 통하는지가
+아니라 실제로 무엇을 하는지를 봅니다.</p>
+<table>
+<thead>
+<tr>
+<th>랩</th>
+<th>기능</th>
+<th>고른 이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.12/01-chart.sql">01</a></td>
+<td><code>FORMAT Chart</code></td>
+<td>쿼리 결과를 차트로 그림: 터미널에서는 텍스트, HTTP로는 SVG, 그리고 그리기를 거부하는 경우</td>
+</tr>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.12/02-xlsx.sql">02</a></td>
+<td><code>XLSX</code> 입출력</td>
+<td>타입별로 시트에 무엇이 들어가는지, 스키마 추론이 무엇을 돌려주는지, 범위와 시트, HTTP의 <code>INTO OUTFILE</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.12/03-partition-keys.sql">03</a></td>
+<td>파티션 키가 다른 테이블 사이의 <code>ATTACH</code> / <code>MOVE PARTITION</code></td>
+<td>일별 파티션을 월별 테이블이나 키 없는 테이블로, 하드 링크로</td>
+</tr>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.12/04-intersect-aggregations.sql">04</a></td>
+<td><code>intersectAggregations</code></td>
+<td>저장해 둔 일별 사용자 상태로 리텐션 계산, 정확값과 근사값</td>
+</tr>
+<tr>
+<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.12/05-limit-by-spill.sql">05</a></td>
+<td><code>LIMIT BY</code> 디스크 스필</td>
+<td>1 GB 제한에서 키 2천만 개: 예전에는 실패, 이제는 끝까지 실행</td>
+</tr>
+</tbody>
+</table>
+<h3>빠른 시작</h3>
+<pre><code class="language-bash">./00-setup.sh                    # local/oss-docker로 ClickHouse 26.12 기동
+./01-chart.sh                    # HTTP 부분은 $CH_HTTP 사용, 기본값 http://localhost:8123
+./02-xlsx.sh
+./03-partition-keys.sh
+./04-intersect-aggregations.sh
+./05-limit-by-spill.sh           # 6천만 행, 약 15초
+</code></pre>
+<p>각 <code>NN-*.sh</code>는 같은 이름의 <code>.sql</code>을 <code>clickhouse-client</code>에 넣은 뒤, <em>실패해야 하는</em>
+구문을 연결 하나씩 따로 실행하고 HTTP 호출도 합니다. SQL의 주석이 실습 내용입니다.
+스크립트가 만드는 파일은 <code>out/</code>(git 제외)에 남습니다.</p>
+<p>다섯 가지 모두 실험 설정이 필요 없습니다.</p>
+<p><strong>이번 실행</strong>(2026-12-20): 공식 이미지 <code>clickhouse/clickhouse-server:26.12</code>(26.12.1.2964)를
+<code>clickhouse-26-12</code>라는 단독 컨테이너로 띄우고 HTTP를 2612 포트에 열었습니다. 같은 머신의
+다른 스택이 8123을 쓰고 있었기 때문이며, 그래서 <code>CH_HTTP=http://localhost:2612</code>로
+실행했습니다. <code>00-setup.sh</code> 자체는 실행하지 않았습니다. Docker VM 16 GiB. 전체 기록:
+<a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.12/results/2026-12-20-26.12.1.2964.txt">results/2026-12-20-26.12.1.2964.txt</a>.</p>
+<hr />
+<h3>01 · <code>FORMAT Chart</code></h3>
+<pre><code class="language-sql">SELECT toStartOfInterval(t, INTERVAL 30 MINUTE) AS time, service, round(quantile(0.95)(ms)) AS p95_ms
+FROM lab01.requests GROUP BY time, service ORDER BY time
+FORMAT Chart
+</code></pre>
+<p>차트 종류는 결과를 보고 정합니다. 첫 열이 시간이나 숫자면 선 그래프, String이면 막대
+그래프, 숫자 열 두 개면 산점도이고, <code>chart_type = 'heatmap'</code>이면 타일을 그립니다. 숫자 옆의
+String 열은 계열을 나눕니다. <code>chart_x</code>, <code>chart_y</code>, <code>chart_series</code>, <code>chart_value</code>,
+<code>chart_title</code>로 선택을 바꿀 수 있습니다.</p>
+<p>무엇을 그리는지는 출력이 어디로 가는지에 달려 있습니다. <code>chart_output = 'auto'</code>는 <strong>출력이
+터미널일 때만</strong> Unicode 텍스트입니다. 이 스크립트처럼 같은 쿼리를 <code>clickhouse-client</code>에
+파이프로 넣으면 SVG 마크업이 나옵니다. 그래서 <code>.sql</code>에는 <code>chart_output = 'unicode'</code>를
+넣었습니다. HTTP로 보낸 위 쿼리는 <code>Content-Type: image/svg+xml</code>,
+<code>X-ClickHouse-Format: Chart</code>로 돌아왔습니다. 19,616바이트 SVG에 선 세 개, 마우스를 올리면
+보이는 툴팁 144개가 있고, 밝은 테마와 어두운 테마 스타일이 들어 있습니다.</p>
+<p><img src="images/01-latency.svg" width="800" height="400" alt="2026-12-19의 30분 단위 p95 지연(ms) 선 그래프. payment는 62 근처에서 평평하고 cart와 checkout은 47 근처이며, checkout만 14:00부터 16:00 사이에 약 228로 뛴다"></p>
+<p>같은 릴리스에서 <code>Content-Type</code>이 포맷 설정을 따르게 됐습니다. <code>JSONEachRow</code>는
+<code>application/x-ndjson</code>이고, <code>output_format_json_array_of_rows = 1</code>이면
+<code>application/json</code>입니다.</p>
+<p>일부러 거부하는 경우 두 가지:</p>
+<table>
+<thead>
+<tr>
+<th>쿼리</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2,000,000행</td>
+<td><code>Code: 158</code>: <code>chart_max_rows</code>(1,000,000) 초과. 이유도 메시지에 있습니다. 데이터 일부만 그린 차트는 오해를 부르니 쿼리에서 집계하라는 것</td>
+</tr>
+<tr>
+<td>String 열만 있음</td>
+<td><code>Code: 36</code>: Y축에 쓸 숫자 열이 하나 이상 필요</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>02 · <code>XLSX</code></h3>
+<p><code>INSERT INTO FUNCTION file('lab02.xlsx', 'XLSX') SELECT …</code>는 굵게 표시되고 고정된 헤더 행이
+있는 시트 하나를 썼습니다. 파일 압축을 풀어 보면 타입별로 다음과 같이 들어갔습니다.</p>
+<table>
+<thead>
+<tr>
+<th>열</th>
+<th>ClickHouse 타입</th>
+<th>셀</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code>, <code>big</code>, <code>amount</code></td>
+<td><code>UInt64</code>, 2^53보다 큰 <code>UInt64</code>, <code>Decimal64(4)</code></td>
+<td>숫자: <code>9007199254740993</code>, <code>1234.5678</code></td>
+</tr>
+<tr>
+<td><code>d</code></td>
+<td><code>Date</code></td>
+<td>숫자 <code>46376</code>, 서식 <code>yyyy-mm-dd</code></td>
+</tr>
+<tr>
+<td><code>ts</code></td>
+<td><code>DateTime64(3, 'UTC')</code></td>
+<td>숫자 <code>46376.4244484375</code>, 서식 <code>yyyy-mm-dd hh:mm:ss.000</code>: 시간대 없는 벽시계 시각</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td><code>String</code> <code>'00123'</code></td>
+<td>문자열: 앞자리 0이 유지됨</td>
+</tr>
+<tr>
+<td><code>maybe</code></td>
+<td><code>Nullable(String)</code></td>
+<td>NULL은 셀 자체가 없음</td>
+</tr>
+<tr>
+<td><code>flag</code></td>
+<td><code>Bool</code></td>
+<td>숫자 <code>1</code> / <code>0</code></td>
+</tr>
+<tr>
+<td><code>arr</code></td>
+<td><code>Array(UInt8)</code></td>
+<td>문자열 <code>[1,2]</code></td>
+</tr>
+</tbody>
+</table>
+<p>스키마 추론으로 다시 읽으면 모든 열이 <code>Nullable</code>이고, <code>Decimal</code>은 <code>Float64</code>, <code>Bool</code>은
+<code>Int64</code>, <code>Date</code>는 <code>Date32</code>, 배열은 <code>String</code>으로 돌아왔습니다. ClickHouse는
+<code>9007199254740993</code>을 한 자리도 틀리지 않고 그대로 읽었습니다. Excel은 유효 숫자 15자리만
+유지하므로(<a href="https://support.microsoft.com/en-us/office/excel-specifications-and-limits-1672b34d-7043-467e-8e27-269d656771c3">Excel specifications and limits</a>,
+여기서 확인하지는 않음), 사람이 열어 볼 파일이라면 이런 ID는 문자열로 넣는 편이 안전합니다.
+<code>file(…, 'XLSX', 'id UInt64, … flag Bool, arr Array(UInt8)')</code>처럼 구조를 지정하면 원래 타입이
+모두 돌아왔습니다.</p>
+<p><code>input_format_excel_range = 'B2:C3'</code>은 두 칸 너비, 두 행을 읽었고 열 이름은 <code>c1</code>, <code>c2</code>였습니다
+(범위에 헤더가 없음). <code>'B1:C'</code>에 <code>input_format_excel_header = '1'</code>을 주면 끝까지 이름과 함께
+읽습니다. 1,100,000행은 시트 두 개로 나뉘었습니다. <code>Sheet1</code>에 데이터 1,048,575행(시트 한 장의
+한도는 헤더 포함 1,048,576행), <code>Sheet1 (2)</code>에 51,425행입니다. <code>input_format_excel_sheet</code>에는
+이름이나 인덱스 <code>'2'</code>를 줄 수 있습니다.</p>
+<p>HTTP에서 <code>… INTO OUTFILE 'report.xlsx'</code>는 이제 다운로드입니다.
+<code>Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</code>,
+<code>Content-Disposition: attachment; filename="report.xlsx"</code>이고, 포맷은 파일 이름에서 정합니다.</p>
+<hr />
+<h3>03 · 파티션 키가 다른 테이블 사이의 <code>ATTACH</code> / <code>MOVE PARTITION</code></h3>
+<pre><code class="language-sql">ALTER TABLE monthly ATTACH PARTITION '2026-11-30' FROM daily;   -- PARTITION BY toDate(t) → toYYYYMM(t)
+ALTER TABLE daily MOVE PARTITION '2026-12-01' TO TABLE archive; -- → 파티션 키 없음
+</code></pre>
+<p>26.12 전에는 둘 다 파티션 키가 같아야 했습니다. 이제는 원본 파티션의 모든 행이 대상의 한
+파티션에 들어가기만 하면(파트의 min-max 인덱스로 판단) 대상 키가 더 굵어도 됩니다.</p>
+<table>
+<thead>
+<tr>
+<th>단계</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>daily</code>, 사흘치</td>
+<td>하루 1,036,800행, 각각 63.7 MiB 파트 하나</td>
+</tr>
+<tr>
+<td>하루를 <code>monthly</code>로 <code>ATTACH</code></td>
+<td>파티션 <code>202611</code>, 파트 <code>202611_1_1_1</code>, 1,036,800행. <strong>1 ms, 1.29 KiB 기록</strong></td>
+</tr>
+<tr>
+<td>하루를 <code>archive</code>로 <code>MOVE</code></td>
+<td>파티션 <code>tuple()</code>, 파트 <code>all_1_1_1</code>. 1 ms, 1.79 KiB 기록. <code>daily</code>에는 옮겨 간 파트를 덮는 빈 파트(0행, 135 B)가 남음</td>
+</tr>
+<tr>
+<td><code>monthly</code>에 2026-11-15 1,000행을 넣고 <code>OPTIMIZE FINAL</code></td>
+<td>파트 하나, 1,037,800행: 붙인 파트도 다른 파트처럼 병합됨</td>
+</tr>
+</tbody>
+</table>
+<p>기록된 바이트는 새 파트의 메타데이터이고, 63.7 MiB의 열 데이터는 하드 링크입니다.
+거부되는 경우:</p>
+<table>
+<thead>
+<tr>
+<th>대상</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PARTITION BY toStartOfHour(t)</code>(더 잘게)</td>
+<td><code>Code: 36</code>: 모든 행이 한 파트에 속한다고 증명할 수 없음</td>
+</tr>
+<tr>
+<td>키는 같고 <code>ORDER BY t</code></td>
+<td><code>Code: 36</code>: 정렬 순서가 다름</td>
+</tr>
+</tbody>
+</table>
+<p>실습 중에 걸린 함정 하나: <code>CREATE TABLE monthly AS daily ENGINE = MergeTree ORDER BY …</code>는
+<code>PARTITION BY</code>를 따로 쓰지 않으면 <code>daily</code>의 것을 그대로 가져옵니다. 그래서 여기서는 테이블을
+모두 풀어서 정의했습니다.</p>
+<hr />
+<h3>04 · <code>intersectAggregations</code></h3>
+<p>하루 1,000,000명씩 8일, 이웃한 날은 950,000명이 겹칩니다. 하루에 한 행씩 <code>uniqExact</code>,
+<code>uniq</code>, <code>uniqTheta</code>, <code>groupBitmap</code> 상태를 저장했습니다.</p>
+<table>
+<thead>
+<tr>
+<th>1일 ∩ 8일</th>
+<th>사용자 수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>정확값(원본 행에 <code>INTERSECT</code>)</td>
+<td>650,000</td>
+</tr>
+<tr>
+<td><code>uniqExact</code> 상태</td>
+<td><strong>650,000</strong></td>
+</tr>
+<tr>
+<td><code>groupBitmap</code> 상태</td>
+<td><strong>650,000</strong></td>
+</tr>
+<tr>
+<td><code>uniq</code> 상태</td>
+<td>651,006(+0.15 %)</td>
+</tr>
+<tr>
+<td><code>uniqTheta</code> 상태</td>
+<td>652,388(+0.37 %)</td>
+</tr>
+</tbody>
+</table>
+<p>결과는 같은 타입의 상태(<code>AggregateFunction(uniqExact, UInt64)</code>)이므로 마무리하거나, 병합하거나,
+다시 교집합을 낼 수 있습니다. 1일 코호트의 리텐션 행은 저장된 상태만으로 나왔습니다: 100, 95,
+90 … 65 %. 상태 세 개(1일, 4일, 8일)를 한 번에 넣으면 650,000이었습니다. 거부되는 경우: 서로 다른
+함수의 상태(<code>Code: 43</code>, 같은 집계 함수여야 함), <code>sum</code>처럼 집합 의미가 없는 함수(<code>Code: 43</code>).</p>
+<hr />
+<h3>05 · <code>LIMIT BY</code> 디스크 스필</h3>
+<p>6천만 행, 키 2천만 개에 <code>LIMIT 2 BY k</code>. 결과 체크섬은 모든 실행에서 같았습니다.</p>
+<table>
+<thead>
+<tr>
+<th>실행</th>
+<th>시간</th>
+<th>최대 메모리</th>
+<th>스필 파일</th>
+<th>스필(압축)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>메모리에서(<code>max_bytes_ratio_before_external_limit_by = 0</code>)</td>
+<td>2.1초</td>
+<td><strong>1.63 GiB</strong></td>
+<td>0</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>max_bytes_before_external_limit_by = 50000000</code></td>
+<td>3.1초</td>
+<td><strong>76.3 MiB</strong></td>
+<td>17</td>
+<td>458.6 MiB</td>
+</tr>
+<tr>
+<td><code>max_memory_usage = 1 GB</code>, 기본값</td>
+<td>3.5초</td>
+<td>476.9 MiB</td>
+<td>4</td>
+<td>261.4 MiB</td>
+</tr>
+<tr>
+<td><code>max_memory_usage = 1 GB</code>, 스필 끔</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td><strong><code>Code: 241</code> MEMORY_LIMIT_EXCEEDED</strong>, 1.63 GiB가 필요했음</td>
+</tr>
+</tbody>
+</table>
+<p>마지막 행을 바로 위 행으로 바꾸는 것이 기본 비율(쿼리가 쓸 수 있는 메모리의 0.5)입니다. 설정을
+하나도 바꾸지 않아도, 메모리 한도에서 실패하던 쿼리가 이제는 스필하고 끝까지 실행됩니다.
+메모리에서 할 때보다 1.7배쯤 느립니다. <code>ORDER BY k DESC, v LIMIT 1 BY k</code>에서도 스필한 실행과
+메모리 실행이 같은 첫 다섯 행을 같은 순서로 돌려주었습니다. 스필은 <code>ProfileEvents</code>의
+<code>ExternalLimitByWritePart</code>, <code>ExternalLimitByMerge</code>, <code>ExternalLimitByCompressedBytes</code>에 남습니다.</p>
+<hr />
+<h3>덧붙임: <code>system.changelog</code></h3>
+<p>26.12에는 changelog 항목마다 한 행인 <code>system.changelog</code> 테이블이 생겼습니다. 26.12.1.2964에서는
+26.11까지만 들어 있습니다(26.11은 1,702행, 범주별 개수는 공개된 changelog와 같음). 빌드에는
+아직 작성 중이던 자기 릴리스의 changelog가 들어 있지 않습니다.</p></div>
+  <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/26.12"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
+  <nav class="pager"><span class="step empty"></span><a class="step next" href="../../../../labs/local/releases/26.11/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">ClickHouse 26.11</span></a></nav>
+</main>
+
+<footer class="wrap">
+  <p><span class="en">Generated from the repository by <code>.github/scripts/build_site.py</code>. <a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a>, except where a directory says otherwise. <a href="https://github.com/litkhai/clickhouse-hols">Source on GitHub</a>.</span><span class="ko">저장소 내용에서 <code>.github/scripts/build_site.py</code>로 생성됩니다. <a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a>, 디렉토리에 별도 표기가 있는 경우는 예외입니다. <a href="https://github.com/litkhai/clickhouse-hols">GitHub 저장소</a>.</span></p>
+</footer>
+</body>
+</html>
