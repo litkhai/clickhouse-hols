@@ -1,0 +1,194 @@
+== 2026-12-20 05:17:07 UTC · 26.12.1.2964 · standalone container clickhouse-26-12 (HTTP on :2612)
+================================
+ClickHouse 26.12: Chart output format
+================================
+
+1. p95 latency per 30 minutes, one line per service
+■ checkout  ■ payment  ■ cart
+400 ┤
+    │
+    │
+200 ┤⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡜⠉⠉⠉⠹⡀
+    │⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⠃⠀⠀⠀⠀⡇
+    │⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣼⣤⣤⣤⣤⣤⣵⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤
+  0 ┤
+    └┬───────────────┬───────────────┬───────────────┬──────────────
+   00:00           06:00           12:00           18:00
+2026-12-19
+2. requests over 100 ms per service
+slow
+    cart │ 0
+checkout │██████████████████████████████████████████████ 240
+ payment │ 0
+
+════════ 5. SVG over HTTP ════════
+Content-Type: image/svg+xml
+X-ClickHouse-Format: Chart
+out/01-latency.svg:    19616 bytes, 3 polylines, 144 tooltips
+
+-- the same query with chart_output = 'unicode' is text/plain:
+Content-Type: text/plain; charset=UTF-8
+-- Content-Type now follows the format settings too:
+Content-Type: application/x-ndjson; charset=UTF-8
+Content-Type: application/json; charset=UTF-8
+
+════════ 6. What Chart refuses ════════
+
+-- 6a. more rows than chart_max_rows (1,000,000): it will not draw a part of the data
+Code: 158. DB::Exception: Code: 158. DB::Exception: The result has more than 1000000 rows, which is the limit for the `Chart` format (the setting `chart_max_rows`). A chart of a part of the data would be misleading: aggregate the data in the query instead. (TO
+
+-- 6b. no numeric column for the Y axis
+Code: 36. DB::Exception: Code: 36. DB::Exception: The `Chart` format needs at least one numeric column to draw along the Y axis. The columns of the result: s String String(size = 0). (BAD_ARGUMENTS) (version 26.12.1.2964 (official build)). (BAD_ARGUMENTS) (ver
+
+================================
+Test complete!
+================================
+================================
+ClickHouse 26.12: XLSX
+================================
+
+1. write a sheet
+2. read it back with schema inference
+id	Nullable(Int64)					
+big	Nullable(Int64)					
+amount	Nullable(Float64)					
+d	Nullable(Date32)					
+ts	Nullable(DateTime64(3))					
+code	Nullable(String)					
+maybe	Nullable(String)					
+flag	Nullable(Int64)					
+arr	Nullable(String)					
+0	9007199254740993	1234.5678	2026-12-20	2026-12-20 10:11:12.345	00123	x	1	[1,2]
+1	9007199254740994	1235.5678	2026-12-21	2026-12-20 10:11:12.345	00124	\N	0	[1,2]
+2	9007199254740995	1236.5678	2026-12-22	2026-12-20 10:11:12.345	00125	x	1	[1,2]
+3a. range B2:C3: no header row in the range → c1, c2
+9007199254740993	1234.5678
+9007199254740994	1235.5678
+3b. range B1:C (open-ended) with the header
+9007199254740993	1234.5678
+9007199254740994	1235.5678
+9007199254740995	1236.5678
+4. explicit structure
+0	9007199254740993	1234.5678	2026-12-20	2026-12-20 10:11:12.345	00123	x	true	[1,2]
+1	9007199254740994	1235.5678	2026-12-21	2026-12-20 10:11:12.345	00124	\N	false	[1,2]
+2	9007199254740995	1236.5678	2026-12-22	2026-12-20 10:11:12.345	00125	x	true	[1,2]
+5. 1,100,000 rows: one sheet holds 1,048,576 rows including the header
+Sheet1	1048575	0	1048574
+Sheet1 (2)	51425	1048575	1099999
+by index 2	51425
+
+════════ 6. Inside the file ════════
+frozen header row: True · number formats: ['yyyy-mm-dd', 'yyyy-mm-dd hh:mm:ss', 'yyyy-mm-dd hh:mm:ss.000']
+  A2  number           0
+  B2  number           9007199254740993
+  C2  number           1234.5678
+  D2  number, style 2  46376
+  E2  number, style 4  46376.4244484375
+  F2  string           00123
+  G2  string           x
+  H2  number           1
+  I2  string           [1,2]
+  G3 (NULL): absent
+
+════════ 7. INTO OUTFILE over HTTP ════════
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Content-Disposition: attachment; filename="report.xlsx"
+out/report.xlsx: Microsoft Excel 2007+
+
+================================
+Test complete!
+================================
+================================
+ClickHouse 26.12: ATTACH / MOVE PARTITION across partition keys
+================================
+
+1. daily
+2026-11-30	1	1036800	63.72 MiB
+2026-12-01	1	1036800	63.70 MiB
+2026-12-02	1	926400	57.00 MiB
+2. ATTACH 2026-11-30 FROM daily into monthly
+3. MOVE 2026-12-01 from daily TO archive (no partition key)
+archive	tuple()	all_1_1_1	1036800	63.70 MiB
+daily	2026-11-30	20261130_1_1_1	1036800	63.72 MiB
+daily	2026-12-01	20261201_2_4_2	0	135.00 B
+daily	2026-12-02	20261202_3_5_1	926400	57.00 MiB
+monthly	202611	202611_1_1_1	1036800	63.72 MiB
+4. what the ALTERs wrote
+lab03-attach	1	1.29 KiB
+lab03-move	1	1.79 KiB
+5. a later insert into November, then a merge
+202611	202611_1_2_2	1037800
+1037800	2026-11-15 00:00:00	2026-11-30 23:59:59
+
+════════ 6. What it refuses ════════
+
+-- 6a. a destination key finer than the source (day → hour): rows of one day span 24 partitions
+Code: 36. DB::Exception: Received from localhost:9000. DB::Exception: Tables have different partition key, and data parts of partition 20261202 of table lab03.daily (bbe762d3-d3b9-4000-8d64-a9b3945480e5) cannot be attached to table lab03.hourly (237c95d4-16d8-4d76-b4a4-38baf46b514d): cannot prove that all rows belong to one part
+
+-- 6b. a different ORDER BY: still not allowed
+Code: 36. DB::Exception: Received from localhost:9000. DB::Exception: Tables have different ordering. (BAD_ARGUMENTS)
+
+================================
+Test complete!
+================================
+================================
+ClickHouse 26.12: intersectAggregations
+================================
+
+2. day 1 ∩ day 8
+Row 1:
+──────
+exact_intersect: 650000
+uniqExact:       650000
+uniq:            651006
+uniqTheta:       652388
+groupBitmap:     650000
+result_type:     AggregateFunction(uniqExact, UInt64)
+3. retention of the 2026-12-01 cohort (uniqExact states)
+2026-12-01	1000000	100
+2026-12-02	950000	95
+2026-12-03	900000	90
+2026-12-04	850000	85
+2026-12-05	800000	80
+2026-12-06	750000	75
+2026-12-07	700000	70
+2026-12-08	650000	65
+4. users present on day 1, day 4 and day 8
+650000
+
+════════ 5. What it refuses ════════
+
+-- 5a. states of two different functions (uniqExact and uniq)
+Code: 43. DB::Exception: Received from localhost:9000. DB::Exception: The arguments of function intersectAggregations must be states of the same aggregate function, but argument 2 has type AggregateFunction(1, uniq, UInt64), which is not compatible with the type of the first argument AggregateFuncti
+
+-- 5b. a function it does not support (sum)
+Code: 43. DB::Exception: Received from localhost:9000. DB::Exception: Function intersectAggregations does not support the states of type AggregateFunction(sum, UInt8): aggregate function sum does not support the intersection of states: In scope SELECT intersectAggregations(sumState(1), sumState(2)).
+
+================================
+Test complete!
+================================
+================================
+ClickHouse 26.12: LIMIT BY spilling
+================================
+
+1a. in memory
+13714300504051604827
+1b. spill above 50 MB
+13714300504051604827
+2. max_memory_usage = 1 GB, defaults
+13714300504051604827
+3. ORDER BY + LIMIT BY, in memory and spilling
+[(4999999,4999999),(4999998,4999998),(4999997,4999997),(4999996,4999996),(4999995,4999995)]
+[(4999999,4999999),(4999998,4999998),(4999997,4999997),(4999996,4999996),(4999995,4999995)]
+4. query_log
+lab05-inmem	2089	1.63 GiB	0	0.00 B
+lab05-spill	3064	76.32 MiB	17	458.63 MiB
+lab05-default-1g	3504	476.87 MiB	4	261.35 MiB
+
+════════ 5. Spilling off under the same 1 GB limit ════════
+
+Code: 241. DB::Exception: Received from localhost:9000. DB::Exception: Query memory limit exceeded: would use 1.63 GiB (attempt to allocate chunk of 1.00 GiB), maximum: 953.67 MiB.. (MEMORY_LIMIT_EXCEEDED)
+
+================================
+Test complete!
+================================
