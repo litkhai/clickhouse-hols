@@ -80,6 +80,7 @@ and [MOVED.md](MOVED.md).
 | [usecase/mysql-protocol-benchmark](usecase/mysql-protocol-benchmark/) | MySQL vs ClickHouse point-query performance |
 | [usecase/timeseries-promql-oss](usecase/timeseries-promql-oss/) | `TimeSeries` table engine + querying it with PromQL (OSS 26.8; Cloud is Private Preview only — no Cloud lab yet) |
 | [usecase/oss-network-quality-lake](usecase/oss-network-quality-lake/) | Case study: a telco OSS data lake — industry trend, reference architecture, use cases, features verified in a PoC and lessons, over a running ClickHouse lake (OSS 26.9; en/ko/ja/zh) |
+| [usecase/loom-code-index](usecase/loom-code-index/) | ClickHouse Loom's code index and Claude Code plugin on a shell/SQL lab repository: Docker install on 1.4.2, first index, an A/B on six questions with known answers, and lessons linked to code through a rename and an edit (Loom 1.4.2, bundled ClickHouse 26.11) |
 
 ### 🔬 Workloads (`workload/`)
 
@@ -311,6 +312,7 @@ Managed Postgres, ClickStack/관측성, Langfuse, AWS Terraform 실습은 각자
 | [usecase/mysql-protocol-benchmark](usecase/mysql-protocol-benchmark/) | MySQL vs ClickHouse 포인트 쿼리 성능 |
 | [usecase/timeseries-promql-oss](usecase/timeseries-promql-oss/) | `TimeSeries` 테이블 엔진 + PromQL로 조회하기 (OSS 26.8; Cloud는 Private Preview 전용 — Cloud 실습은 아직 없음) |
 | [usecase/oss-network-quality-lake](usecase/oss-network-quality-lake/) | 사례 연구: 통신사 OSS 데이터 레이크 — 업계 흐름, 참조 아키텍처, 유즈케이스, PoC에서 검증한 기능과 교훈, 실제로 도는 ClickHouse 레이크 (OSS 26.9; en/ko/ja/zh) |
+| [usecase/loom-code-index](usecase/loom-code-index/) | 셸·SQL 실습 저장소에서 본 ClickHouse Loom 코드 인덱스와 Claude Code 플러그인: 1.4.2 Docker 설치, 첫 색인, 정답을 아는 질문 6개 A/B, 이름 변경·수정 뒤 코드에 연결된 교훈 (Loom 1.4.2, 번들 ClickHouse 26.11) |
 
 ### 🔬 워크로드 (`workload/`)
 

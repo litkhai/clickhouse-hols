@@ -1,0 +1,24 @@
+# Install and first index, 2026-12-20 (UTC). Loom 1.4.2 (build 40732fbd), bundled
+# clickhouse/clickhouse-server:26.11.9.22, Docker Desktop on macOS (Apple silicon), Docker VM 16 GiB,
+# other labs' containers running. Target litkhai/clickhouse-cloud-aws-hols @ b41ad5d70318.
+
+npx @clickhouse/loom-lite            -> npm E404 (package not published)
+PyPI clickhouse-loom-lite            -> no release; Lite 1.4.1 pins chdb-core==26.11.2, PyPI has 26.11.1
+                                        (chdb-core v26.11.2-rc.6 on GitHub, 2026-12-08)
+image pulls (arm64, compressed)      -> ghcr.io/clickhouse/loom:1.4.2 781 MB, loom-extractor 121 MB
+/v1/health                           -> status ok, embedding_model local (bge-small, 384), llm_provider fake
+code.repo.add (API)                  -> SANDBOX_UNAVAILABLE (bwrap: no unprivileged user namespaces in the VM)
+                                        -> repository listed in LOOM_CODE_REPOS_JSON instead
+ingest worker after the entry        -> mirror cloned in 2 s, no first index built (stage stays cloning)
+loom code backfill --embed           -> 137 s wall; 500 files listed, 425 indexed, 75 excluded
+                                        chunks 4585 (all embedded), symbols 2863, edges 1299 + 194 (second pass)
+stage after backfill                 -> still `cloning` (1.4.2); settled to `ready` with 10-index.sh's snippet
+plugin SessionStart before the fix   -> "still being indexed (stage cloning), so searches of it are incomplete"
+memory after index                   -> loom 810 MiB, clickhouse 1.15 GiB, extractor 28 MiB
+code.coverage                        -> shell 105 files, sql 66, doc 57, hcl 51, python 35, text 34, config 29,
+                                        go 9 (tree-sitter symbols: shell 184; no compiler tier ran)
+
+Direct queries (code.callers) against known answers
+  num   (Python, 40-report.py)       -> f, main                                   correct
+  ssm_run (shell, _lib.sh, called    -> no callers                                callers are 20-push.sh and
+          from sourcing scripts)                                                    30-run.sh at top level
