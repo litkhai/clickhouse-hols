@@ -1,0 +1,18 @@
+# 30-links.sh, 2026-12-20 15:01-15:12 UTC, same stack as index-2026-12-20.txt.
+# Lessons saved in namespace `local` with tag repo:494d55b75f; links read with memory.get.
+
+before (index at b41ad5d):
+  lesson-ssm-run  -> labs/serving/direct-vs-cache/20-push.sh (file link)          fresh
+  lesson-ssm-run  -> labs.serving.direct-vs-cache._lib::ssm_run  _lib.sh 30-52    fresh
+  lesson-keep-for -> ...clickpipes-decrypt-api-refresh.keys::keep_for keys.py 28-29 fresh
+  (lab_keep() in pg/01-schema.sql: no link; SQL statement records are off by default)
+
+local commit 8cd6dac in the container's mirror: ssm_run -> ssm_exec in _lib.sh, 20-push.sh, 30-run.sh
+(every occurrence, including inside the function body); keep_for's "birthday" -> "phone".
+code.refresh first: fetched GitHub, main back at b41ad5d, "ingested 0 commit(s)".
+loom code backfill --commit 8cd6dac: code.symbol ssm_exec -> _lib.sh 30-52; ssm_run -> no definition.
+
+after:
+  lesson-ssm-run  -> 20-push.sh (file link)                                       changed 8cd6dac
+  lesson-ssm-run  -> ..._lib::ssm_exec                                            changed 8cd6dac  was: ssm_run
+  lesson-keep-for -> ...keys::keep_for                                            changed 8cd6dac
