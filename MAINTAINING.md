@@ -40,6 +40,12 @@ lab:
    `docs/` differs from what the repository would generate. Generated output is
    tracked on purpose — do not gitignore it.
 
+## A release announcement is a request for the release lab
+
+When the owner pastes a ClickHouse release announcement and says to go ahead, build that version's lab in
+`local/releases/<version>`, in the shape of the previous one. If a Docker image pull hangs while extracting,
+Docker Desktop may need a restart; that also restarts every other local stack, so ask first.
+
 ## Do not link to a lab that does not exist yet
 
 Cross-references between labs are relative links, and the `links` job resolves
