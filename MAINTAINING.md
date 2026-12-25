@@ -42,7 +42,7 @@ lab:
 
 ## A release announcement is a request for the release lab
 
-When the owner pastes a ClickHouse release announcement and says to go ahead, build that version's lab in
+When the owner pastes a published ClickHouse release announcement and says to go ahead, build that version's lab in
 `local/releases/<version>`, in the shape of the previous one. If a Docker image pull hangs while extracting,
 Docker Desktop may need a restart; that also restarts every other local stack, so ask first.
 
