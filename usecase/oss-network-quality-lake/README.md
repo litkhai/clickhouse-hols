@@ -339,6 +339,8 @@ Cost, estimated 2026-10-18:
   sizes on 2026-10-18 22:34 UTC extrapolated linearly (not measured at steady state): bronze about
   11 GB, silver 4.2 GB, gold 1-minute 2.3 GB, district 1.9 GB, 10-minute 1.4 GB, about 21 GB in all;
   with a daily backup roughly double, so about $1.2 a month at the same rate.
+- Measured 2026-10-23 on the Cloud lake with the same TTLs: 25.28 GB in all, bronze 14.09 GB and silver 5.10 GB, feed
+  lag 19 s. Bronze and silver are larger than the 2026-10-19 estimate; the cost above was not recalculated.
 - If idle scaling is turned on later, the feed keeps the service awake. Stop it first.
 
 ### Languages
@@ -690,6 +692,8 @@ NOC 쿼리가 reader 한도 3천만 행의 75%를 넘게 읽으면 실패합니�
 - 지금 TTL(1일, 골드 2일) 기준 2026-10-19 다시 추정: 2026-10-18 22:34 UTC Cloud 레이크의 2시간치 크기를
   선형으로 늘린 값입니다(정착 상태에서 잰 값 아님). 브론즈 약 11 GB, 실버 4.2 GB, 골드 1분 2.3 GB, 지역
   1.9 GB, 10분 1.4 GB, 모두 약 21 GB입니다. 일일 백업까지 대략 두 배라 같은 요금으로 월 약 $1.2입니다.
+- 2026-10-23에 같은 TTL의 Cloud 레이크에서 잰 값: 모두 25.28 GB, 브론즈 14.09 GB, 실버 5.10 GB, 흐름 지연 19초.
+  브론즈와 실버가 2026-10-19 추정보다 큽니다. 위 비용은 다시 계산하지 않았습니다.
 - 나중에 유휴 축소를 켜면 흐름이 서비스를 계속 깨워 둡니다. 그 전에 흐름을 멈추세요.
 
 ### 언어
