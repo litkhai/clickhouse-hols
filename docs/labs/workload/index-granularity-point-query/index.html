@@ -36,20 +36,20 @@
     <span aria-hidden="true">/</span><code>workload/index-granularity-point-query</code>
     
   </nav>
-  <div class="readme en"><h1>ClickHouse Index Granularity Point Query Benchmark</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-index-granularity-point-query-benchmark">ClickHouse Index Granularity Point Query Benchmark</h1>
 <hr />
 <blockquote>
 <p><strong>Related notes</strong> (Korean): <a href="https://clickhouse.litkhai.dev/articles/core-architecture/primary-index-order-by/">Primary Index 와  ORDER BY 설계</a> · <a href="https://clickhouse.litkhai.dev/articles/core-architecture/point-query-index-granularity/">Point Query 를 위한 Index Granularity 조정</a> · <a href="https://clickhouse.litkhai.dev/articles/case-study/mysql-point-query/">MySQL 마이그레이션시 Point Query 성능 극대화</a></p>
 </blockquote>
 <p>A comprehensive benchmark test suite for comparing ClickHouse index_granularity settings and their impact on point query performance.</p>
-<h3>🎯 Purpose</h3>
+<h3 id="-purpose">🎯 Purpose</h3>
 <p>This lab provides practical experience testing different index_granularity values in ClickHouse:
 - <strong>Granularity 256</strong> - Optimized for precise point queries
 - <strong>Granularity 1024</strong> - Good balance for point queries
 - <strong>Granularity 4096</strong> - Balanced performance
 - <strong>Granularity 8192</strong> - Default setting, optimized for scan queries</p>
 <p>Whether you're optimizing point query performance or choosing the right granularity for your workload, this lab offers structured, step-by-step exercises to measure real-world performance characteristics.</p>
-<h3>📁 File Structure</h3>
+<h3 id="-file-structure">📁 File Structure</h3>
 <pre><code>index-granularity-point-query/
 ├── README.md                      # This file
 ├── 01-setup.sql                   # Database and table creation
@@ -59,7 +59,7 @@
 ├── 05-analyze-results.sql         # Performance analysis and comparison
 └── 99-cleanup.sql                 # Cleanup script
 </code></pre>
-<h3>🚀 Quick Start</h3>
+<h3 id="-quick-start">🚀 Quick Start</h3>
 <p>Execute all scripts in sequence:</p>
 <pre><code class="language-bash">cd workload/index-granularity-point-query
 
@@ -80,8 +80,8 @@ clickhouse-client --queries-file 99-cleanup.sql
     echo &quot;&quot;
 done
 </code></pre>
-<h3>📖 Detailed Execution Steps</h3>
-<h4>1. Database Setup</h4>
+<h3 id="-detailed-execution-steps">📖 Detailed Execution Steps</h3>
+<h4 id="1-database-setup">1. Database Setup</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 01-setup.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -93,7 +93,7 @@ done
   - <code>player_g8192</code>: index_granularity = 8192 (default)</p>
 <p><strong>Expected time</strong>: &lt; 1 second</p>
 <hr />
-<h4>2. Insert Test Data</h4>
+<h4 id="2-insert-test-data">2. Insert Test Data</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 02-insert-data.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -102,7 +102,7 @@ done
 - Copies data across all granularity tables</p>
 <p><strong>Expected time</strong>: 30-60 seconds (environment dependent)</p>
 <hr />
-<h4>3. Check Metadata</h4>
+<h4 id="3-check-metadata">3. Check Metadata</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 03-metadata-check.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -113,7 +113,7 @@ done
 - Shows column-level statistics</p>
 <p><strong>Expected time</strong>: &lt; 5 seconds</p>
 <hr />
-<h4>4. Execute Performance Tests</h4>
+<h4 id="4-execute-performance-tests">4. Execute Performance Tests</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 04-performance-test.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -123,7 +123,7 @@ done
 - EXPLAIN analysis for execution plans</p>
 <p><strong>Expected time</strong>: 10-30 seconds</p>
 <hr />
-<h4>5. Analyze Results</h4>
+<h4 id="5-analyze-results">5. Analyze Results</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 05-analyze-results.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -135,12 +135,12 @@ done
 - Recommendations summary</p>
 <p><strong>Expected time</strong>: &lt; 5 seconds</p>
 <hr />
-<h4>6. Cleanup</h4>
+<h4 id="6-cleanup">6. Cleanup</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 99-cleanup.sql
 </code></pre>
 <p>Removes all test data and tables.</p>
-<h3>🔍 Key Concepts</h3>
-<h4>What is Index Granularity?</h4>
+<h3 id="-key-concepts">🔍 Key Concepts</h3>
+<h4 id="what-is-index-granularity">What is Index Granularity?</h4>
 <p>Index granularity determines how many rows are grouped together in each "mark" of the primary index.</p>
 <table>
 <thead>
@@ -173,7 +173,7 @@ done
 </tr>
 </tbody>
 </table>
-<h4>Trade-offs</h4>
+<h4 id="trade-offs">Trade-offs</h4>
 <p><strong>Smaller Granularity (256, 1024)</strong>:
 - ✅ Faster point queries (fewer rows to scan)
 - ✅ More precise index lookups
@@ -184,8 +184,8 @@ done
 - ✅ Better for full table scans
 - ✅ Lower memory overhead
 - ❌ Slower point queries (more rows to scan per mark)</p>
-<h3>📊 Expected Results</h3>
-<h4>Point Query Performance</h4>
+<h3 id="-expected-results">📊 Expected Results</h3>
+<h4 id="point-query-performance">Point Query Performance</h4>
 <p>Typical performance improvements for point queries:</p>
 <table>
 <thead>
@@ -224,7 +224,7 @@ done
 </tbody>
 </table>
 <p><em>Actual results may vary based on data distribution and hardware</em></p>
-<h4>Storage Comparison</h4>
+<h4 id="storage-comparison">Storage Comparison</h4>
 <table>
 <thead>
 <tr>
@@ -259,22 +259,22 @@ done
 </tr>
 </tbody>
 </table>
-<h3>💡 Performance Tips</h3>
-<h4>When to Use Smaller Granularity (256-1024)</h4>
+<h3 id="-performance-tips">💡 Performance Tips</h3>
+<h4 id="when-to-use-smaller-granularity-256-1024">When to Use Smaller Granularity (256-1024)</h4>
 <ul>
 <li>Frequent point queries by primary key</li>
 <li>Low-latency requirements for single-row lookups</li>
 <li>Sufficient memory for larger indexes</li>
 <li>Small to medium table sizes</li>
 </ul>
-<h4>When to Use Larger Granularity (4096-8192)</h4>
+<h4 id="when-to-use-larger-granularity-4096-8192">When to Use Larger Granularity (4096-8192)</h4>
 <ul>
 <li>Primarily analytical/scan queries</li>
 <li>Large tables (billions of rows)</li>
 <li>Memory-constrained environments</li>
 <li>Mostly aggregation workloads</li>
 </ul>
-<h4>Finding the Right Balance</h4>
+<h4 id="finding-the-right-balance">Finding the Right Balance</h4>
 <ol>
 <li><strong>Start with default (8192)</strong> for new tables</li>
 <li><strong>Profile your queries</strong> using query_log</li>
@@ -282,8 +282,8 @@ done
 <li><strong>Monitor index memory usage</strong> with system.parts</li>
 <li><strong>Measure the impact</strong> before and after changes</li>
 </ol>
-<h3>🔧 Troubleshooting</h3>
-<h4>High Memory Usage</h4>
+<h3 id="-troubleshooting">🔧 Troubleshooting</h3>
+<h4 id="high-memory-usage">High Memory Usage</h4>
 <pre><code class="language-sql">-- Check index memory consumption
 SELECT
     table,
@@ -292,7 +292,7 @@ FROM system.parts
 WHERE database = 'granularity_test'
 GROUP BY table;
 </code></pre>
-<h4>Slow Point Queries</h4>
+<h4 id="slow-point-queries">Slow Point Queries</h4>
 <pre><code class="language-sql">-- Check how many rows are being read
 SELECT
     query,
@@ -304,7 +304,7 @@ WHERE query LIKE '%player_id%'
 ORDER BY event_time DESC
 LIMIT 5;
 </code></pre>
-<h4>Verify Granularity Setting</h4>
+<h4 id="verify-granularity-setting">Verify Granularity Setting</h4>
 <pre><code class="language-sql">-- Confirm granularity is applied
 SELECT
     name,
@@ -312,50 +312,50 @@ SELECT
 FROM system.tables
 WHERE database = 'granularity_test';
 </code></pre>
-<h3>🎨 Customization</h3>
-<h4>Change Data Volume</h4>
+<h3 id="-customization">🎨 Customization</h3>
+<h4 id="change-data-volume">Change Data Volume</h4>
 <p>Edit <code>02-insert-data.sql</code> to change the <code>numbers()</code> function value:</p>
 <pre><code class="language-sql">-- 10 million rows instead of 2 million
 FROM numbers(10000000)
 </code></pre>
-<h4>Test Different IDs</h4>
+<h4 id="test-different-ids">Test Different IDs</h4>
 <p>Edit <code>04-performance-test.sql</code> to test different player_id values:</p>
 <pre><code class="language-sql">-- Test with different IDs
 WHERE player_id IN (10, 100, 1000, 10000, 100000)
 </code></pre>
-<h4>Add More Granularity Values</h4>
+<h4 id="add-more-granularity-values">Add More Granularity Values</h4>
 <p>You can create additional tables with other granularity values like 512, 2048, etc.</p>
-<h3>🛠 Prerequisites</h3>
+<h3 id="-prerequisites">🛠 Prerequisites</h3>
 <ul>
 <li>ClickHouse server (local or cloud)</li>
 <li>ClickHouse client installed</li>
 <li>Basic SQL knowledge</li>
 <li>Sufficient disk space (~200MB for test data)</li>
 </ul>
-<h3>📚 Reference</h3>
+<h3 id="-reference">📚 Reference</h3>
 <ul>
 <li><a href="https://clickhouse.com/docs/en/optimize/sparse-primary-indexes">ClickHouse Primary Key and Index Documentation</a></li>
 <li><a href="https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/mergetree#table_engine-mergetree-creating-a-table">MergeTree Table Engine Settings</a></li>
 <li><a href="https://clickhouse.com/docs/en/operations/optimizing-performance/sampling-query-profiler">Performance Optimization Guide</a></li>
 </ul>
-<h3>📝 License</h3>
+<h3 id="-license">📝 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h3>👤 Author</h3>
+<h3 id="-author">👤 Author</h3>
 <p>Ken (ClickHouse Solution Architect)
 Created: 2025-12-25</p>
 <hr /></div>
-  <div class="readme ko"><blockquote>
+  <div class="readme ko" id="한국어"><blockquote>
 <p><strong>관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/core-architecture/primary-index-order-by/">Primary Index 와  ORDER BY 설계</a> · <a href="https://clickhouse.litkhai.dev/articles/core-architecture/point-query-index-granularity/">Point Query 를 위한 Index Granularity 조정</a> · <a href="https://clickhouse.litkhai.dev/articles/case-study/mysql-point-query/">MySQL 마이그레이션시 Point Query 성능 극대화</a></p>
 </blockquote>
 <p>ClickHouse의 index_granularity 설정을 비교하고 point query 성능에 미치는 영향을 측정하는 포괄적인 벤치마크 테스트 스위트입니다.</p>
-<h3>🎯 목적</h3>
+<h3 id="-목적">🎯 목적</h3>
 <p>이 랩은 ClickHouse의 다양한 index_granularity 값을 테스트하는 실무 경험을 제공합니다:
 - <strong>Granularity 256</strong> - 정확한 point query에 최적화
 - <strong>Granularity 1024</strong> - point query에 좋은 균형
 - <strong>Granularity 4096</strong> - 균형잡힌 성능
 - <strong>Granularity 8192</strong> - 기본 설정, 스캔 쿼리에 최적화</p>
 <p>point query 성능을 최적화하거나 워크로드에 적합한 granularity를 선택하려는 경우, 이 랩은 실제 성능 특성을 측정할 수 있는 구조화된 단계별 연습을 제공합니다.</p>
-<h3>📁 파일 구성</h3>
+<h3 id="-파일-구성">📁 파일 구성</h3>
 <pre><code>index-granularity-point-query/
 ├── README.md                      # 이 파일
 ├── 01-setup.sql                   # 데이터베이스 및 테이블 생성
@@ -365,7 +365,7 @@ Created: 2025-12-25</p>
 ├── 05-analyze-results.sql         # 성능 분석 및 비교
 └── 99-cleanup.sql                 # 정리 스크립트
 </code></pre>
-<h3>🚀 빠른 시작</h3>
+<h3 id="-빠른-시작">🚀 빠른 시작</h3>
 <p>모든 스크립트를 순서대로 실행:</p>
 <pre><code class="language-bash">cd workload/index-granularity-point-query
 
@@ -386,8 +386,8 @@ clickhouse-client --queries-file 99-cleanup.sql
     echo &quot;&quot;
 done
 </code></pre>
-<h3>📖 상세 실행 단계</h3>
-<h4>1. 데이터베이스 설정</h4>
+<h3 id="-상세-실행-단계">📖 상세 실행 단계</h3>
+<h4 id="1-데이터베이스-설정">1. 데이터베이스 설정</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 01-setup.sql
 </code></pre>
 <p><strong>수행 작업</strong>:
@@ -399,7 +399,7 @@ done
   - <code>player_g8192</code>: index_granularity = 8192 (기본값)</p>
 <p><strong>예상 시간</strong>: 1초 미만</p>
 <hr />
-<h4>2. 테스트 데이터 삽입</h4>
+<h4 id="2-테스트-데이터-삽입">2. 테스트 데이터 삽입</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 02-insert-data.sql
 </code></pre>
 <p><strong>수행 작업</strong>:
@@ -408,7 +408,7 @@ done
 - 모든 granularity 테이블에 데이터 복사</p>
 <p><strong>예상 시간</strong>: 30-60초 (환경에 따라 다름)</p>
 <hr />
-<h4>3. 메타데이터 확인</h4>
+<h4 id="3-메타데이터-확인">3. 메타데이터 확인</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 03-metadata-check.sql
 </code></pre>
 <p><strong>수행 작업</strong>:
@@ -419,7 +419,7 @@ done
 - 컬럼 레벨 통계 표시</p>
 <p><strong>예상 시간</strong>: 5초 미만</p>
 <hr />
-<h4>4. 성능 테스트 실행</h4>
+<h4 id="4-성능-테스트-실행">4. 성능 테스트 실행</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 04-performance-test.sql
 </code></pre>
 <p><strong>수행 작업</strong>:
@@ -429,7 +429,7 @@ done
 - 실행 계획을 위한 EXPLAIN 분석</p>
 <p><strong>예상 시간</strong>: 10-30초</p>
 <hr />
-<h4>5. 결과 분석</h4>
+<h4 id="5-결과-분석">5. 결과 분석</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 05-analyze-results.sql
 </code></pre>
 <p><strong>수행 작업</strong>:
@@ -441,12 +441,12 @@ done
 - 권장사항 요약</p>
 <p><strong>예상 시간</strong>: 5초 미만</p>
 <hr />
-<h4>6. 정리</h4>
+<h4 id="6-정리">6. 정리</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 99-cleanup.sql
 </code></pre>
 <p>모든 테스트 데이터와 테이블을 삭제합니다.</p>
-<h3>🔍 핵심 개념</h3>
-<h4>Index Granularity란?</h4>
+<h3 id="-핵심-개념">🔍 핵심 개념</h3>
+<h4 id="index-granularity란">Index Granularity란?</h4>
 <p>Index granularity는 프라이머리 인덱스의 각 "mark"에 얼마나 많은 행이 그룹화되는지를 결정합니다.</p>
 <table>
 <thead>
@@ -479,7 +479,7 @@ done
 </tr>
 </tbody>
 </table>
-<h4>트레이드오프</h4>
+<h4 id="트레이드오프">트레이드오프</h4>
 <p><strong>작은 Granularity (256, 1024)</strong>:
 - ✅ 더 빠른 point query (스캔할 행이 적음)
 - ✅ 더 정확한 인덱스 조회
@@ -490,8 +490,8 @@ done
 - ✅ 전체 테이블 스캔에 더 좋음
 - ✅ 더 낮은 메모리 오버헤드
 - ❌ 더 느린 point query (mark당 스캔할 행이 많음)</p>
-<h3>📊 예상 결과</h3>
-<h4>Point Query 성능</h4>
+<h3 id="-예상-결과">📊 예상 결과</h3>
+<h4 id="point-query-성능">Point Query 성능</h4>
 <p>Point query에 대한 일반적인 성능 향상:</p>
 <table>
 <thead>
@@ -530,7 +530,7 @@ done
 </tbody>
 </table>
 <p><em>실제 결과는 데이터 분포 및 하드웨어에 따라 달라질 수 있습니다</em></p>
-<h4>스토리지 비교</h4>
+<h4 id="스토리지-비교">스토리지 비교</h4>
 <table>
 <thead>
 <tr>
@@ -565,22 +565,22 @@ done
 </tr>
 </tbody>
 </table>
-<h3>💡 성능 팁</h3>
-<h4>작은 Granularity (256-1024)를 사용해야 하는 경우</h4>
+<h3 id="-성능-팁">💡 성능 팁</h3>
+<h4 id="작은-granularity-256-1024를-사용해야-하는-경우">작은 Granularity (256-1024)를 사용해야 하는 경우</h4>
 <ul>
 <li>프라이머리 키로 빈번한 point query</li>
 <li>단일 행 조회에 대한 낮은 지연 시간 요구사항</li>
 <li>더 큰 인덱스를 위한 충분한 메모리</li>
 <li>작거나 중간 크기의 테이블</li>
 </ul>
-<h4>큰 Granularity (4096-8192)를 사용해야 하는 경우</h4>
+<h4 id="큰-granularity-4096-8192를-사용해야-하는-경우">큰 Granularity (4096-8192)를 사용해야 하는 경우</h4>
 <ul>
 <li>주로 분석/스캔 쿼리</li>
 <li>큰 테이블 (수십억 행)</li>
 <li>메모리 제약이 있는 환경</li>
 <li>대부분 집계 워크로드</li>
 </ul>
-<h4>올바른 균형 찾기</h4>
+<h4 id="올바른-균형-찾기">올바른 균형 찾기</h4>
 <ol>
 <li><strong>새 테이블은 기본값(8192)으로 시작</strong></li>
 <li><strong>query_log를 사용하여 쿼리 프로파일링</strong></li>
@@ -588,8 +588,8 @@ done
 <li><strong>system.parts로 인덱스 메모리 사용량 모니터링</strong></li>
 <li><strong>변경 전후의 영향 측정</strong></li>
 </ol>
-<h3>🔧 트러블슈팅</h3>
-<h4>높은 메모리 사용량</h4>
+<h3 id="-트러블슈팅">🔧 트러블슈팅</h3>
+<h4 id="높은-메모리-사용량">높은 메모리 사용량</h4>
 <pre><code class="language-sql">-- 인덱스 메모리 소비 확인
 SELECT
     table,
@@ -598,7 +598,7 @@ FROM system.parts
 WHERE database = 'granularity_test'
 GROUP BY table;
 </code></pre>
-<h4>느린 Point Query</h4>
+<h4 id="느린-point-query">느린 Point Query</h4>
 <pre><code class="language-sql">-- 읽는 행 수 확인
 SELECT
     query,
@@ -610,7 +610,7 @@ WHERE query LIKE '%player_id%'
 ORDER BY event_time DESC
 LIMIT 5;
 </code></pre>
-<h4>Granularity 설정 확인</h4>
+<h4 id="granularity-설정-확인">Granularity 설정 확인</h4>
 <pre><code class="language-sql">-- Granularity가 적용되었는지 확인
 SELECT
     name,
@@ -618,35 +618,35 @@ SELECT
 FROM system.tables
 WHERE database = 'granularity_test';
 </code></pre>
-<h3>🎨 커스터마이징</h3>
-<h4>데이터 볼륨 변경</h4>
+<h3 id="-커스터마이징">🎨 커스터마이징</h3>
+<h4 id="데이터-볼륨-변경">데이터 볼륨 변경</h4>
 <p><code>02-insert-data.sql</code>에서 <code>numbers()</code> 함수 값을 변경:</p>
 <pre><code class="language-sql">-- 200만 대신 1000만 rows
 FROM numbers(10000000)
 </code></pre>
-<h4>다른 ID 테스트</h4>
+<h4 id="다른-id-테스트">다른 ID 테스트</h4>
 <p><code>04-performance-test.sql</code>에서 다른 player_id 값을 테스트:</p>
 <pre><code class="language-sql">-- 다른 ID로 테스트
 WHERE player_id IN (10, 100, 1000, 10000, 100000)
 </code></pre>
-<h4>더 많은 Granularity 값 추가</h4>
+<h4 id="더-많은-granularity-값-추가">더 많은 Granularity 값 추가</h4>
 <p>512, 2048 등과 같은 다른 granularity 값으로 추가 테이블을 생성할 수 있습니다.</p>
-<h3>🛠 사전 요구사항</h3>
+<h3 id="-사전-요구사항">🛠 사전 요구사항</h3>
 <ul>
 <li>ClickHouse 서버 (로컬 또는 클라우드)</li>
 <li>ClickHouse 클라이언트 설치</li>
 <li>기본 SQL 지식</li>
 <li>충분한 디스크 공간 (테스트 데이터용 ~200MB)</li>
 </ul>
-<h3>📚 참고 자료</h3>
+<h3 id="-참고-자료">📚 참고 자료</h3>
 <ul>
 <li><a href="https://clickhouse.com/docs/en/optimize/sparse-primary-indexes">ClickHouse Primary Key and Index Documentation</a></li>
 <li><a href="https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/mergetree#table_engine-mergetree-creating-a-table">MergeTree Table Engine Settings</a></li>
 <li><a href="https://clickhouse.com/docs/en/operations/optimizing-performance/sampling-query-profiler">Performance Optimization Guide</a></li>
 </ul>
-<h3>📝 라이선스</h3>
+<h3 id="-라이선스">📝 라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h3>👤 작성자</h3>
+<h3 id="-작성자">👤 작성자</h3>
 <p>Ken (ClickHouse Solution Architect)
 작성일: 2025-12-25</p></div>
   <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/index-granularity-point-query"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>

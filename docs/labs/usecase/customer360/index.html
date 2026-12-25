@@ -36,10 +36,10 @@
     <span aria-hidden="true">/</span><code>usecase/customer360</code>
     
   </nav>
-  <div class="readme en"><h1>Customer 360 Lab with ClickHouse</h1>
+  <div class="readme en" id="english"><h1 id="customer-360-lab-with-clickhouse">Customer 360 Lab with ClickHouse</h1>
 <hr />
 <p>A comprehensive hands-on laboratory for large-scale Customer 360 analytics using ClickHouse, featuring 815 million records across 6 months of customer activity data.</p>
-<h3>🎯 Purpose</h3>
+<h3 id="-purpose">🎯 Purpose</h3>
 <p>This lab provides practical experience with ClickHouse for Customer 360 analytics:
 - Large-scale customer data integration (815M+ records)
 - Multi-dimensional customer behavior analysis
@@ -47,7 +47,7 @@
 - Performance optimization with Materialized Views
 - Data governance: RBAC, data masking, GDPR compliance</p>
 <p>Whether you're building a customer data platform or exploring analytical capabilities for customer insights, this lab demonstrates production-ready patterns with realistic data volumes.</p>
-<h3>📊 Dataset Scale</h3>
+<h3 id="-dataset-scale">📊 Dataset Scale</h3>
 <ul>
 <li><strong>Customers</strong>: 30M (30 million)</li>
 <li><strong>Transactions</strong>: 500M (500 million)</li>
@@ -58,7 +58,7 @@
 <li><strong>Total Records</strong>: ~815M</li>
 <li><strong>Time Period</strong>: 180 days (6 months)</li>
 </ul>
-<h3>📁 File Structure</h3>
+<h3 id="-file-structure">📁 File Structure</h3>
 <pre><code>customer360/
 ├── README.md                      # This file
 ├── 01-schema.sql                  # Database and table creation
@@ -68,7 +68,7 @@
 ├── 05-optimization.sql            # Materialized views and optimization
 └── 06-management.sql              # Data management and security
 </code></pre>
-<h3>🚀 Quick Start</h3>
+<h3 id="-quick-start">🚀 Quick Start</h3>
 <p>Execute all scripts in sequence:</p>
 <pre><code class="language-bash">cd usecase/customer360
 
@@ -87,8 +87,8 @@ clickhouse-client --queries-file 06-management.sql
     echo &quot;&quot;
 done
 </code></pre>
-<h3>📖 Detailed Lab Steps</h3>
-<h4>1. Schema Creation</h4>
+<h3 id="-detailed-lab-steps">📖 Detailed Lab Steps</h3>
+<h4 id="1-schema-creation">1. Schema Creation</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 01-schema.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -102,7 +102,7 @@ done
   - <code>product_reviews</code>: Product reviews and ratings</p>
 <p><strong>Expected time</strong>: ~1 second</p>
 <hr />
-<h4>2. Data Loading</h4>
+<h4 id="2-data-loading">2. Data Loading</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 02-load.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -115,7 +115,7 @@ done
 <p><strong>Expected time</strong>: 30-60 minutes (system dependent)</p>
 <p><strong>Warning</strong>: Large-scale data generation. Ensure sufficient disk space (minimum 100GB).</p>
 <hr />
-<h4>3. Basic Analytics</h4>
+<h4 id="3-basic-analytics">3. Basic Analytics</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 03-basic-queries.sql
 </code></pre>
 <p><strong>Query scenarios</strong>:
@@ -127,7 +127,7 @@ done
 - <strong>Conversion Funnel</strong>: Conversion rates from visit to purchase</p>
 <p><strong>Expected time</strong>: 1-10 seconds per query</p>
 <hr />
-<h4>4. Advanced Analytics</h4>
+<h4 id="4-advanced-analytics">4. Advanced Analytics</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 04-advanced-queries.sql
 </code></pre>
 <p><strong>What it analyzes</strong>:
@@ -140,7 +140,7 @@ done
 - <strong>Customer Journey Mapping</strong>: Customer interaction pattern analysis</p>
 <p><strong>Expected time</strong>: 5-30 seconds per query</p>
 <hr />
-<h4>5. Optimization</h4>
+<h4 id="5-optimization">5. Optimization</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 05-optimization.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -153,7 +153,7 @@ done
 - <strong>Performance Monitoring</strong>: Query performance metrics tracking</p>
 <p><strong>Expected time</strong>: 5-10 minutes for optimization tasks</p>
 <hr />
-<h4>6. Management &amp; Security</h4>
+<h4 id="6-management--security">6. Management &amp; Security</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 06-management.sql
 </code></pre>
 <p><strong>What it covers</strong>:
@@ -166,35 +166,35 @@ done
 - <strong>Audit Log</strong>: Access history tracking
 - <strong>System Monitoring</strong>: Disk usage and query statistics</p>
 <p><strong>Expected time</strong>: Immediate execution for most commands</p>
-<h3>🔍 Key Learning Points</h3>
-<h4>1. Schema Design</h4>
+<h3 id="-key-learning-points">🔍 Key Learning Points</h3>
+<h4 id="1-schema-design">1. Schema Design</h4>
 <ul>
 <li>MergeTree engine utilization</li>
 <li>Partition key configuration (<code>PARTITION BY toYYYYMM</code>)</li>
 <li>Sorting key optimization (<code>ORDER BY</code>)</li>
 <li>LowCardinality type utilization</li>
 </ul>
-<h4>2. Large-scale Data Processing</h4>
+<h4 id="2-large-scale-data-processing">2. Large-scale Data Processing</h4>
 <ul>
 <li>Test data generation with <code>numbers()</code> function</li>
 <li>Parallel INSERT with <code>max_insert_threads</code></li>
 <li>Batch INSERT strategy</li>
 </ul>
-<h4>3. Complex Analytical Queries</h4>
+<h4 id="3-complex-analytical-queries">3. Complex Analytical Queries</h4>
 <ul>
 <li>Multi-table JOINs</li>
 <li>Window Functions</li>
 <li>CTE (Common Table Expressions)</li>
 <li>Aggregate function utilization</li>
 </ul>
-<h4>4. Performance Optimization</h4>
+<h4 id="4-performance-optimization">4. Performance Optimization</h4>
 <ul>
 <li>Materialized Views</li>
 <li>AggregatingMergeTree</li>
 <li>Query execution plan analysis</li>
 <li>Partition pruning</li>
 </ul>
-<h4>5. Operations Management</h4>
+<h4 id="5-operations-management">5. Operations Management</h4>
 <ul>
 <li>TTL settings</li>
 <li>Partition management</li>
@@ -202,64 +202,64 @@ done
 <li>Data masking</li>
 <li>Audit logging</li>
 </ul>
-<h3>🛠 Prerequisites</h3>
+<h3 id="-prerequisites">🛠 Prerequisites</h3>
 <ul>
 <li><strong>CPU</strong>: Minimum 4 cores, recommended 8+ cores</li>
 <li><strong>Memory</strong>: Minimum 16GB, recommended 32GB+</li>
 <li><strong>Disk</strong>: Minimum 100GB free space</li>
 <li><strong>ClickHouse Version</strong>: 23.x or higher</li>
 </ul>
-<h3>💡 Performance Tips</h3>
-<h4>During Data Loading</h4>
+<h3 id="-performance-tips">💡 Performance Tips</h3>
+<h4 id="during-data-loading">During Data Loading</h4>
 <ul>
 <li>Adjust <code>max_insert_threads</code> setting</li>
 <li>Optimize batch size</li>
 </ul>
-<h4>During Query Execution</h4>
+<h4 id="during-query-execution">During Query Execution</h4>
 <ul>
 <li>Utilize partition keys in WHERE clause</li>
 <li>Use sampling (<code>WHERE customer_id % 100 = 0</code>)</li>
 <li>Use appropriate LIMIT</li>
 </ul>
-<h4>Monitoring</h4>
+<h4 id="monitoring">Monitoring</h4>
 <ul>
 <li>Utilize <code>system.query_log</code> table</li>
 <li>Check partitions with <code>system.parts</code></li>
 <li>Monitor running queries with <code>system.processes</code></li>
 </ul>
-<h3>🔧 Troubleshooting</h3>
-<h4>Out of Memory Error</h4>
+<h3 id="-troubleshooting">🔧 Troubleshooting</h3>
+<h4 id="out-of-memory-error">Out of Memory Error</h4>
 <pre><code class="language-sql">SET max_memory_usage = 10000000000; -- 10GB
 </code></pre>
-<h4>Query Timeout</h4>
+<h4 id="query-timeout">Query Timeout</h4>
 <pre><code class="language-sql">SET max_execution_time = 300; -- 5 minutes
 </code></pre>
-<h4>Insufficient Disk Space</h4>
+<h4 id="insufficient-disk-space">Insufficient Disk Space</h4>
 <ul>
 <li>Delete old partitions</li>
 <li>Set TTL for automatic cleanup</li>
 <li>Drop unnecessary tables</li>
 </ul>
-<h3>🧹 Clean Up</h3>
+<h3 id="-clean-up">🧹 Clean Up</h3>
 <p>Delete the test database after completion:</p>
 <pre><code class="language-sql">DROP DATABASE IF EXISTS customer360;
 </code></pre>
-<h3>📚 Reference</h3>
+<h3 id="-reference">📚 Reference</h3>
 <ul>
 <li><a href="https://clickhouse.com/docs">ClickHouse Official Documentation</a></li>
 <li><a href="https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/">MergeTree Engine Guide</a></li>
 <li><a href="https://clickhouse.com/docs/optimize/query-optimization">Query Optimization Guide</a></li>
 </ul>
-<h3>📝 License</h3>
+<h3 id="-license">📝 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h3>👤 Author</h3>
+<h3 id="-author">👤 Author</h3>
 <p>Ken (ClickHouse Solution Architect)
 Created: 2025-12-06</p>
-<h3>From the notes site (migrated, not verified)</h3>
+<h3 id="from-the-notes-site-migrated-not-verified">From the notes site (migrated, not verified)</h3>
 <blockquote>
 <p>Moved on 2026-10-06 from the author's notes site (clickhouse.kr); not re-run here. English is an LLM-assisted translation. The figures below are as written in the note and may differ from the dataset scale above.</p>
 </blockquote>
-<h4>What is Customer 360?</h4>
+<h4 id="what-is-customer-360">What is Customer 360?</h4>
 <p>Customer 360 is not just about collecting customer data; it enables a multi-dimensional understanding of the customer:</p>
 <ul>
 <li><strong>Profile data</strong>: demographics, preferences, segments</li>
@@ -269,7 +269,7 @@ Created: 2025-12-06</p>
 <li><strong>Marketing data</strong>: campaign responses, conversion paths</li>
 <li><strong>Feedback data</strong>: reviews, ratings, NPS scores</li>
 </ul>
-<h4>Fit-Gap analysis: test environment and storage efficiency</h4>
+<h4 id="fit-gap-analysis-test-environment-and-storage-efficiency">Fit-Gap analysis: test environment and storage efficiency</h4>
 <p>The note's test used a six-month dataset (2025-06-09 to 2025-12-06, 180 days).</p>
 <table>
 <thead>
@@ -334,7 +334,7 @@ Created: 2025-12-06</p>
 </tbody>
 </table>
 <p>The note points out that more than 59 GB of data compressed to 5.7 GB, which it says could cut storage cost in a cloud environment by about 90%.</p>
-<h4>Weak patterns: where to be careful</h4>
+<h4 id="weak-patterns-where-to-be-careful">Weak patterns: where to be careful</h4>
 <p><strong>1. Complex self-joins and recursive queries</strong></p>
 <p>Complex self-joins on the same table (for example recommendation-network analysis) can degrade performance.</p>
 <pre><code class="language-sql">-- Be careful with this pattern
@@ -368,7 +368,7 @@ FROM transactions t  -- large table
 LEFT JOIN customers c ON t.customer_id = c.customer_id
 </code></pre>
 <p>Join algorithms: <code>hash</code> (default, fits most cases), <code>direct</code> (small dimension tables, with a Dictionary), <code>parallel_hash</code> (very large tables).</p>
-<h4>Performance benchmark results (as recorded in the note)</h4>
+<h4 id="performance-benchmark-results-as-recorded-in-the-note">Performance benchmark results (as recorded in the note)</h4>
 <table>
 <thead>
 <tr>
@@ -417,7 +417,7 @@ LEFT JOIN customers c ON t.customer_id = c.customer_id
 </tr>
 </tbody>
 </table>
-<h4>Conclusion</h4>
+<h4 id="conclusion">Conclusion</h4>
 <p>Why ClickHouse fits Customer 360:</p>
 <ol>
 <li><strong>Large-scale processing</strong>: hundreds of millions of records can be queried and analyzed in seconds.</li>
@@ -435,8 +435,8 @@ LEFT JOIN customers c ON t.customer_id = c.customer_id
 </ol>
 <p>Extensions: similar-customer discovery with vector search, BI integration for real-time monitoring, churn and CLV prediction models, and an A/B testing platform that analyzes experiment results in real time.</p>
 <hr /></div>
-  <div class="readme ko"><p>ClickHouse를 활용한 대규모 고객 360도 분석 종합 실습으로, 6개월간의 고객 활동 데이터를 포함한 8억 1천 5백만 레코드를 제공합니다.</p>
-<h3>🎯 목적</h3>
+  <div class="readme ko" id="한국어"><p>ClickHouse를 활용한 대규모 고객 360도 분석 종합 실습으로, 6개월간의 고객 활동 데이터를 포함한 8억 1천 5백만 레코드를 제공합니다.</p>
+<h3 id="-목적">🎯 목적</h3>
 <p>이 랩은 ClickHouse를 활용한 Customer 360 분석에 대한 실무 경험을 제공합니다:
 - 대규모 고객 데이터 통합 (8억 1천 5백만+ 레코드)
 - 다차원 고객 행동 분석
@@ -444,7 +444,7 @@ LEFT JOIN customers c ON t.customer_id = c.customer_id
 - Materialized View를 통한 성능 최적화
 - 데이터 거버넌스: RBAC, 데이터 마스킹, GDPR 준수</p>
 <p>고객 데이터 플랫폼을 구축하거나 고객 인사이트를 위한 분석 기능을 탐구하는 경우, 이 랩은 실제 데이터 볼륨으로 프로덕션 수준의 패턴을 시연합니다.</p>
-<h3>📊 데이터셋 규모</h3>
+<h3 id="-데이터셋-규모">📊 데이터셋 규모</h3>
 <ul>
 <li><strong>고객</strong>: 30M (3천만)</li>
 <li><strong>거래</strong>: 500M (5억)</li>
@@ -455,7 +455,7 @@ LEFT JOIN customers c ON t.customer_id = c.customer_id
 <li><strong>총 레코드</strong>: ~815M</li>
 <li><strong>기간</strong>: 180일 (6개월)</li>
 </ul>
-<h3>📁 파일 구성</h3>
+<h3 id="-파일-구성">📁 파일 구성</h3>
 <pre><code>customer360/
 ├── README.md                      # 이 파일
 ├── 01-schema.sql                  # 데이터베이스 및 테이블 생성
@@ -465,7 +465,7 @@ LEFT JOIN customers c ON t.customer_id = c.customer_id
 ├── 05-optimization.sql            # Materialized View 및 최적화
 └── 06-management.sql              # 데이터 관리 및 보안
 </code></pre>
-<h3>🚀 빠른 시작</h3>
+<h3 id="-빠른-시작">🚀 빠른 시작</h3>
 <p>모든 스크립트를 순서대로 실행:</p>
 <pre><code class="language-bash">cd usecase/customer360
 
@@ -484,8 +484,8 @@ clickhouse-client --queries-file 06-management.sql
     echo &quot;&quot;
 done
 </code></pre>
-<h3>📖 상세 실습 단계</h3>
-<h4>1. 스키마 생성</h4>
+<h3 id="-상세-실습-단계">📖 상세 실습 단계</h3>
+<h4 id="1-스키마-생성">1. 스키마 생성</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 01-schema.sql
 </code></pre>
 <p><strong>수행 작업</strong>:
@@ -499,7 +499,7 @@ done
   - <code>product_reviews</code>: 제품 리뷰 및 평점</p>
 <p><strong>예상 시간</strong>: ~1초</p>
 <hr />
-<h4>2. 데이터 로딩</h4>
+<h4 id="2-데이터-로딩">2. 데이터 로딩</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 02-load.sql
 </code></pre>
 <p><strong>수행 작업</strong>:
@@ -512,7 +512,7 @@ done
 <p><strong>예상 시간</strong>: 30-60분 (시스템 사양에 따라 다름)</p>
 <p><strong>주의</strong>: 대용량 데이터 생성 작업입니다. 충분한 디스크 공간(최소 100GB)을 확보하세요.</p>
 <hr />
-<h4>3. 기본 분석</h4>
+<h4 id="3-기본-분석">3. 기본 분석</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 03-basic-queries.sql
 </code></pre>
 <p><strong>쿼리 시나리오</strong>:
@@ -524,7 +524,7 @@ done
 - <strong>전환 퍼널</strong>: 방문에서 구매까지의 전환율 분석</p>
 <p><strong>예상 시간</strong>: 각 쿼리당 1-10초</p>
 <hr />
-<h4>4. 고급 분석</h4>
+<h4 id="4-고급-분석">4. 고급 분석</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 04-advanced-queries.sql
 </code></pre>
 <p><strong>분석 내용</strong>:
@@ -537,7 +537,7 @@ done
 - <strong>고객 여정 매핑</strong>: 고객 상호작용 패턴 분석</p>
 <p><strong>예상 시간</strong>: 각 쿼리당 5-30초</p>
 <hr />
-<h4>5. 최적화</h4>
+<h4 id="5-최적화">5. 최적화</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 05-optimization.sql
 </code></pre>
 <p><strong>수행 작업</strong>:
@@ -550,7 +550,7 @@ done
 - <strong>성능 모니터링</strong>: 쿼리 성능 지표 추적</p>
 <p><strong>예상 시간</strong>: 최적화 작업 5-10분</p>
 <hr />
-<h4>6. 관리 및 보안</h4>
+<h4 id="6-관리-및-보안">6. 관리 및 보안</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 06-management.sql
 </code></pre>
 <p><strong>다루는 내용</strong>:
@@ -563,35 +563,35 @@ done
 - <strong>감사 로그</strong>: 접근 이력 추적
 - <strong>시스템 모니터링</strong>: 디스크 사용량 및 쿼리 통계</p>
 <p><strong>예상 시간</strong>: 대부분 즉시 실행</p>
-<h3>🔍 주요 학습 포인트</h3>
-<h4>1. 스키마 설계</h4>
+<h3 id="-주요-학습-포인트">🔍 주요 학습 포인트</h3>
+<h4 id="1-스키마-설계">1. 스키마 설계</h4>
 <ul>
 <li>MergeTree 엔진 활용</li>
 <li>파티션 키 설정 (<code>PARTITION BY toYYYYMM</code>)</li>
 <li>정렬 키 최적화 (<code>ORDER BY</code>)</li>
 <li>LowCardinality 타입 활용</li>
 </ul>
-<h4>2. 대용량 데이터 처리</h4>
+<h4 id="2-대용량-데이터-처리">2. 대용량 데이터 처리</h4>
 <ul>
 <li><code>numbers()</code> 함수로 테스트 데이터 생성</li>
 <li><code>max_insert_threads</code>로 병렬 INSERT</li>
 <li>배치 INSERT 전략</li>
 </ul>
-<h4>3. 복잡한 분석 쿼리</h4>
+<h4 id="3-복잡한-분석-쿼리">3. 복잡한 분석 쿼리</h4>
 <ul>
 <li>다중 테이블 JOIN</li>
 <li>Window Functions</li>
 <li>CTE (Common Table Expressions)</li>
 <li>집계 함수 활용</li>
 </ul>
-<h4>4. 성능 최적화</h4>
+<h4 id="4-성능-최적화">4. 성능 최적화</h4>
 <ul>
 <li>Materialized View</li>
 <li>AggregatingMergeTree</li>
 <li>쿼리 실행 계획 분석</li>
 <li>파티션 프루닝</li>
 </ul>
-<h4>5. 운영 관리</h4>
+<h4 id="5-운영-관리">5. 운영 관리</h4>
 <ul>
 <li>TTL 설정</li>
 <li>파티션 관리</li>
@@ -599,64 +599,64 @@ done
 <li>데이터 마스킹</li>
 <li>감사 로그</li>
 </ul>
-<h3>🛠 사전 요구사항</h3>
+<h3 id="-사전-요구사항">🛠 사전 요구사항</h3>
 <ul>
 <li><strong>CPU</strong>: 최소 4코어, 권장 8코어 이상</li>
 <li><strong>메모리</strong>: 최소 16GB, 권장 32GB 이상</li>
 <li><strong>디스크</strong>: 최소 100GB 여유 공간</li>
 <li><strong>ClickHouse 버전</strong>: 23.x 이상</li>
 </ul>
-<h3>💡 성능 팁</h3>
-<h4>데이터 로드 시</h4>
+<h3 id="-성능-팁">💡 성능 팁</h3>
+<h4 id="데이터-로드-시">데이터 로드 시</h4>
 <ul>
 <li><code>max_insert_threads</code> 설정 조정</li>
 <li>배치 크기 최적화</li>
 </ul>
-<h4>쿼리 실행 시</h4>
+<h4 id="쿼리-실행-시">쿼리 실행 시</h4>
 <ul>
 <li>WHERE 절에서 파티션 키 활용</li>
 <li>샘플링 활용 (<code>WHERE customer_id % 100 = 0</code>)</li>
 <li>적절한 LIMIT 사용</li>
 </ul>
-<h4>모니터링</h4>
+<h4 id="모니터링">모니터링</h4>
 <ul>
 <li><code>system.query_log</code> 테이블 활용</li>
 <li><code>system.parts</code>로 파티션 확인</li>
 <li><code>system.processes</code>로 실행 중인 쿼리 확인</li>
 </ul>
-<h3>🔧 트러블슈팅</h3>
-<h4>메모리 부족 오류</h4>
+<h3 id="-트러블슈팅">🔧 트러블슈팅</h3>
+<h4 id="메모리-부족-오류">메모리 부족 오류</h4>
 <pre><code class="language-sql">SET max_memory_usage = 10000000000; -- 10GB
 </code></pre>
-<h4>쿼리 타임아웃</h4>
+<h4 id="쿼리-타임아웃">쿼리 타임아웃</h4>
 <pre><code class="language-sql">SET max_execution_time = 300; -- 5분
 </code></pre>
-<h4>디스크 공간 부족</h4>
+<h4 id="디스크-공간-부족">디스크 공간 부족</h4>
 <ul>
 <li>오래된 파티션 삭제</li>
 <li>TTL 설정으로 자동 정리</li>
 <li>불필요한 테이블 삭제</li>
 </ul>
-<h3>🧹 정리</h3>
+<h3 id="-정리">🧹 정리</h3>
 <p>테스트 완료 후 데이터베이스 삭제:</p>
 <pre><code class="language-sql">DROP DATABASE IF EXISTS customer360;
 </code></pre>
-<h3>📚 참고 자료</h3>
+<h3 id="-참고-자료">📚 참고 자료</h3>
 <ul>
 <li><a href="https://clickhouse.com/docs">ClickHouse Official Documentation</a></li>
 <li><a href="https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/">MergeTree Engine Guide</a></li>
 <li><a href="https://clickhouse.com/docs/optimize/query-optimization">Query Optimization Guide</a></li>
 </ul>
-<h3>📝 라이선스</h3>
+<h3 id="-라이선스">📝 라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h3>👤 작성자</h3>
+<h3 id="-작성자">👤 작성자</h3>
 <p>Ken (ClickHouse Solution Architect)
 작성일: 2025-12-06</p>
-<h3>노트 사이트에서 옮긴 내용 (이관본, 미검증)</h3>
+<h3 id="노트-사이트에서-옮긴-내용-이관본-미검증">노트 사이트에서 옮긴 내용 (이관본, 미검증)</h3>
 <blockquote>
 <p>2026-10-06 작성자의 노트 사이트(clickhouse.kr)에서 옮겼습니다. 이 저장소에서 다시 실행하지 않았습니다. 영어본은 LLM 도움으로 번역한 것입니다. 아래 수치는 노트 원문 그대로이며 위 데이터셋 규모와 다를 수 있습니다.</p>
 </blockquote>
-<h4>Customer 360이란?</h4>
+<h4 id="customer-360이란">Customer 360이란?</h4>
 <p>Customer 360은 단순히 고객 데이터를 모으는 것이 아니라, 다음과 같은 다차원적인 고객 이해를 가능하게 합니다.</p>
 <ul>
 <li><strong>프로필 데이터</strong>: 인구통계학적 정보, 선호도, 세그먼트</li>
@@ -666,7 +666,7 @@ done
 <li><strong>마케팅 데이터</strong>: 캠페인 반응, 전환 경로</li>
 <li><strong>피드백 데이터</strong>: 리뷰, 평점, NPS 점수</li>
 </ul>
-<h4>Fit-Gap 분석: 테스트 환경과 저장 효율</h4>
+<h4 id="fit-gap-분석-테스트-환경과-저장-효율">Fit-Gap 분석: 테스트 환경과 저장 효율</h4>
 <p>노트의 테스트는 6개월(2025년 6월 9일 ~ 12월 6일, 180일) 기간의 데이터셋을 사용했습니다.</p>
 <table>
 <thead>
@@ -731,7 +731,7 @@ done
 </tbody>
 </table>
 <p>노트는 59GB가 넘는 데이터가 5.7GB로 압축되어, 클라우드 환경에서 스토리지 비용을 약 90% 절감할 수 있다고 설명합니다.</p>
-<h4>약점 패턴: 주의해야 할 영역</h4>
+<h4 id="약점-패턴-주의해야-할-영역">약점 패턴: 주의해야 할 영역</h4>
 <p><strong>1. 복잡한 셀프 조인과 재귀 쿼리</strong></p>
 <p>동일 테이블의 복잡한 셀프 조인(예: 추천 네트워크 분석)은 성능이 저하될 수 있습니다.</p>
 <pre><code class="language-sql">-- 이런 패턴은 주의 필요
@@ -765,7 +765,7 @@ FROM transactions t  -- 큰 테이블
 LEFT JOIN customers c ON t.customer_id = c.customer_id
 </code></pre>
 <p>조인 알고리즘: <code>hash</code>(기본값, 대부분의 경우), <code>direct</code>(작은 차원 테이블, Dictionary 활용), <code>parallel_hash</code>(매우 큰 테이블 조인).</p>
-<h4>성능 벤치마크 결과 (노트 기재값)</h4>
+<h4 id="성능-벤치마크-결과-노트-기재값">성능 벤치마크 결과 (노트 기재값)</h4>
 <table>
 <thead>
 <tr>
@@ -814,7 +814,7 @@ LEFT JOIN customers c ON t.customer_id = c.customer_id
 </tr>
 </tbody>
 </table>
-<h4>결론</h4>
+<h4 id="결론">결론</h4>
 <p>ClickHouse가 Customer 360에 적합한 이유:</p>
 <ol>
 <li><strong>대규모 데이터 처리</strong>: 수억 건의 레코드를 초 단위로 조회하고 분석할 수 있습니다.</li>

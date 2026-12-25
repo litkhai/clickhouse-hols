@@ -36,14 +36,14 @@
     <span aria-hidden="true">/</span><code>local/iceberg-format-versions</code>
     
   </nav>
-  <div class="readme en"><h1>Iceberg format versions — v1, v2 and v3 side by side</h1>
+  <div class="readme en" id="english"><h1 id="iceberg-format-versions--v1-v2-and-v3-side-by-side">Iceberg format versions — v1, v2 and v3 side by side</h1>
 <hr />
 <p>One Iceberg table per format version (v1, v2, v3), the same changes on each, and the files each
 version leaves behind, opened without Spark. ClickHouse comes in only at the end, reading the same
 tables. The lab backs a notes article on understanding Iceberg v1/v2/v3.</p>
 <p>Verified on Spark 4.1.4 + Iceberg 1.11.0 (writer) and ClickHouse 26.10.3.7 (reader), 2026-11-08.
 The ClickHouse step was also run on the <code>head</code> image of that day (26.11.1.1642).</p>
-<h3>What it does</h3>
+<h3 id="what-it-does">What it does</h3>
 <pre><code class="language-bash">./run.sh          # stack up -&gt; Spark writes the tables -&gt; files opened -&gt; ClickHouse reads them
 ./run.sh read     # ClickHouse step only (CH_VERSION=&lt;tag&gt; to try another server)
 python3 capture.py  # results/*.txt excerpts -&gt; images/*.png (needs Google Chrome)
@@ -113,7 +113,7 @@ decoded to row positions, CRC checked) and the Parquet schema with Iceberg field
 (<code>results/inspect-&lt;table&gt;.txt</code>). <code>clickhouse/read.py</code> reads the same tables with <code>icebergS3</code> and
 through the REST catalog (<code>DataLakeCatalog</code>) and compares each answer with Spark's
 (<code>results/clickhouse-&lt;version&gt;.txt</code>).</p>
-<h3>What each version wrote (2026-11-08 run)</h3>
+<h3 id="what-each-version-wrote-2026-11-08-run">What each version wrote (2026-11-08 run)</h3>
 <table>
 <thead>
 <tr>
@@ -172,7 +172,7 @@ step-4 commit inserted one row but reports <code>added-rows=10</code>: it also w
 data files (9 rows) and a new id range was reserved for that manifest, while those rows kept the ids
 already recorded on their data files (<code>_row_id</code> did not change).</p>
 <p>Captures of these results are in <a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/iceberg-format-versions/images">images/</a> (<code>01</code>–<code>07</code>; the ClickHouse run is <code>08</code>).</p>
-<h3>ClickHouse reading the tables</h3>
+<h3 id="clickhouse-reading-the-tables">ClickHouse reading the tables</h3>
 <table>
 <thead>
 <tr>
@@ -240,7 +240,7 @@ verified: ClickHouse maps <code>variant</code> to <code>Dynamic</code>, which ca
 looks required. No upstream issue was found for this message (searched 2026-11-08).</p>
 <p><code>DataLakeCatalog</code> with a REST catalog needs <code>allow_database_iceberg = 1</code> on 26.10 (beta;
 <code>SUPPORT_IS_DISABLED</code> without it).</p>
-<h3>Not covered</h3>
+<h3 id="not-covered">Not covered</h3>
 <ul>
 <li>Equality deletes: Spark writes position deletes only; equality deletes come from streaming writers
   (for example Flink). The inspector prints them if a table has them.</li>
@@ -248,7 +248,7 @@ looks required. No upstream issue was found for this message (searched 2026-11-0
   geography types, multi-argument transforms, table encryption keys.</li>
 <li>ORC and Avro data files (all data here is Parquet), writes from ClickHouse, ClickHouse Cloud.</li>
 </ul>
-<h3>Pinned versions (checked 2026-11-08)</h3>
+<h3 id="pinned-versions-checked-2026-11-08">Pinned versions (checked 2026-11-08)</h3>
 <table>
 <thead>
 <tr>
@@ -293,12 +293,12 @@ looks required. No upstream issue was found for this message (searched 2026-11-0
 <p>A full run from a clean stack took 38 s (2026-11-08, Docker Desktop 29.9.2, 12 CPUs, 16 GB,
 images already pulled). No host ports are published; everything runs in the compose network.</p>
 <hr /></div>
-  <div class="readme ko"><p>Iceberg 포맷 버전(v1, v2, v3)마다 테이블을 하나씩 만들고, 같은 변경을 똑같이 적용한 뒤, 버전마다 남는
+  <div class="readme ko" id="한국어"><p>Iceberg 포맷 버전(v1, v2, v3)마다 테이블을 하나씩 만들고, 같은 변경을 똑같이 적용한 뒤, 버전마다 남는
 파일을 Spark 없이 직접 열어 봅니다. ClickHouse는 마지막에 같은 테이블을 읽는 단계에서만 나옵니다.
 notes의 Iceberg v1/v2/v3 이해 글을 뒷받침하는 실습입니다.</p>
 <p>Spark 4.1.4 + Iceberg 1.11.0(쓰기)과 ClickHouse 26.10.3.7(읽기)로 2026-11-08에 검증했습니다.
 ClickHouse 단계는 같은 날의 <code>head</code> 이미지(26.11.1.1642)에서도 실행했습니다.</p>
-<h3>하는 일</h3>
+<h3 id="하는-일">하는 일</h3>
 <pre><code class="language-bash">./run.sh          # 스택 기동 -&gt; Spark가 테이블 작성 -&gt; 파일 열기 -&gt; ClickHouse가 읽기
 ./run.sh read     # ClickHouse 단계만 (CH_VERSION=&lt;태그&gt;로 다른 서버)
 python3 capture.py  # results/*.txt 발췌 -&gt; images/*.png (Google Chrome 필요)
@@ -367,7 +367,7 @@ manifest(Avro), position delete 파일(Parquet), 삭제 벡터(Puffin, 행 위�
 Iceberg field id가 붙은 Parquet 스키마입니다(<code>results/inspect-&lt;테이블&gt;.txt</code>). <code>clickhouse/read.py</code>는 같은
 테이블을 <code>icebergS3</code>와 REST 카탈로그(<code>DataLakeCatalog</code>)로 읽고, 답을 Spark 결과와 비교합니다
 (<code>results/clickhouse-&lt;버전&gt;.txt</code>).</p>
-<h3>버전마다 쓴 것 (2026-11-08 실행)</h3>
+<h3 id="버전마다-쓴-것-2026-11-08-실행">버전마다 쓴 것 (2026-11-08 실행)</h3>
 <table>
 <thead>
 <tr>
@@ -425,7 +425,7 @@ position delete 파일을 지우고, 그 위치까지 포함한 삭제 벡터를
 manifest에 새 id 범위를 예약했기 때문입니다. 그 행들은 데이터 파일에 기록된 id를 그대로 유지합니다
 (<code>_row_id</code>는 바뀌지 않음).</p>
 <p>결과 캡처는 <a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/iceberg-format-versions/images">images/</a>에 있습니다(<code>01</code>–<code>07</code>, ClickHouse 실행은 <code>08</code>).</p>
-<h3>ClickHouse로 읽기</h3>
+<h3 id="clickhouse로-읽기">ClickHouse로 읽기</h3>
 <table>
 <thead>
 <tr>
@@ -493,7 +493,7 @@ This is forbidden by Iceberg format specification. (ICEBERG_SPECIFICATION_VIOLAT
 찾지 못했습니다(2026-11-08 검색).</p>
 <p>REST 카탈로그용 <code>DataLakeCatalog</code>는 26.10에서 <code>allow_database_iceberg = 1</code>이 필요합니다(beta, 없으면
 <code>SUPPORT_IS_DISABLED</code>).</p>
-<h3>다루지 않은 것</h3>
+<h3 id="다루지-않은-것">다루지 않은 것</h3>
 <ul>
 <li>equality delete: Spark는 position delete만 씁니다. equality delete는 스트리밍 writer(예: Flink)가 씁니다.
   테이블에 있으면 inspector가 출력합니다.</li>
@@ -501,7 +501,7 @@ This is forbidden by Iceberg format specification. (ICEBERG_SPECIFICATION_VIOLAT
   transform, 테이블 암호화 키.</li>
 <li>ORC·Avro 데이터 파일(여기 데이터는 모두 Parquet), ClickHouse에서의 쓰기, ClickHouse Cloud.</li>
 </ul>
-<h3>고정한 버전 (2026-11-08 확인)</h3>
+<h3 id="고정한-버전-2026-11-08-확인">고정한 버전 (2026-11-08 확인)</h3>
 <table>
 <thead>
 <tr>

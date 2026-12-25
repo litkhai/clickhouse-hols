@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>local/releases/26.9</code>
     <span class="badge ok"><span class="en">verified on</span><span class="ko">검증</span> 26.9.1.1629</span>
   </nav>
-  <div class="readme en"><h1>ClickHouse 26.9</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-269">ClickHouse 26.9</h1>
 <hr />
 <p><strong>Released 2026-09-21 · verified here against 26.9.27.3</strong></p>
 <p>26.9 is the release after an LTS, and it spends that position on cleanup: the
@@ -76,7 +76,7 @@ are gone. The default compression codec changed.</p>
 </tr>
 </tbody>
 </table>
-<h3>Quick start</h3>
+<h3 id="quick-start">Quick start</h3>
 <pre><code class="language-bash">./00-setup.sh              # brings up ClickHouse 26.9 via local/oss-docker
 ./01-limit-after-until.sh
 ./02-keyvaluepairs-index.sh
@@ -87,7 +87,7 @@ are gone. The default compression codec changed.</p>
 — the comments are the lab. <code>04-create-token.sh</code> is the exception: it adds
 connections of its own, for the reason given in lab 04 below.</p>
 <hr />
-<h3>01 · <code>LIMIT ... AFTER</code> / <code>UNTIL</code></h3>
+<h3 id="01--limit--after--until">01 · <code>LIMIT ... AFTER</code> / <code>UNTIL</code></h3>
 <pre><code class="language-sql">SELECT number FROM numbers(10) ORDER BY number LIMIT 3 AFTER number &gt;= 5;  -- 5, 6, 7
 SELECT number FROM numbers(10) ORDER BY number LIMIT UNTIL number &gt;= 3;    -- 0, 1, 2
 </code></pre>
@@ -148,7 +148,7 @@ reports <code>read_rows = 1000</code> in <code>system.query_log</code> — one b
 to open, so it returns nothing; <code>UNTIL</code> never finds a place to stop, so it
 returns everything.</p>
 <hr />
-<h3>02 · <code>keyValuePairs</code> text index tokenizer</h3>
+<h3 id="02--keyvaluepairs-text-index-tokenizer">02 · <code>keyValuePairs</code> text index tokenizer</h3>
 <pre><code class="language-sql">CREATE TABLE kvp (
     ts    DateTime,
     attrs Map(String, String),
@@ -255,7 +255,7 @@ and the indexed <code>count()</code> reads 1 row (16 B). A <code>SELECT ... LIMI
 <code>splitByRegexp</code> an <code>extract</code> argument, so <code>tokens(s, 'splitByRegexp',
 '[a-z]=([0-9]+)', 1)</code> returns the capture groups rather than the separators.</p>
 <hr />
-<h3>03 · <code>ZSTD(3)</code> as the default codec</h3>
+<h3 id="03--zstd3-as-the-default-codec">03 · <code>ZSTD(3)</code> as the default codec</h3>
 <p>26.9 changes what ClickHouse compresses with when you do not say. It is listed
 under backward incompatible changes even though nothing breaks — every
 compressed frame is self-describing, so old data keeps reading.</p>
@@ -311,7 +311,7 @@ releases already.</p>
 not what the size rule chose — it says <code>LZ4</code> even for a table whose every
 column carries an explicit <code>CODEC(ZSTD(3))</code>. Measure the ratio instead.</p>
 <hr />
-<h3>04 · <code>CREATE TOKEN</code> and scoped <code>GRANTS</code></h3>
+<h3 id="04--create-token-and-scoped-grants">04 · <code>CREATE TOKEN</code> and scoped <code>GRANTS</code></h3>
 <pre><code class="language-sql">CREATE TOKEN VALID FOR INTERVAL 30 DAY GRANTS (SELECT ON demo.events);
 </code></pre>
 <p>An authentication method can now carry its own grant list. A session that logs
@@ -381,7 +381,7 @@ sessions cannot add authentication methods to an existing user."</em></p>
   shows nothing but a list of identical <code>sha256_password</code> entries.</li>
 </ul>
 <hr />
-<h3>Also in 26.9, not covered by these labs</h3>
+<h3 id="also-in-269-not-covered-by-these-labs">Also in 26.9, not covered by these labs</h3>
 <p>The changelog runs to 17 backward incompatible changes, 27 new features, 28
 experimental features and 135 performance improvements. In rough order of how
 likely they are to affect you:</p>
@@ -619,7 +619,7 @@ fails with <code>NUMBER_OF_ARGUMENTS_DOESNT_MATCH</code>. Expect it in a later b
 </tr>
 </tbody>
 </table>
-<h3>Verified</h3>
+<h3 id="verified">Verified</h3>
 <p>Every query in the four <code>.sql</code> files was run against <strong>26.9.27.3</strong> in the
 container this lab sets up, and every number, plan fragment and error code
 quoted above is from those runs. <code>04-create-token.sh</code> was run end to end too.</p>
@@ -636,7 +636,7 @@ quoted above is from those runs. <code>04-create-token.sh</code> was run end to 
 <p>One changelog claim did not hold on this build and is flagged above: the
 zero-argument <code>year()</code>.</p>
 <hr /></div>
-  <div class="readme ko"><p><strong>2026-09-21 릴리스 · 여기서는 26.9.27.3로 검증</strong></p>
+  <div class="readme ko" id="한국어"><p><strong>2026-09-21 릴리스 · 여기서는 26.9.27.3로 검증</strong></p>
 <p>26.9는 LTS 다음 릴리스이고, 그 자리를 정리에 씁니다 — changelog에 하위 호환성
 변경 17개에 신기능 27개입니다. 제거된 것 중 상당수는 수년간 deprecated 상태였던
 것들입니다. 애널라이저를 더 이상 끌 수 없고, CatBoost·<code>WINDOW VIEW</code>·WasmEdge가
@@ -673,7 +673,7 @@ zero-argument <code>year()</code>.</p>
 </tr>
 </tbody>
 </table>
-<h3>빠른 시작</h3>
+<h3 id="빠른-시작">빠른 시작</h3>
 <pre><code class="language-bash">./00-setup.sh              # local/oss-docker으로 26.9 기동
 ./01-limit-after-until.sh
 ./02-keyvaluepairs-index.sh
@@ -684,7 +684,7 @@ zero-argument <code>year()</code>.</p>
 읽으세요 — 주석이 곧 랩입니다. <code>04-create-token.sh</code>만 예외로 자체 연결을
 추가하는데, 이유는 아래 랩 04에 있습니다.</p>
 <hr />
-<h3>01 · <code>LIMIT ... AFTER</code> / <code>UNTIL</code></h3>
+<h3 id="01--limit--after--until-1">01 · <code>LIMIT ... AFTER</code> / <code>UNTIL</code></h3>
 <pre><code class="language-sql">SELECT number FROM numbers(10) ORDER BY number LIMIT 3 AFTER number &gt;= 5;  -- 5, 6, 7
 SELECT number FROM numbers(10) ORDER BY number LIMIT UNTIL number &gt;= 3;    -- 0, 1, 2
 </code></pre>
@@ -745,7 +745,7 @@ LIMIT UNTIL lvl = 'error'    → [1, 2]
 없으므로 아무것도 반환하지 않고, <code>UNTIL</code>은 멈출 지점을 못 찾으므로 전부
 반환합니다.</p>
 <hr />
-<h3>02 · <code>keyValuePairs</code> 텍스트 인덱스 토크나이저</h3>
+<h3 id="02--keyvaluepairs-텍스트-인덱스-토크나이저">02 · <code>keyValuePairs</code> 텍스트 인덱스 토크나이저</h3>
 <pre><code class="language-sql">CREATE TABLE kvp (
     ts    DateTime,
     attrs Map(String, String),
@@ -852,7 +852,7 @@ LIMIT UNTIL lvl = 'error'    → [1, 2]
 <code>extract</code> 인자도 줍니다 — <code>tokens(s, 'splitByRegexp', '[a-z]=([0-9]+)', 1)</code>은
 구분자가 아니라 캡처 그룹을 반환합니다.</p>
 <hr />
-<h3>03 · 기본 코덱이 된 <code>ZSTD(3)</code></h3>
+<h3 id="03--기본-코덱이-된-zstd3">03 · 기본 코덱이 된 <code>ZSTD(3)</code></h3>
 <p>26.9는 코덱을 지정하지 않았을 때 ClickHouse가 무엇으로 압축하는지를 바꿉니다.
 깨지는 것은 없지만 하위 호환성 변경으로 분류돼 있습니다 — 압축 프레임은 모두
 자기 기술적이라 기존 데이터는 그대로 읽힙니다.</p>
@@ -906,7 +906,7 @@ LIMIT UNTIL lvl = 'error'    → [1, 2]
 테이블에 선언된 기본값을 보고합니다 — 모든 컬럼에 <code>CODEC(ZSTD(3))</code>을 명시한
 테이블에서도 <code>LZ4</code>라고 나옵니다. 비율을 측정하세요.</p>
 <hr />
-<h3>04 · <code>CREATE TOKEN</code>과 범위 제한 <code>GRANTS</code></h3>
+<h3 id="04--create-token과-범위-제한-grants">04 · <code>CREATE TOKEN</code>과 범위 제한 <code>GRANTS</code></h3>
 <pre><code class="language-sql">CREATE TOKEN VALID FOR INTERVAL 30 DAY GRANTS (SELECT ON demo.events);
 </code></pre>
 <p>이제 인증 수단이 자기 권한 목록을 가질 수 있습니다. 해당 수단으로 로그인한
@@ -976,7 +976,7 @@ valid_until: 2026-10-23 11:01:32
   <code>sha256_password</code> 항목들만 나열됩니다.</li>
 </ul>
 <hr />
-<h3>26.9의 다른 변화 (이 랩에서 다루지 않음)</h3>
+<h3 id="269의-다른-변화-이-랩에서-다루지-않음">26.9의 다른 변화 (이 랩에서 다루지 않음)</h3>
 <p>changelog에는 하위 호환성 변경 17개, 신기능 27개, 실험 기능 28개, 성능 개선
 135개가 있습니다. 영향을 받을 가능성이 큰 순서로 정리했습니다.</p>
 <p><strong>제거 및 파괴적 변경</strong></p>
@@ -1213,7 +1213,7 @@ valid_until: 2026-10-23 11:01:32
 </tr>
 </tbody>
 </table>
-<h3>검증</h3>
+<h3 id="검증">검증</h3>
 <p>네 개 <code>.sql</code> 파일의 모든 쿼리를 이 랩이 띄우는 컨테이너의 <strong>26.9.27.3</strong>에서
 실행했고, 위에 인용한 수치·플랜 조각·에러 코드는 전부 그 실행 결과입니다.
 <code>04-create-token.sh</code>도 끝까지 실행했습니다.</p>
@@ -1230,9 +1230,9 @@ valid_until: 2026-10-23 11:01:32
 — 무인자 <code>year()</code>입니다.</p>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p>
-<h2>License</h2>
+<h2 id="license">License</h2>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h2>라이선스</h2>
+<h2 id="라이선스">라이선스</h2>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 저장소 전체와 동일합니다.</p></div>
   <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/26.9"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
   <nav class="pager"><a class="step prev" href="../../../../labs/local/releases/26.10/index.html"><span class="dir"><span class="en">← Previous</span><span class="ko">← 이전</span></span><span class="what">ClickHouse 26.10</span></a><a class="step next" href="../../../../labs/local/releases/26.8/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">ClickHouse 26.8 LTS</span></a></nav>

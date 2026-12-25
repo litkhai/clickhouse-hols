@@ -36,11 +36,11 @@
     <span aria-hidden="true">/</span><code>usecase/ads-analytics</code>
     
   </nav>
-  <div class="readme en"><h1>Ad Performance Analytics Cube with ClickHouse</h1>
+  <div class="readme en" id="english"><h1 id="ad-performance-analytics-cube-with-clickhouse">Ad Performance Analytics Cube with ClickHouse</h1>
 <hr />
 <p>A hands-on, end-to-end laboratory for building an <strong>ad-performance analytics "cube"</strong> on ClickHouse. It models a generic digital advertising platform (ad network / retail media / DSP·SSP / in-house ad server) where bid telemetry, ML ranking signals, and business KPIs all land in <strong>one wide append-only event row</strong>, and analysts want to slice it by <strong>arbitrary dimensions in near real time</strong>.</p>
 <p>Built around a synthetic <strong>10 million-row <code>ad_events</code> stream</strong>, it walks through every primitive that makes ClickHouse a natural fit for this workload: conditional aggregation (<code>countIf</code>/<code>sumIf</code>/<code>avgIf</code>), approximate distinct counts (<code>uniq</code>/<code>uniqCombined</code>), semi-structured JSON parsing, in-memory dictionary enrichment (<code>dictGet</code>), quantile distributions, and real-time roll-ups via <code>AggregatingMergeTree</code> + Materialized Views.</p>
-<h3>🎯 Why this lab</h3>
+<h3 id="-why-this-lab">🎯 Why this lab</h3>
 <p>A digital advertising platform commonly handles three concerns from one event stream:</p>
 <ol>
 <li><strong>Ad serving &amp; auction (RTB) telemetry</strong> — bid requests, candidate ranking, win price, served rank</li>
@@ -48,7 +48,7 @@
 <li><strong>Business reporting</strong> — spend, revenue, ROAS sliced by any dimension combination</li>
 </ol>
 <p>The combination of <em>"high-frequency append-only stream + arbitrary-dimension OLAP aggregation + approximate distinct + semi-structured enrichment"</em> is the textbook ClickHouse sweet spot. This lab makes that fit concrete and measurable.</p>
-<h3>📊 Dataset</h3>
+<h3 id="-dataset">📊 Dataset</h3>
 <p>A synthetic generic ad platform:
 - <strong>Events</strong>: 10,000,000 (30 days, 2026-05-15 → 2026-06-13)
 - <strong>Funnel</strong>: IMPRESSION 85% · VIEWABLE_IMPRESSION 8% · CLICK 3.5% · INTERACTION 1.5% · DIRECT_CONVERSION 1.2% · INDIRECT_CONVERSION 0.8% → realistic CTR ≈ 4%, CVR ≈ 57%
@@ -56,7 +56,7 @@
 - <strong>Campaigns</strong>: 500 (fed into an in-memory dictionary)
 - <strong>High cardinality</strong>: ~1.9M users, ~2.9M devices, ~5M bid requests
 - Money fields are <strong>scaled integers</strong> (micro-units, <code>SCALE = 1,000,000</code>); scale factor &amp; take rates live in a <code>cube_params</code> table, never hard-coded</p>
-<h3>📁 File Structure</h3>
+<h3 id="-file-structure">📁 File Structure</h3>
 <pre><code>ads-analytics/
 ├── README.md                  # This file
 ├── 01-schema.sql              # ad_events wide table + campaign_dict + cube_params
@@ -68,7 +68,7 @@
 ├── 07-materialized-views.sql  # AggregatingMergeTree daily cube + live-insert test
 └── 99-cleanup.sql             # Drop everything
 </code></pre>
-<h3>🚀 Quick Start</h3>
+<h3 id="-quick-start">🚀 Quick Start</h3>
 <pre><code class="language-bash">cd usecase/ads-analytics
 
 # Against a running ClickHouse (server or `clickhouse local`)
@@ -86,16 +86,16 @@ done
     clickhouse local --path /tmp/ad_cube --multiquery --queries-file &quot;$f&quot;
 done
 </code></pre>
-<h3>📖 Lab Walkthrough</h3>
-<h4>01 — Schema (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/ads-analytics/01-schema.sql">01-schema.sql</a>)</h4>
+<h3 id="-lab-walkthrough">📖 Lab Walkthrough</h3>
+<h4 id="01--schema-01-schemasql">01 — Schema (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/ads-analytics/01-schema.sql">01-schema.sql</a>)</h4>
 <p>Creates the <code>ad_analytics</code> database and four objects:
 - <strong><code>ad_events</code></strong> — the single wide event table. <code>ORDER BY (channelType, campaignId, eventType, eventTs)</code> puts the most common filter/group columns first; <code>PARTITION BY toYYYYMM(eventTs)</code> enables date pruning. Enum-like columns use <code>LowCardinality(String)</code>; money is <code>Int64</code> (scaled).
 - <strong><code>campaign_meta</code></strong> — small dimension table (500 rows) that feeds the dictionary.
 - <strong><code>campaign_dict</code></strong> — <code>COMPLEX_KEY_HASHED</code> dictionary over <code>campaign_meta</code> for JOIN-free <code>dictGet()</code>.
 - <strong><code>cube_params</code></strong> — <code>SCALE</code> and take rates as data, so measure expressions stay parameter-driven.</p>
-<h4>02 — Synthetic data (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/ads-analytics/02-load.sql">02-load.sql</a>)</h4>
+<h4 id="02--synthetic-data-02-loadsql">02 — Synthetic data (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/ads-analytics/02-load.sql">02-load.sql</a>)</h4>
 <p>10M events generated from <code>numbers(10000000)</code>, every field hashed deterministically from <code>number</code> via <code>cityHash64(number, 'salt')</code>. The funnel stage is picked from a 0–999 bucket; <code>winPrice</code> is populated only on CLICK rows, <code>conversionValue</code> only on conversion rows, so the downstream <code>sumIf</code> measures behave realistically.</p>
-<h4>03 — The cube (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/ads-analytics/03-cube-basics.sql">03-cube-basics.sql</a>)</h4>
+<h4 id="03--the-cube-03-cube-basicssql">03 — The cube (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/ads-analytics/03-cube-basics.sql">03-cube-basics.sql</a>)</h4>
 <p>The heart of the lab. Every funnel metric is a <strong>conditional aggregate over the same table in a single pass</strong>:</p>
 <pre><code class="language-sql">countIf(eventType = 'CLICK') * 100.0
   / nullIf(countIf(eventType = 'IMPRESSION'), 0)   AS ctr_pct
@@ -104,7 +104,7 @@ done
 <blockquote>
 <p><strong>Scale rule:</strong> ratio KPIs (CTR, ROAS) cancel the scale factor, so no <code>/SCALE</code>. Absolute-money KPIs (CPC, CPM, Spending) <em>do</em> divide by <code>SCALE</code>.</p>
 </blockquote>
-<h4>04 — Approximate distinct (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/ads-analytics/04-approx-distinct.sql">04-approx-distinct.sql</a>)</h4>
+<h4 id="04--approximate-distinct-04-approx-distinctsql">04 — Approximate distinct (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/ads-analytics/04-approx-distinct.sql">04-approx-distinct.sql</a>)</h4>
 <p><code>userId</code>/<code>deviceId</code>/<code>requestId</code> have millions of distinct values:</p>
 <table>
 <thead>
@@ -136,18 +136,18 @@ done
 <blockquote>
 <p><strong>Rule of thumb:</strong> approximate distinct for exploration &amp; dashboards; <code>uniqExact</code> only where a number drives money (billing/settlement).</p>
 </blockquote>
-<h4>05 — JSON &amp; dictionary enrichment (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/ads-analytics/05-json-enrichment.sql">05-json-enrichment.sql</a>)</h4>
+<h4 id="05--json--dictionary-enrichment-05-json-enrichmentsql">05 — JSON &amp; dictionary enrichment (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/ads-analytics/05-json-enrichment.sql">05-json-enrichment.sql</a>)</h4>
 <p>Two ways to enrich the wide table without JOINs:
 - <strong><code>JSONExtract*</code></strong> on the <code>creativeAsset</code> / <code>biddingStrategy</code> / <code>experiment</code> String columns — including nested paths (<code>JSONExtractString(creativeAsset, 'item', 'id')</code>) and typed numeric parsing.
 - <strong><code>dictGet()</code></strong> on <code>campaign_dict</code> — resolves campaign name/status/targetRoas per row from RAM, then compares actual vs target ROAS for pacing.</p>
 <p>Finally, promotes a hot JSON path to a <strong><code>MATERIALIZED</code> column</strong> (<code>ALTER TABLE … ADD COLUMN … MATERIALIZED</code> + <code>MATERIALIZE COLUMN</code> backfill) so future reads scan a <code>LowCardinality</code> column instead of re-parsing JSON.</p>
-<h4>06 — ML ranking quality (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/ads-analytics/06-model-ranking.sql">06-model-ranking.sql</a>)</h4>
+<h4 id="06--ml-ranking-quality-06-model-rankingsql">06 — ML ranking quality (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/ads-analytics/06-model-ranking.sql">06-model-ranking.sql</a>)</h4>
 <p>Mixes conditional aggregates with <code>quantile</code> distributions on the model-signal columns:
 - Score distributions (avg / median / p95 / p99 of <code>rawPCtr</code>)
 - <strong>Calibration gap</strong> — <code>avg(pCTR) − actual CTR</code> per channel
 - <strong>Capping ratios</strong> — lower / higher / total adjustment of <code>qualityScore</code> vs <code>rawQualityScore</code>
 - Rank movement (<code>candidateRank</code> → <code>rank</code>) and an eCPM-style <code>quality × bid</code> ranking score</p>
-<h4>07 — Real-time pre-aggregation (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/ads-analytics/07-materialized-views.sql">07-materialized-views.sql</a>)</h4>
+<h4 id="07--real-time-pre-aggregation-07-materialized-viewssql">07 — Real-time pre-aggregation (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/ads-analytics/07-materialized-views.sql">07-materialized-views.sql</a>)</h4>
 <p>A daily <code>(campaign, eventType)</code> cube in an <code>AggregatingMergeTree</code>, fed by a Materialized View:</p>
 <pre><code class="language-sql">CREATE TABLE daily_campaign_cube (
     reportDate Date, campaignId String, eventType LowCardinality(String),
@@ -157,7 +157,7 @@ done
 ) ENGINE = AggregatingMergeTree() ORDER BY (reportDate, campaignId, eventType);
 </code></pre>
 <p>Reads use <code>countMerge</code>/<code>sumMerge</code>/<code>uniqMerge</code> (and the <code>*MergeIf</code> combinator to split metrics by <code>eventType</code> in one query). The aggregate gives the <strong>same numbers</strong> as the raw scan (verified: 349,540 clicks / 307,367.09 spend from both), and a live-INSERT test proves the MV auto-rolls-up new events.</p>
-<h3>🔑 Gotchas worth remembering</h3>
+<h3 id="-gotchas-worth-remembering">🔑 Gotchas worth remembering</h3>
 <table>
 <thead>
 <tr>
@@ -192,7 +192,7 @@ done
 </tr>
 </tbody>
 </table>
-<h3>🔍 Additional resources</h3>
+<h3 id="-additional-resources">🔍 Additional resources</h3>
 <ul>
 <li><a href="https://clickhouse.com/docs/sql-reference/aggregate-functions">ClickHouse aggregate functions</a></li>
 <li><a href="https://clickhouse.com/docs/sql-reference/aggregate-functions/combinators">Combinators (<code>-If</code>, <code>-State</code>, <code>-Merge</code>)</a></li>
@@ -200,7 +200,7 @@ done
 <li><a href="https://clickhouse.com/docs/sql-reference/dictionaries">Dictionaries</a></li>
 <li><a href="https://clickhouse.com/docs/materialized-view">Materialized Views</a></li>
 </ul>
-<h3>📝 Verification</h3>
+<h3 id="-verification">📝 Verification</h3>
 <p>All scripts verified end-to-end against <strong>ClickHouse 26.6.1.778</strong> from an empty state (<code>clickhouse local</code>):</p>
 <table>
 <thead>
@@ -248,18 +248,18 @@ done
 </tr>
 </tbody>
 </table>
-<h3>📝 License</h3>
+<h3 id="-license">📝 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h3>👤 Author</h3>
+<h3 id="-author">👤 Author</h3>
 <p>Ken Lee (ClickHouse Solution Architect) — ken.lee@clickhouse.com
 Created: 2026-06-16</p>
 <hr />
 <p><strong>Happy Cubing! 📊</strong></p>
 <p>For questions, see the main <a href="https://github.com/litkhai/clickhouse-hols/blob/main/README.md">clickhouse-hols README</a>.</p>
 <hr /></div>
-  <div class="readme ko"><p>ClickHouse로 <strong>광고 성과 분석 "큐브"</strong>를 구축하는 종단간 실습 환경입니다. 디지털 광고 플랫폼(애드 네트워크 / 리테일 미디어 / DSP·SSP / 인하우스 광고 서버) 일반을 모델링하며, 입찰 텔레메트리 + ML 랭킹 신호 + 비즈니스 KPI가 모두 <strong>하나의 넓은 append-only 이벤트 row</strong>에 기록되고, 분석가가 <strong>임의 차원으로 거의 실시간에 가깝게 집계</strong>하기를 원하는 상황을 다룹니다.</p>
+  <div class="readme ko" id="한국어"><p>ClickHouse로 <strong>광고 성과 분석 "큐브"</strong>를 구축하는 종단간 실습 환경입니다. 디지털 광고 플랫폼(애드 네트워크 / 리테일 미디어 / DSP·SSP / 인하우스 광고 서버) 일반을 모델링하며, 입찰 텔레메트리 + ML 랭킹 신호 + 비즈니스 KPI가 모두 <strong>하나의 넓은 append-only 이벤트 row</strong>에 기록되고, 분석가가 <strong>임의 차원으로 거의 실시간에 가깝게 집계</strong>하기를 원하는 상황을 다룹니다.</p>
 <p>합성된 <strong>1,000만 행 <code>ad_events</code> 스트림</strong>을 기반으로, 이 워크로드에 ClickHouse가 자연스럽게 들어맞게 만드는 기능 전반 — 조건부 집계(<code>countIf</code>/<code>sumIf</code>/<code>avgIf</code>), 근사 고유값 카운트(<code>uniq</code>/<code>uniqCombined</code>), 반정형 JSON 파싱, 인메모리 사전 enrichment(<code>dictGet</code>), quantile 분포, <code>AggregatingMergeTree</code> + Materialized View 실시간 롤업 — 을 모두 다룹니다.</p>
-<h3>🎯 왜 이 랩인가</h3>
+<h3 id="-왜-이-랩인가">🎯 왜 이 랩인가</h3>
 <p>디지털 광고 플랫폼은 보통 하나의 이벤트 흐름에서 세 가지 관심사를 다룹니다.</p>
 <ol>
 <li><strong>광고 서빙 &amp; 경매(RTB) 텔레메트리</strong> — 입찰 요청, 후보 랭킹, 낙찰가, 노출 순위</li>
@@ -267,7 +267,7 @@ Created: 2026-06-16</p>
 <li><strong>비즈니스 리포팅</strong> — 소진액·매출·ROAS를 임의 차원 조합으로 슬라이스</li>
 </ol>
 <p><em>"고빈도 append 스트림 + 임의 차원 OLAP 집계 + 근사 distinct + 반정형 enrichment"</em> 의 조합은 ClickHouse의 전형적인 강점 영역입니다. 본 랩은 그 적합성을 구체적이고 측정 가능하게 보여줍니다.</p>
-<h3>📊 데이터셋</h3>
+<h3 id="-데이터셋">📊 데이터셋</h3>
 <p>합성 광고 플랫폼:
 - <strong>이벤트</strong>: 10,000,000건 (30일, 2026-05-15 → 2026-06-13)
 - <strong>퍼널</strong>: 노출 85% · 뷰어블 8% · 클릭 3.5% · 인터랙션 1.5% · 직접전환 1.2% · 간접전환 0.8% → 현실적인 CTR ≈ 4%, CVR ≈ 57%
@@ -275,7 +275,7 @@ Created: 2026-06-16</p>
 - <strong>캠페인</strong>: 500개 (인메모리 사전에 적재)
 - <strong>고카디널리티</strong>: 사용자 약 190만, 디바이스 약 290만, 입찰 요청 약 500만
 - 금액 필드는 <strong>scaled integer</strong> (마이크로 단위, <code>SCALE = 1,000,000</code>); 스케일 팩터·수수료율은 <code>cube_params</code> 테이블에 두고 하드코딩하지 않음</p>
-<h3>📁 파일 구조</h3>
+<h3 id="-파일-구조">📁 파일 구조</h3>
 <pre><code>ads-analytics/
 ├── README.md                  # 이 문서
 ├── 01-schema.sql              # ad_events 와이드 테이블 + campaign_dict + cube_params
@@ -287,7 +287,7 @@ Created: 2026-06-16</p>
 ├── 07-materialized-views.sql  # AggregatingMergeTree 일별 큐브 + 라이브 INSERT 테스트
 └── 99-cleanup.sql             # 모든 객체 삭제
 </code></pre>
-<h3>🚀 빠른 시작</h3>
+<h3 id="-빠른-시작">🚀 빠른 시작</h3>
 <pre><code class="language-bash">cd usecase/ads-analytics
 
 # 실행 중인 ClickHouse (서버 또는 `clickhouse local`)에 대해
@@ -305,16 +305,16 @@ done
     clickhouse local --path /tmp/ad_cube --multiquery --queries-file &quot;$f&quot;
 done
 </code></pre>
-<h3>📖 랩 워크스루</h3>
-<h4>01 — 스키마</h4>
+<h3 id="-랩-워크스루">📖 랩 워크스루</h3>
+<h4 id="01--스키마">01 — 스키마</h4>
 <p><code>ad_analytics</code> 데이터베이스와 네 개의 객체를 생성:
 - <strong><code>ad_events</code></strong> — 단일 와이드 이벤트 테이블. <code>ORDER BY (channelType, campaignId, eventType, eventTs)</code>로 가장 빈번한 필터/그룹 컬럼을 앞에 두고, <code>PARTITION BY toYYYYMM(eventTs)</code>로 날짜 프루닝. enum성 컬럼은 <code>LowCardinality(String)</code>, 금액은 <code>Int64</code>(scaled).
 - <strong><code>campaign_meta</code></strong> — 사전의 소스가 되는 작은 차원 테이블 (500행).
 - <strong><code>campaign_dict</code></strong> — <code>campaign_meta</code> 위의 <code>COMPLEX_KEY_HASHED</code> 사전, JOIN 없는 <code>dictGet()</code>용.
 - <strong><code>cube_params</code></strong> — <code>SCALE</code>과 수수료율을 데이터로 보관해 지표 표현식을 파라미터 기반으로 유지.</p>
-<h4>02 — 합성 데이터</h4>
+<h4 id="02--합성-데이터">02 — 합성 데이터</h4>
 <p><code>numbers(10000000)</code>에서 1,000만 이벤트 생성. 모든 필드는 <code>cityHash64(number, 'salt')</code>로 <code>number</code>에서 결정적으로 해시. 퍼널 단계는 0–999 버킷에서 선택하고, <code>winPrice</code>는 CLICK 행에만, <code>conversionValue</code>는 전환 행에만 채워 downstream <code>sumIf</code> 지표가 현실적으로 동작.</p>
-<h4>03 — 큐브</h4>
+<h4 id="03--큐브">03 — 큐브</h4>
 <p>랩의 핵심. 모든 퍼널 지표는 <strong>동일 테이블에 대한 단일 패스 조건부 집계</strong>:</p>
 <pre><code class="language-sql">countIf(eventType = 'CLICK') * 100.0
   / nullIf(countIf(eventType = 'IMPRESSION'), 0)   AS ctr_pct
@@ -323,7 +323,7 @@ done
 <blockquote>
 <p><strong>스케일 규칙:</strong> 비율 KPI(CTR, ROAS)는 스케일이 상쇄되므로 <code>/SCALE</code> 불필요. 절대 금액 KPI(CPC, CPM, Spending)에만 <code>/SCALE</code> 적용.</p>
 </blockquote>
-<h4>04 — 근사 고유값</h4>
+<h4 id="04--근사-고유값">04 — 근사 고유값</h4>
 <p><code>userId</code>/<code>deviceId</code>/<code>requestId</code>는 distinct 수가 수백만:</p>
 <table>
 <thead>
@@ -355,18 +355,18 @@ done
 <blockquote>
 <p><strong>원칙:</strong> 탐색·대시보드는 근사 distinct; 금액에 직결되는 수치(과금/정산)에만 <code>uniqExact</code>.</p>
 </blockquote>
-<h4>05 — JSON &amp; 사전 Enrichment</h4>
+<h4 id="05--json--사전-enrichment">05 — JSON &amp; 사전 Enrichment</h4>
 <p>와이드 테이블을 JOIN 없이 enrich하는 두 방법:
 - <strong><code>JSONExtract*</code></strong> — <code>creativeAsset</code> / <code>biddingStrategy</code> / <code>experiment</code> String 컬럼에 대해 중첩 경로(<code>JSONExtractString(creativeAsset, 'item', 'id')</code>)와 타입 숫자 파싱.
 - <strong><code>dictGet()</code></strong> — <code>campaign_dict</code>에서 캠페인 name/status/targetRoas를 RAM에서 행별로 해결한 뒤, 실제 ROAS vs 목표 ROAS 페이싱 비교.</p>
 <p>마지막으로 핫한 JSON 경로를 <strong><code>MATERIALIZED</code> 컬럼</strong>으로 승격(<code>ALTER TABLE … ADD COLUMN … MATERIALIZED</code> + <code>MATERIALIZE COLUMN</code> 백필)해 이후 읽기가 JSON 재파싱 없이 <code>LowCardinality</code> 컬럼만 스캔하도록 함.</p>
-<h4>06 — ML 랭킹 품질</h4>
+<h4 id="06--ml-랭킹-품질">06 — ML 랭킹 품질</h4>
 <p>모델 신호 컬럼에 조건부 집계와 <code>quantile</code> 분포를 결합:
 - 점수 분포 (<code>rawPCtr</code>의 avg / median / p95 / p99)
 - <strong>보정 갭</strong> — 채널별 <code>avg(pCTR) − 실제 CTR</code>
 - <strong>캡핑 비율</strong> — <code>qualityScore</code> vs <code>rawQualityScore</code>의 하향/상향/전체 조정
 - 랭크 이동(<code>candidateRank</code> → <code>rank</code>)과 eCPM 스타일 <code>품질 × 입찰가</code> 랭킹 점수</p>
-<h4>07 — 실시간 사전 집계</h4>
+<h4 id="07--실시간-사전-집계">07 — 실시간 사전 집계</h4>
 <p>Materialized View가 채우는 <code>AggregatingMergeTree</code>의 일별 <code>(campaign, eventType)</code> 큐브:</p>
 <pre><code class="language-sql">CREATE TABLE daily_campaign_cube (
     reportDate Date, campaignId String, eventType LowCardinality(String),
@@ -376,7 +376,7 @@ done
 ) ENGINE = AggregatingMergeTree() ORDER BY (reportDate, campaignId, eventType);
 </code></pre>
 <p>읽기는 <code>countMerge</code>/<code>sumMerge</code>/<code>uniqMerge</code>(그리고 한 쿼리에서 <code>eventType</code>별로 지표를 나누는 <code>*MergeIf</code> 콤비네이터)로 처리. 집계 테이블은 원본 스캔과 <strong>동일한 수치</strong>를 냄(검증: 양쪽 모두 클릭 349,540건 / 소진액 307,367.09), 라이브 INSERT 테스트로 MV가 새 이벤트를 자동 롤업함을 확인.</p>
-<h3>🔑 기억할 함정들</h3>
+<h3 id="-기억할-함정들">🔑 기억할 함정들</h3>
 <table>
 <thead>
 <tr>
@@ -411,7 +411,7 @@ done
 </tr>
 </tbody>
 </table>
-<h3>🔍 추가 자료</h3>
+<h3 id="-추가-자료">🔍 추가 자료</h3>
 <ul>
 <li><a href="https://clickhouse.com/docs/sql-reference/aggregate-functions">ClickHouse aggregate functions</a></li>
 <li><a href="https://clickhouse.com/docs/sql-reference/aggregate-functions/combinators">Combinators (<code>-If</code>, <code>-State</code>, <code>-Merge</code>)</a></li>
@@ -419,7 +419,7 @@ done
 <li><a href="https://clickhouse.com/docs/sql-reference/dictionaries">Dictionaries</a></li>
 <li><a href="https://clickhouse.com/docs/materialized-view">Materialized Views</a></li>
 </ul>
-<h3>📝 검증</h3>
+<h3 id="-검증">📝 검증</h3>
 <p>빈 상태에서 <strong>ClickHouse 26.6.1.778</strong>(<code>clickhouse local</code>)에 대해 모든 스크립트가 end-to-end 검증됨:</p>
 <table>
 <thead>
@@ -467,9 +467,9 @@ done
 </tr>
 </tbody>
 </table>
-<h3>📝 라이선스</h3>
+<h3 id="-라이선스">📝 라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h3>👤 작성자</h3>
+<h3 id="-작성자">👤 작성자</h3>
 <p>Ken Lee (ClickHouse Solution Architect) — ken.lee@clickhouse.com
 작성일: 2026-06-16</p>
 <hr />

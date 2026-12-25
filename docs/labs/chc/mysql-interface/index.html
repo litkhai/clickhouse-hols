@@ -36,11 +36,11 @@
     <span aria-hidden="true">/</span><code>chc/mysql-interface</code>
     
   </nav>
-  <div class="readme en"><h1>ClickHouse Cloud MySQL Interface Automated Test Tool</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-cloud-mysql-interface-automated-test-tool">ClickHouse Cloud MySQL Interface Automated Test Tool</h1>
 <hr />
 <p><em>English translation of the Korean original, LLM-assisted (2026-10-06).</em></p>
 <p>Comprehensive test tool that automatically verifies the MySQL Wire Protocol compatibility of ClickHouse Cloud.</p>
-<h3>📋 Table of Contents</h3>
+<h3 id="-table-of-contents">📋 Table of Contents</h3>
 <ul>
 <li><a href="#overview">Overview</a></li>
 <li><a href="#features">Features</a></li>
@@ -50,9 +50,9 @@
 <li><a href="#result-reports">Result Reports</a></li>
 <li><a href="#troubleshooting">Troubleshooting</a></li>
 </ul>
-<h3>Overview</h3>
+<h3 id="overview">Overview</h3>
 <p>This tool automatically runs the test plan defined in <a href="https://github.com/litkhai/clickhouse-hols/blob/main/chc/mysql-interface/chc-mysql-interface-test-plan.md">chc-mysql-interface-test-plan.md</a> to verify the MySQL interface compatibility of ClickHouse Cloud.</p>
-<h4>Key Features</h4>
+<h4 id="key-features">Key Features</h4>
 <ul>
 <li>✅ Automatic MySQL client installation and verification</li>
 <li>✅ ClickHouse Cloud connection information management</li>
@@ -61,8 +61,8 @@
 <li>✅ Automatic report generation (Markdown)</li>
 <li>✅ Results saved as JSON</li>
 </ul>
-<h3>Features</h3>
-<h4>Test Categories</h4>
+<h3 id="features">Features</h3>
+<h4 id="test-categories">Test Categories</h4>
 <ol>
 <li><strong>Environment setup</strong>: check Python and the MySQL client</li>
 <li><strong>MySQL client installation</strong>: supports versions 5.7 and 8.0</li>
@@ -75,19 +75,19 @@
 <li><strong>Python drivers</strong>: mysql-connector-python, PyMySQL</li>
 <li><strong>Performance tests</strong>: measure throughput and response time</li>
 </ol>
-<h3>Installation and Setup</h3>
-<h4>Prerequisites</h4>
+<h3 id="installation-and-setup">Installation and Setup</h3>
+<h4 id="prerequisites">Prerequisites</h4>
 <ul>
 <li>Python 3.7 or later</li>
 <li>pip3</li>
 <li>macOS, Linux, or WSL (Windows)</li>
 <li>ClickHouse Cloud instance (MySQL interface enabled)</li>
 </ul>
-<h4>Step 1: Clone the repository</h4>
+<h4 id="step-1-clone-the-repository">Step 1: Clone the repository</h4>
 <pre><code class="language-bash">git clone &lt;repository-url&gt;
 cd clickhouse-hols/chc/mysql-interface
 </code></pre>
-<h4>Step 2: Configure connection information</h4>
+<h4 id="step-2-configure-connection-information">Step 2: Configure connection information</h4>
 <pre><code class="language-bash"># Copy the template
 cp config/chc-config.template config/chc-config.sh
 
@@ -103,11 +103,11 @@ export CHC_DATABASE=&quot;mysql_interface&quot;
 export CHC_SSL_MODE=&quot;REQUIRED&quot;
 </code></pre>
 <p>⚠️ <strong>Important</strong>: <code>config/chc-config.sh</code> contains sensitive information, so do not commit it to Git!</p>
-<h3>Usage</h3>
-<h4>Run all tests</h4>
+<h3 id="usage">Usage</h3>
+<h4 id="run-all-tests">Run all tests</h4>
 <pre><code class="language-bash">./run-mysql-test.sh
 </code></pre>
-<h4>Run individual tests</h4>
+<h4 id="run-individual-tests">Run individual tests</h4>
 <pre><code class="language-bash"># 1. Environment setup
 ./scripts/01-setup-environment.sh
 
@@ -141,8 +141,8 @@ export CHC_SSL_MODE=&quot;REQUIRED&quot;
 # 11. Generate report
 ./scripts/11-generate-report.sh
 </code></pre>
-<h3>Test Items</h3>
-<h4>Basic compatibility tests</h4>
+<h3 id="test-items">Test Items</h3>
+<h4 id="basic-compatibility-tests">Basic compatibility tests</h4>
 <ul>
 <li>Basic SELECT query</li>
 <li>Version query</li>
@@ -152,7 +152,7 @@ export CHC_SSL_MODE=&quot;REQUIRED&quot;
 <li>COUNT aggregate</li>
 <li>Prepared Statement</li>
 </ul>
-<h4>SQL syntax compatibility</h4>
+<h4 id="sql-syntax-compatibility">SQL syntax compatibility</h4>
 <ul>
 <li>Single/Multiple INSERT</li>
 <li>WHERE clause</li>
@@ -166,27 +166,27 @@ export CHC_SSL_MODE=&quot;REQUIRED&quot;
 <li>LIKE patterns</li>
 <li>CASE WHEN</li>
 </ul>
-<h4>Data type compatibility</h4>
+<h4 id="data-type-compatibility">Data type compatibility</h4>
 <ul>
 <li>Numeric: TINYINT, SMALLINT, INT, BIGINT, FLOAT, DOUBLE, DECIMAL</li>
 <li>String: CHAR, VARCHAR, TEXT</li>
 <li>Date/time: DATE, DATETIME, TIMESTAMP</li>
 </ul>
-<h4>Function compatibility</h4>
+<h4 id="function-compatibility">Function compatibility</h4>
 <ul>
 <li>String: CONCAT, UPPER, LOWER, LENGTH, SUBSTRING</li>
 <li>Date: NOW, CURDATE, YEAR, MONTH</li>
 <li>Aggregate: COUNT, SUM, AVG, MIN, MAX</li>
 </ul>
-<h4>Performance tests</h4>
+<h4 id="performance-tests">Performance tests</h4>
 <ul>
 <li>Simple query throughput</li>
 <li>Aggregate query performance</li>
 <li>Batch insert performance</li>
 <li>Table scan performance</li>
 </ul>
-<h3>Result Reports</h3>
-<h4>Output directory</h4>
+<h3 id="result-reports">Result Reports</h3>
+<h4 id="output-directory">Output directory</h4>
 <pre><code>test-results/
 ├── basic-compatibility.json    # basic compatibility results
 ├── sql-syntax.json             # SQL syntax results
@@ -197,7 +197,7 @@ export CHC_SSL_MODE=&quot;REQUIRED&quot;
 ├── performance.json            # performance results
 └── report_YYYYMMDD_HHMMSS.md  # summary report
 </code></pre>
-<h4>Report contents</h4>
+<h4 id="report-contents">Report contents</h4>
 <p>The automatically generated report includes:</p>
 <ul>
 <li>📊 Overall summary (success rate, grade)</li>
@@ -207,15 +207,15 @@ export CHC_SSL_MODE=&quot;REQUIRED&quot;
 <li>💡 Recommendations</li>
 <li>⚠️ Known limitations</li>
 </ul>
-<h4>Grading criteria</h4>
+<h4 id="grading-criteria">Grading criteria</h4>
 <ul>
 <li><strong>A (Excellent)</strong>: 90% or higher 🌟</li>
 <li><strong>B (Good)</strong>: 80-89% ✅</li>
 <li><strong>C (Acceptable)</strong>: 70-79% ⚠️</li>
 <li><strong>D (Needs Improvement)</strong>: below 70% ❌</li>
 </ul>
-<h3>Troubleshooting</h3>
-<h4>MySQL client installation errors</h4>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<h4 id="mysql-client-installation-errors">MySQL client installation errors</h4>
 <p><strong>macOS:</strong></p>
 <pre><code class="language-bash">brew install mysql-client
 echo 'export PATH=&quot;/opt/homebrew/opt/mysql-client/bin:$PATH&quot;' &gt;&gt; ~/.zshrc
@@ -228,11 +228,11 @@ sudo apt-get install mysql-client
 <p><strong>CentOS/RHEL:</strong></p>
 <pre><code class="language-bash">sudo yum install mysql
 </code></pre>
-<h4>Python package installation errors</h4>
+<h4 id="python-package-installation-errors">Python package installation errors</h4>
 <pre><code class="language-bash">pip3 install --upgrade pip
 pip3 install mysql-connector-python pymysql
 </code></pre>
-<h4>Connection failures</h4>
+<h4 id="connection-failures">Connection failures</h4>
 <ol>
 <li>Check that the ClickHouse Cloud instance is running</li>
 <li>Check that the MySQL interface port (9004) is open</li>
@@ -242,14 +242,14 @@ pip3 install mysql-connector-python pymysql
 <pre><code class="language-bash"># Connection test
 mysql --host=&lt;your-host&gt; --port=9004 --user=default --password=&lt;password&gt; --ssl-mode=REQUIRED
 </code></pre>
-<h4>SSL certificate errors</h4>
+<h4 id="ssl-certificate-errors">SSL certificate errors</h4>
 <pre><code class="language-bash"># Check the SSL mode
 export CHC_SSL_MODE=&quot;REQUIRED&quot;
 
 # Or in a Python script
 ssl_disabled=False
 </code></pre>
-<h3>Directory Structure</h3>
+<h3 id="directory-structure">Directory Structure</h3>
 <pre><code>chc/mysql-interface/
 ├── run-mysql-test.sh              # main run script
 ├── chc-mysql-interface-test-plan.md  # test plan document
@@ -277,25 +277,25 @@ ssl_disabled=False
 ├── test-results/                  # test results (auto-generated)
 └── logs/                          # log files (auto-generated)
 </code></pre>
-<h3>Contributing</h3>
+<h3 id="contributing">Contributing</h3>
 <p>Bug reports, feature suggestions, and pull requests are welcome!</p>
-<h3>License</h3>
+<h3 id="license">License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the whole repository. All scripts in this lab were written in-house, and there is no borrowed upstream code. (It was previously labeled Apache 2.0, but there was no basis for that, so it has been corrected.)</p>
-<h3>Contact</h3>
+<h3 id="contact">Contact</h3>
 <ul>
 <li><strong>Author</strong>: Ken (Solution Architect, ClickHouse Inc.)</li>
 <li><strong>Email</strong>: support@clickhouse.com</li>
 <li><strong>Docs</strong>: https://clickhouse.com/docs</li>
 </ul>
-<h3>References</h3>
+<h3 id="references">References</h3>
 <ul>
 <li><a href="https://clickhouse.com/docs/en/interfaces/mysql/">ClickHouse MySQL Interface docs</a></li>
 <li><a href="https://clickhouse.com/docs/en/sql-reference/">ClickHouse SQL Reference</a></li>
 <li><a href="http://www.tpc.org/tpcds/">TPC-DS benchmark</a></li>
 </ul>
 <hr /></div>
-  <div class="readme ko"><p>ClickHouse Cloud의 MySQL Wire Protocol 호환성을 자동으로 검증하는 종합 테스트 도구입니다.</p>
-<h3>📋 목차</h3>
+  <div class="readme ko" id="한국어"><p>ClickHouse Cloud의 MySQL Wire Protocol 호환성을 자동으로 검증하는 종합 테스트 도구입니다.</p>
+<h3 id="-목차">📋 목차</h3>
 <ul>
 <li><a href="#개요">개요</a></li>
 <li><a href="#기능">기능</a></li>
@@ -305,9 +305,9 @@ ssl_disabled=False
 <li><a href="#결과-리포트">결과 리포트</a></li>
 <li><a href="#문제-해결">문제 해결</a></li>
 </ul>
-<h3>개요</h3>
+<h3 id="개요">개요</h3>
 <p>이 도구는 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/chc/mysql-interface/chc-mysql-interface-test-plan.md">chc-mysql-interface-test-plan.md</a>에 정의된 테스트 플랜을 자동으로 실행하여 ClickHouse Cloud의 MySQL interface 호환성을 검증합니다.</p>
-<h4>주요 특징</h4>
+<h4 id="주요-특징">주요 특징</h4>
 <ul>
 <li>✅ MySQL 클라이언트 자동 설치 및 확인</li>
 <li>✅ ClickHouse Cloud 접속 정보 관리</li>
@@ -316,8 +316,8 @@ ssl_disabled=False
 <li>✅ 자동 리포트 생성 (Markdown)</li>
 <li>✅ JSON 형식 결과 저장</li>
 </ul>
-<h3>기능</h3>
-<h4>테스트 카테고리</h4>
+<h3 id="기능">기능</h3>
+<h4 id="테스트-카테고리">테스트 카테고리</h4>
 <ol>
 <li><strong>환경 설정</strong>: Python, MySQL 클라이언트 확인</li>
 <li><strong>MySQL 클라이언트 설치</strong>: 버전 5.7 및 8.0 지원</li>
@@ -330,19 +330,19 @@ ssl_disabled=False
 <li><strong>Python 드라이버</strong>: mysql-connector-python, PyMySQL</li>
 <li><strong>성능 테스트</strong>: 처리량 및 응답 시간 측정</li>
 </ol>
-<h3>설치 및 설정</h3>
-<h4>사전 요구사항</h4>
+<h3 id="설치-및-설정">설치 및 설정</h3>
+<h4 id="사전-요구사항">사전 요구사항</h4>
 <ul>
 <li>Python 3.7 이상</li>
 <li>pip3</li>
 <li>macOS, Linux 또는 WSL (Windows)</li>
 <li>ClickHouse Cloud 인스턴스 (MySQL interface 활성화)</li>
 </ul>
-<h4>1단계: 저장소 클론</h4>
+<h4 id="1단계-저장소-클론">1단계: 저장소 클론</h4>
 <pre><code class="language-bash">git clone &lt;repository-url&gt;
 cd clickhouse-hols/chc/mysql-interface
 </code></pre>
-<h4>2단계: 접속 정보 설정</h4>
+<h4 id="2단계-접속-정보-설정">2단계: 접속 정보 설정</h4>
 <pre><code class="language-bash"># 템플릿 복사
 cp config/chc-config.template config/chc-config.sh
 
@@ -358,11 +358,11 @@ export CHC_DATABASE=&quot;mysql_interface&quot;
 export CHC_SSL_MODE=&quot;REQUIRED&quot;
 </code></pre>
 <p>⚠️ <strong>중요</strong>: <code>config/chc-config.sh</code> 파일은 민감한 정보를 포함하므로 Git에 커밋하지 마세요!</p>
-<h3>사용 방법</h3>
-<h4>전체 테스트 실행</h4>
+<h3 id="사용-방법">사용 방법</h3>
+<h4 id="전체-테스트-실행">전체 테스트 실행</h4>
 <pre><code class="language-bash">./run-mysql-test.sh
 </code></pre>
-<h4>개별 테스트 실행</h4>
+<h4 id="개별-테스트-실행">개별 테스트 실행</h4>
 <pre><code class="language-bash"># 1. 환경 설정
 ./scripts/01-setup-environment.sh
 
@@ -396,8 +396,8 @@ export CHC_SSL_MODE=&quot;REQUIRED&quot;
 # 11. 리포트 생성
 ./scripts/11-generate-report.sh
 </code></pre>
-<h3>테스트 항목</h3>
-<h4>기본 호환성 테스트</h4>
+<h3 id="테스트-항목">테스트 항목</h3>
+<h4 id="기본-호환성-테스트">기본 호환성 테스트</h4>
 <ul>
 <li>SELECT 기본 쿼리</li>
 <li>버전 조회</li>
@@ -407,7 +407,7 @@ export CHC_SSL_MODE=&quot;REQUIRED&quot;
 <li>COUNT 집계</li>
 <li>Prepared Statement</li>
 </ul>
-<h4>SQL 구문 호환성</h4>
+<h4 id="sql-구문-호환성">SQL 구문 호환성</h4>
 <ul>
 <li>Single/Multiple INSERT</li>
 <li>WHERE 절</li>
@@ -421,27 +421,27 @@ export CHC_SSL_MODE=&quot;REQUIRED&quot;
 <li>LIKE 패턴</li>
 <li>CASE WHEN</li>
 </ul>
-<h4>데이터 타입 호환성</h4>
+<h4 id="데이터-타입-호환성">데이터 타입 호환성</h4>
 <ul>
 <li>숫자형: TINYINT, SMALLINT, INT, BIGINT, FLOAT, DOUBLE, DECIMAL</li>
 <li>문자열: CHAR, VARCHAR, TEXT</li>
 <li>날짜/시간: DATE, DATETIME, TIMESTAMP</li>
 </ul>
-<h4>함수 호환성</h4>
+<h4 id="함수-호환성">함수 호환성</h4>
 <ul>
 <li>문자열: CONCAT, UPPER, LOWER, LENGTH, SUBSTRING</li>
 <li>날짜: NOW, CURDATE, YEAR, MONTH</li>
 <li>집계: COUNT, SUM, AVG, MIN, MAX</li>
 </ul>
-<h4>성능 테스트</h4>
+<h4 id="성능-테스트">성능 테스트</h4>
 <ul>
 <li>단순 쿼리 처리량</li>
 <li>집계 쿼리 성능</li>
 <li>배치 삽입 성능</li>
 <li>테이블 스캔 성능</li>
 </ul>
-<h3>결과 리포트</h3>
-<h4>출력 디렉토리</h4>
+<h3 id="결과-리포트">결과 리포트</h3>
+<h4 id="출력-디렉토리">출력 디렉토리</h4>
 <pre><code>test-results/
 ├── basic-compatibility.json    # 기본 호환성 결과
 ├── sql-syntax.json             # SQL 구문 결과
@@ -452,7 +452,7 @@ export CHC_SSL_MODE=&quot;REQUIRED&quot;
 ├── performance.json            # 성능 결과
 └── report_YYYYMMDD_HHMMSS.md  # 종합 리포트
 </code></pre>
-<h4>리포트 내용</h4>
+<h4 id="리포트-내용">리포트 내용</h4>
 <p>자동 생성되는 리포트에는 다음이 포함됩니다:</p>
 <ul>
 <li>📊 전체 요약 (성공률, 등급)</li>
@@ -462,15 +462,15 @@ export CHC_SSL_MODE=&quot;REQUIRED&quot;
 <li>💡 권장 사항</li>
 <li>⚠️ 알려진 제한사항</li>
 </ul>
-<h4>등급 기준</h4>
+<h4 id="등급-기준">등급 기준</h4>
 <ul>
 <li><strong>A (Excellent)</strong>: 90% 이상 🌟</li>
 <li><strong>B (Good)</strong>: 80-89% ✅</li>
 <li><strong>C (Acceptable)</strong>: 70-79% ⚠️</li>
 <li><strong>D (Needs Improvement)</strong>: 70% 미만 ❌</li>
 </ul>
-<h3>문제 해결</h3>
-<h4>MySQL 클라이언트 설치 오류</h4>
+<h3 id="문제-해결">문제 해결</h3>
+<h4 id="mysql-클라이언트-설치-오류">MySQL 클라이언트 설치 오류</h4>
 <p><strong>macOS:</strong></p>
 <pre><code class="language-bash">brew install mysql-client
 echo 'export PATH=&quot;/opt/homebrew/opt/mysql-client/bin:$PATH&quot;' &gt;&gt; ~/.zshrc
@@ -483,11 +483,11 @@ sudo apt-get install mysql-client
 <p><strong>CentOS/RHEL:</strong></p>
 <pre><code class="language-bash">sudo yum install mysql
 </code></pre>
-<h4>Python 패키지 설치 오류</h4>
+<h4 id="python-패키지-설치-오류">Python 패키지 설치 오류</h4>
 <pre><code class="language-bash">pip3 install --upgrade pip
 pip3 install mysql-connector-python pymysql
 </code></pre>
-<h4>연결 실패</h4>
+<h4 id="연결-실패">연결 실패</h4>
 <ol>
 <li>ClickHouse Cloud 인스턴스가 실행 중인지 확인</li>
 <li>MySQL interface 포트(9004)가 열려 있는지 확인</li>
@@ -497,14 +497,14 @@ pip3 install mysql-connector-python pymysql
 <pre><code class="language-bash"># 연결 테스트
 mysql --host=&lt;your-host&gt; --port=9004 --user=default --password=&lt;password&gt; --ssl-mode=REQUIRED
 </code></pre>
-<h4>SSL 인증서 오류</h4>
+<h4 id="ssl-인증서-오류">SSL 인증서 오류</h4>
 <pre><code class="language-bash"># SSL 모드 확인
 export CHC_SSL_MODE=&quot;REQUIRED&quot;
 
 # 또는 Python 스크립트에서
 ssl_disabled=False
 </code></pre>
-<h3>디렉토리 구조</h3>
+<h3 id="디렉토리-구조">디렉토리 구조</h3>
 <pre><code>chc/mysql-interface/
 ├── run-mysql-test.sh              # 메인 실행 스크립트
 ├── chc-mysql-interface-test-plan.md  # 테스트 플랜 문서
@@ -532,18 +532,18 @@ ssl_disabled=False
 ├── test-results/                  # 테스트 결과 (자동 생성)
 └── logs/                          # 로그 파일 (자동 생성)
 </code></pre>
-<h3>기여</h3>
+<h3 id="기여">기여</h3>
 <p>버그 리포트, 기능 제안, 풀 리퀘스트를 환영합니다!</p>
-<h3>라이선스</h3>
+<h3 id="라이선스">라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 저장소 전체와 동일합니다. 이 랩의 스크립트는 모두 직접 작성한 것으로,
 가져다 쓴 상류 코드가 없습니다. (이전에 Apache 2.0으로 표기돼 있었으나 근거가 없어 정정했습니다.)</p>
-<h3>연락처</h3>
+<h3 id="연락처">연락처</h3>
 <ul>
 <li><strong>작성자</strong>: Ken (Solution Architect, ClickHouse Inc.)</li>
 <li><strong>이메일</strong>: support@clickhouse.com</li>
 <li><strong>문서</strong>: https://clickhouse.com/docs</li>
 </ul>
-<h3>참고 자료</h3>
+<h3 id="참고-자료">참고 자료</h3>
 <ul>
 <li><a href="https://clickhouse.com/docs/en/interfaces/mysql/">ClickHouse MySQL Interface 문서</a></li>
 <li><a href="https://clickhouse.com/docs/en/sql-reference/">ClickHouse SQL Reference</a></li>

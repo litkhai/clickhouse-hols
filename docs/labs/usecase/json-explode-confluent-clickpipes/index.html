@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>usecase/json-explode-confluent-clickpipes</code>
     
   </nav>
-  <div class="readme en"><h1>Real-time JSON Explode Demo — Confluent → ClickPipes → ClickHouse / 실시간 JSON 평탄화 데모</h1>
+  <div class="readme en" id="english"><h1 id="real-time-json-explode-demo--confluent--clickpipes--clickhouse--실시간-json-평탄화-데모">Real-time JSON Explode Demo — Confluent → ClickPipes → ClickHouse / 실시간 JSON 평탄화 데모</h1>
 <p>Author: Ken Lee (ClickHouse SA) · License: MIT</p>
 <hr />
 <blockquote>
@@ -47,7 +47,7 @@
 <blockquote>
 <p>The original narrative, run-of-show and talk track live in <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/json-explode-confluent-clickpipes/instruction.md">instruction.md</a>. This README covers <strong>how to run the automation</strong>.</p>
 </blockquote>
-<h3>Architecture</h3>
+<h3 id="architecture">Architecture</h3>
 <pre><code> local producer ──JSON──▶ Confluent Cloud (topic)
                                 │
                                 ▼  ClickPipes (created via ClickHouse Cloud OpenAPI)
@@ -59,10 +59,10 @@
                                 ▼
                       analytics.order_lines_fact    ← per-line flattened (demo queries ②~⑤)
 </code></pre>
-<h3>Why two Materialized Views (difference from the original)</h3>
+<h3 id="why-two-materialized-views-difference-from-the-original">Why two Materialized Views (difference from the original)</h3>
 <p>The original instruction does the <strong>transform in the ClickPipes UI</strong> and the <strong>explode in one MV</strong>. But the ClickPipes <strong>REST API (<code>fieldMappings</code>) only supports column name mapping — not per-column transform expressions</strong> (<code>sourceField → destinationField</code> only).</p>
 <p>So to make it <strong>fully API-automatable</strong>, the transform expressions moved into <code>orders_transform_mv</code>. ClickPipes lands the raw JSON into <code>orders_raw</code>, and both the transform and the explode run as ClickHouse MVs. The expressions are <strong>identical to instruction §2</strong> — this actually reinforces the message <em>"it's just a matter of where the same expressions run."</em></p>
-<h3>Prerequisites</h3>
+<h3 id="prerequisites">Prerequisites</h3>
 <table>
 <thead>
 <tr>
@@ -95,18 +95,18 @@
 <li><strong>Kafka API key must be a <em>cluster-scoped</em> key</strong>, not an org/Cloud API key (SASL/PLAIN on port 9092).</li>
 <li>ClickHouse API key: Console → Organization → API Keys. Org/Service IDs are in the console URLs.</li>
 </ul>
-<h3>Setup</h3>
+<h3 id="setup">Setup</h3>
 <pre><code class="language-bash">cd usecase/json-explode-confluent-clickpipes
 cp .env.example .env      # fill in the values above
 </code></pre>
-<h3>One-time provisioning (day before)</h3>
+<h3 id="one-time-provisioning-day-before">One-time provisioning (day before)</h3>
 <pre><code class="language-bash">python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -r requirements.txt
 
 python scripts/00_setup_clickhouse.py   # DB + raw/staging/fact + 2 MVs (idempotent)
 python scripts/01_create_clickpipe.py   # ClickPipe via OpenAPI (topic needs ≥1 message to sample)
 </code></pre>
-<h3>Run — Option A: web dashboard (Docker, recommended)</h3>
+<h3 id="run--option-a-web-dashboard-docker-recommended">Run — Option A: web dashboard (Docker, recommended)</h3>
 <pre><code class="language-bash">docker compose up -d --build     # → http://localhost:8080
 docker compose logs -f
 docker compose down
@@ -118,20 +118,20 @@ docker compose down
 <li><strong>Right</strong>: preset queries in <strong>3 categories</strong> (Status Monitoring / Performance / Business) — click to run.</li>
 </ul>
 <p>Secrets are <strong>not baked into the image</strong> (<code>.dockerignore</code> excludes <code>.env</code>); they are injected at runtime via <code>env_file</code> in <code>docker-compose.yml</code>.</p>
-<h3>Run — Option B: CLI scripts</h3>
+<h3 id="run--option-b-cli-scripts">Run — Option B: CLI scripts</h3>
 <pre><code class="language-bash">python scripts/start_demo.py          # preflight (conn + schema + pipe) then produce (default 3 s/msg)
 python scripts/start_demo.py --check  # preflight only
 python scripts/03_verify.py --watch   # repeat the aggregation query, watch numbers grow
 python scripts/clean.py               # truncate tables between runs (keeps pipe + schema)
 </code></pre>
-<h3>Preset queries</h3>
+<h3 id="preset-queries">Preset queries</h3>
 <p>Also available as SQL files: <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/json-explode-confluent-clickpipes/sql/demo_explore.sql">sql/demo_explore.sql</a>, <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/json-explode-confluent-clickpipes/sql/demo_queries.sql">sql/demo_queries.sql</a>.</p>
 <ul>
 <li><strong>Status Monitoring</strong> — row counts, per-stage freshness, orders by status, transform before/after, NULL-cleanup effect, explode_outer check, cancelled exclusion, reconciliation.</li>
 <li><strong>Performance</strong> — object overview, parts, compression ratio, per-column storage.</li>
 <li><strong>Business</strong> — revenue by category, AOV by tier, best sellers, orders/min, lines-per-order, basket breakdown.</li>
 </ul>
-<h3>File structure</h3>
+<h3 id="file-structure">File structure</h3>
 <pre><code>json-explode-confluent-clickpipes/
 ├── instruction.md              # original webinar run-of-show
 ├── .env.example                # config template (copy → .env)
@@ -161,12 +161,12 @@ python scripts/clean.py               # truncate tables between runs (keeps pipe
     ├── templates/index.html
     └── static/{app.js,style.css}
 </code></pre>
-<h3>Cleanup / teardown</h3>
+<h3 id="cleanup--teardown">Cleanup / teardown</h3>
 <pre><code class="language-bash">python scripts/99_teardown.py            # delete ClickPipe + TRUNCATE (safe default)
 python scripts/99_teardown.py --drop     # + DROP tables/MVs
 python scripts/99_teardown.py --drop-db  # + DROP database
 </code></pre>
-<h3>Troubleshooting</h3>
+<h3 id="troubleshooting">Troubleshooting</h3>
 <table>
 <thead>
 <tr>
@@ -199,7 +199,7 @@ python scripts/99_teardown.py --drop-db  # + DROP database
 </table>
 <p>Verified end-to-end on ClickHouse Cloud (v26.4) with Confluent Cloud.</p>
 <hr /></div>
-  <div class="readme ko"><blockquote>
+  <div class="readme ko" id="한국어"><blockquote>
 <p><strong>관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/cloud/clickpipes/">ClickPipes 소개</a></p>
 </blockquote>
 <p>웨비나 <em>"ClickPipes와 Materialized View로 구현하는 실시간 데이터 변환과 평탄화 기반 분석"</em> 라이브 데모를 <strong>명령 한 줄로 자동화</strong>한 버전입니다. 로컬에서 중첩된 주문 이벤트 JSON을 발행하면 <strong>Confluent Cloud → ClickPipes → ClickHouse Cloud</strong>로 흐르고, 두 개의 Materialized View가 이를 변환하고 주문을 라인 단위로 <strong>explode(평탄화)</strong>합니다 — <strong>스케줄러도, 배치 잡도, Spark 클러스터도 없이.</strong></p>
@@ -207,7 +207,7 @@ python scripts/99_teardown.py --drop-db  # + DROP database
 <blockquote>
 <p>원본 시나리오·멘트·타임라인은 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/json-explode-confluent-clickpipes/instruction.md">instruction.md</a> 를 보세요. 이 문서는 <strong>자동 실행 방법</strong>을 다룹니다.</p>
 </blockquote>
-<h3>아키텍처</h3>
+<h3 id="아키텍처">아키텍처</h3>
 <pre><code> 로컬 producer ──JSON──▶ Confluent Cloud (topic)
                                 │
                                 ▼  ClickPipes (ClickHouse Cloud OpenAPI로 자동 생성)
@@ -219,10 +219,10 @@ python scripts/99_teardown.py --drop-db  # + DROP database
                                 ▼
                       analytics.order_lines_fact    ← 라인 단위 평탄화 (데모 쿼리 ②~⑤)
 </code></pre>
-<h3>왜 MV가 2개인가 (원본과의 차이)</h3>
+<h3 id="왜-mv가-2개인가-원본과의-차이">왜 MV가 2개인가 (원본과의 차이)</h3>
 <p>원본 instruction은 <strong>변환을 ClickPipes UI</strong>에서, <strong>explode를 MV 하나</strong>로 수행합니다. 그런데 ClickPipes <strong>REST API(<code>fieldMappings</code>)는 컬럼 이름 매핑만 지원하고 컬럼별 변환 표현식은 지원하지 않습니다</strong> (<code>sourceField → destinationField</code> 뿐).</p>
 <p>그래서 <strong>API 완전 자동화</strong>를 위해 변환 표현식을 <code>orders_transform_mv</code>로 옮겼습니다. ClickPipes는 원본 JSON을 <code>orders_raw</code>에 넣고, 변환·explode는 모두 ClickHouse MV가 담당합니다. 표현식은 <strong>instruction §2와 완전히 동일</strong>하며, 오히려 <em>"같은 표현식이 어디서 실행되느냐의 차이일 뿐"</em> 이라는 메시지와 잘 맞습니다.</p>
-<h3>준비물</h3>
+<h3 id="준비물">준비물</h3>
 <table>
 <thead>
 <tr>
@@ -255,18 +255,18 @@ python scripts/99_teardown.py --drop-db  # + DROP database
 <li><strong>Kafka API 키는 반드시 <em>클러스터 스코프</em> 키</strong>여야 합니다(조직/Cloud 키 아님, 9092 포트 SASL/PLAIN).</li>
 <li>ClickHouse API 키: 콘솔 → 조직 → API Keys. Org/Service ID는 콘솔 URL에서 확인.</li>
 </ul>
-<h3>설정</h3>
+<h3 id="설정">설정</h3>
 <pre><code class="language-bash">cd usecase/json-explode-confluent-clickpipes
 cp .env.example .env      # 위 표의 값들을 채웁니다
 </code></pre>
-<h3>사전 준비 (전날, 1회)</h3>
+<h3 id="사전-준비-전날-1회">사전 준비 (전날, 1회)</h3>
 <pre><code class="language-bash">python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -r requirements.txt
 
 python scripts/00_setup_clickhouse.py   # DB + raw/staging/fact + MV 2개 (멱등적)
 python scripts/01_create_clickpipe.py   # OpenAPI로 ClickPipe 생성 (토픽에 메시지 ≥1건 필요)
 </code></pre>
-<h3>실행 — 방법 A: 웹 대시보드 (Docker, 권장)</h3>
+<h3 id="실행--방법-a-웹-대시보드-docker-권장">실행 — 방법 A: 웹 대시보드 (Docker, 권장)</h3>
 <pre><code class="language-bash">docker compose up -d --build     # → http://localhost:8080
 docker compose logs -f
 docker compose down
@@ -278,20 +278,20 @@ docker compose down
 <li><strong>우측</strong>: 프리셋 쿼리 <strong>3개 카테고리</strong>(상태 모니터링 / 성능 / 비즈니스) — 클릭하면 실행.</li>
 </ul>
 <p>시크릿은 <strong>이미지에 굽히지 않습니다</strong>(<code>.dockerignore</code>가 <code>.env</code> 제외). <code>docker-compose.yml</code>의 <code>env_file</code>로 <strong>실행 시에만 주입</strong>됩니다.</p>
-<h3>실행 — 방법 B: CLI 스크립트</h3>
+<h3 id="실행--방법-b-cli-스크립트">실행 — 방법 B: CLI 스크립트</h3>
 <pre><code class="language-bash">python scripts/start_demo.py          # 점검(연결+스키마+파이프) 후 발행 (기본 3초/건)
 python scripts/start_demo.py --check  # 점검만
 python scripts/03_verify.py --watch   # 집계 쿼리 반복 실행, 숫자 증가 시연
 python scripts/clean.py               # 반복 데모용 테이블 초기화 (파이프·스키마 유지)
 </code></pre>
-<h3>프리셋 쿼리</h3>
+<h3 id="프리셋-쿼리">프리셋 쿼리</h3>
 <p>SQL 파일로도 제공: <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/json-explode-confluent-clickpipes/sql/demo_explore.sql">sql/demo_explore.sql</a>, <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/json-explode-confluent-clickpipes/sql/demo_queries.sql">sql/demo_queries.sql</a>.</p>
 <ul>
 <li><strong>상태 모니터링</strong> — 행 수, 각 단계 최신성, 상태별 주문 분포, 변환 before/after, NULL 치환 효과, explode_outer 검증, cancelled 누락 검증, 정합성.</li>
 <li><strong>성능 관련 지표</strong> — 오브젝트 현황, 파트, 압축률, 컬럼별 저장 크기.</li>
 <li><strong>비즈니스 집계</strong> — 카테고리별 매출, 등급별 객단가, 베스트셀러, 분당 주문, 주문당 라인 수, 장바구니 구성.</li>
 </ul>
-<h3>파일 구성</h3>
+<h3 id="파일-구성">파일 구성</h3>
 <pre><code>json-explode-confluent-clickpipes/
 ├── instruction.md              # 원본 웨비나 데모 가이드
 ├── .env.example                # 설정 템플릿 (복사 → .env)
@@ -321,12 +321,12 @@ python scripts/clean.py               # 반복 데모용 테이블 초기화 (�
     ├── templates/index.html
     └── static/{app.js,style.css}
 </code></pre>
-<h3>정리 / 삭제</h3>
+<h3 id="정리--삭제">정리 / 삭제</h3>
 <pre><code class="language-bash">python scripts/99_teardown.py            # ClickPipe 삭제 + TRUNCATE (안전 기본값)
 python scripts/99_teardown.py --drop     # + 테이블/MV DROP
 python scripts/99_teardown.py --drop-db  # + 데이터베이스 DROP
 </code></pre>
-<h3>트러블슈팅</h3>
+<h3 id="트러블슈팅">트러블슈팅</h3>
 <table>
 <thead>
 <tr>
@@ -358,9 +358,9 @@ python scripts/99_teardown.py --drop-db  # + 데이터베이스 DROP
 </tbody>
 </table>
 <p>ClickHouse Cloud(v26.4) + Confluent Cloud에서 전 구간 검증 완료.</p>
-<h2>License</h2>
+<h2 id="license">License</h2>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h2>라이선스</h2>
+<h2 id="라이선스">라이선스</h2>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 저장소 전체와 동일합니다.</p></div>
   <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/usecase/json-explode-confluent-clickpipes"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
   <nav class="pager"><a class="step prev" href="../../../labs/usecase/security-traffic-analysis/index.html"><span class="dir"><span class="en">← Previous</span><span class="ko">← 이전</span></span><span class="what">Security Traffic Analysis Platform with ClickHouse</span></a><a class="step next" href="../../../labs/usecase/mysql-prewhere/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">MySQL Protocol PREWHERE Testing</span></a></nav>

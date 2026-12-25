@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>workload/kafka-partitioning-ingestion</code>
     
   </nav>
-  <div class="readme en"><h1>Kafka Partitioning ↔ ClickHouse Sort-Key Alignment — a hands-on lab</h1>
+  <div class="readme en" id="english"><h1 id="kafka-partitioning--clickhouse-sort-key-alignment--a-hands-on-lab">Kafka Partitioning ↔ ClickHouse Sort-Key Alignment — a hands-on lab</h1>
 <hr />
 <blockquote>
 <p><strong>Related notes</strong> (Korean): <a href="https://clickhouse.litkhai.dev/articles/core-architecture/primary-index-order-by/">Primary Index 와  ORDER BY 설계</a> · <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-ingestion-merge/">ClickHouse 입수와 데이터 저장 (Ingestion &amp; Merge)</a></p>
@@ -49,7 +49,7 @@ whether that locality survives.</p>
 variables are <strong>(1)</strong> how records map to Kafka partitions (range vs hash) and
 <strong>(2)</strong> which ingestion path carries them into ClickHouse. Everything is measured
 with <code>EXPLAIN ESTIMATE</code>, <code>EXPLAIN indexes = 1</code>, and <code>system.query_log</code>.</p>
-<h3>🎯 What this lab proves</h3>
+<h3 id="-what-this-lab-proves">🎯 What this lab proves</h3>
 <p>ClickHouse always sorts rows <strong>inside</strong> a part by the table's <code>ORDER BY</code>, so
 granule skipping within a part works regardless. The difference shows up at the
 <strong>part level</strong>: each part stores the min/max of the sort key, and the planner
@@ -87,7 +87,7 @@ batches them into parts.</p>
 <p>ClickPipes is intentionally <strong>out of scope</strong> here (managed, batches by size/time;
 the same MergeTree benefit applies <em>if</em> the batch reflects partition locality, but
 that isn't a documented guarantee — verify with per-part min/max if you use it).</p>
-<h3>🧪 The experiment</h3>
+<h3 id="-the-experiment">🧪 The experiment</h3>
 <ul>
 <li><strong>10M events per topic</strong>, <code>customer_id ∈ [0, 9999]</code>, <strong>8 partitions</strong>.</li>
 <li><code>events_misaligned</code> — producer uses the <strong>default (hash) partitioner</strong>.</li>
@@ -98,7 +98,7 @@ that isn't a documented guarantee — verify with per-part min/max if you use it
 <li>Background <strong>merges are stopped</strong> so the streaming steady-state (many unmerged
   parts) stays observable — the regime where part-level pruning actually matters.</li>
 </ul>
-<h3>📊 Verified results (ClickHouse 26.6.1, full raw output in <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/kafka-partitioning-ingestion/RESULTS.md">RESULTS.md</a>)</h3>
+<h3 id="-verified-results-clickhouse-2661-full-raw-output-in-resultsmd">📊 Verified results (ClickHouse 26.6.1, full raw output in <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/kafka-partitioning-ingestion/RESULTS.md">RESULTS.md</a>)</h3>
 <p>Per-part <code>customer_id</code> span — <strong>lower = better pruning</strong>:</p>
 <table>
 <thead>
@@ -163,7 +163,7 @@ that isn't a documented guarantee — verify with per-part min/max if you use it
    <code>OPTIMIZE … FINAL</code> collapses it to <strong>1 part / 8,192 rows</strong>; merges preserve
    <code>ORDER BY</code>, so locality survives. Connect's lever is <strong>healthy merges</strong>, not
    consumer tuning.</p>
-<h3>📁 File structure</h3>
+<h3 id="-file-structure">📁 File structure</h3>
 <pre><code>kafka-partitioning-ingestion/
 ├── README.md                  # this file
 ├── RESULTS.md                 # full raw output of the verified run
@@ -182,7 +182,7 @@ that isn't a documented guarantee — verify with per-part min/max if you use it
 ├── 07-benchmark.sh            # wall-clock the point lookup across all targets
 └── 99-cleanup.sh              # tear down
 </code></pre>
-<h3>🏗️ Architecture</h3>
+<h3 id="️-architecture">🏗️ Architecture</h3>
 <pre><code>                              ┌────────────────────── ClickHouse ──────────────────────┐
 events_aligned (range) ──┬──► Kafka engine (tuned, 8 consumers) ─MV─► engine_aligned
    8 partitions          ├──► Kafka engine (DEFAULT, 1 consumer) ─MV─► engine_default_aligned
@@ -191,7 +191,7 @@ events_misaligned(hash)──┬──► Kafka engine (tuned, 8 consumers) ─M
    8 partitions          └──► Connect Sink (8 tasks) ───────────────► connect_misaligned
                               └─ all targets: MergeTree ORDER BY (customer_id, ts) ─────┘
 </code></pre>
-<h3>🚀 Run it</h3>
+<h3 id="-run-it">🚀 Run it</h3>
 <p>Prereqs: Docker (with Compose) and Python 3.9+. First <code>01-up.sh</code> builds the
 Connect image (installs the connector) — a few minutes; later runs are instant.</p>
 <pre><code class="language-bash">cd workload/kafka-partitioning-ingestion
@@ -219,7 +219,7 @@ docker compose exec -T clickhouse clickhouse-client --multiquery &lt; 00-explain
 <code>kafka_num_consumers</code> in <code>03-clickhouse-setup.sql</code>. Ports default to <strong>8124</strong>
 (ClickHouse HTTP), <strong>9001</strong> (native), <strong>9094</strong> (Kafka), <strong>8083</strong> (Connect) to avoid
 colliding with the <code>langfuse</code> lab.</p>
-<h3>⚠️ When NOT to over-engineer this</h3>
+<h3 id="️-when-not-to-over-engineer-this">⚠️ When NOT to over-engineer this</h3>
 <p>Range/custom Kafka partitioning buys part-level pruning for <strong>point/equality
 lookups on the partition key</strong>, but it brings real operational cost: hot
 partitions, skew, and a partition count that is hard to change later. If your
@@ -228,7 +228,7 @@ queries are mostly <strong>time-range scans</strong>, prefer <code>ORDER BY (tim
 And remember: once parts are <strong>merged</strong>, within-part granule skipping handles
 point lookups anyway. The alignment win is specifically about the <strong>unmerged,
 high-throughput streaming steady-state</strong>.</p>
-<h3>🧠 Key takeaways</h3>
+<h3 id="-key-takeaways">🧠 Key takeaways</h3>
 <ul>
 <li>A Kafka <strong>partition strategy</strong> is implicitly a ClickHouse <strong>part-layout</strong> strategy.</li>
 <li>Plain <code>hash(key)</code> keeps per-key <em>order</em> but mixes keys into every partition, so
@@ -241,13 +241,13 @@ high-throughput streaming steady-state</strong>.</p>
 <li>Always <strong>verify with <code>EXPLAIN indexes = 1</code></strong> (or per-part min/max) — design
   intent is not proof.</li>
 </ul>
-<h3>📝 License</h3>
+<h3 id="-license">📝 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h3>👤 Author</h3>
+<h3 id="-author">👤 Author</h3>
 <p>Ken Lee (ClickHouse Solution Architect) — ken.lee@clickhouse.com
 작성일: 2026-06-28</p>
 <hr /></div>
-  <div class="readme ko"><blockquote>
+  <div class="readme ko" id="한국어"><blockquote>
 <p><strong>관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/core-architecture/primary-index-order-by/">Primary Index 와  ORDER BY 설계</a> · <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-ingestion-merge/">ClickHouse 입수와 데이터 저장 (Ingestion &amp; Merge)</a></p>
 </blockquote>
 <p><strong>Kafka 파티셔닝 전략</strong>이 어떻게 ClickHouse <code>MergeTree</code>의 <strong>part 레벨 pruning</strong>
@@ -258,7 +258,7 @@ end-to-end 실습입니다.</p>
 변수는 단 둘 — <strong>(1)</strong> 레코드를 Kafka 파티션에 매핑하는 방식(range vs hash),
 <strong>(2)</strong> 어떤 인제스천 경로로 ClickHouse에 넣는가. 모든 것을 <code>EXPLAIN ESTIMATE</code>,
 <code>EXPLAIN indexes = 1</code>, <code>system.query_log</code>로 측정합니다.</p>
-<h3>🎯 무엇을 증명하나</h3>
+<h3 id="-무엇을-증명하나">🎯 무엇을 증명하나</h3>
 <p>ClickHouse는 part <strong>내부</strong>를 항상 <code>ORDER BY</code> 순으로 정렬하므로, part 안에서의
 granule skipping은 어느 경우든 작동합니다. 차이는 <strong>part 레벨</strong>에서 납니다 — 각
 part는 정렬 키의 min/max를 메타로 갖고, 플래너는 값이 들어있을 수 없는 part 전체를
@@ -295,7 +295,7 @@ part는 정렬 키의 min/max를 메타로 갖고, 플래너는 값이 들어있
 <p>ClickPipes는 의도적으로 <strong>범위 밖</strong>입니다(관리형, 크기·시간 기준 배치. 배치가 파티션
 지역성을 반영하는 <em>한</em> 동일 이점이 적용되지만 문서화된 보장은 아니므로, 쓴다면 part별
 min/max로 검증하세요).</p>
-<h3>🧪 실험</h3>
+<h3 id="-실험">🧪 실험</h3>
 <ul>
 <li><strong>토픽당 1,000만 이벤트</strong>, <code>customer_id ∈ [0, 9999]</code>, <strong>파티션 8개</strong>.</li>
 <li><code>events_misaligned</code> — 프로듀서가 <strong>기본(hash) 파티셔너</strong> 사용.</li>
@@ -305,7 +305,7 @@ min/max로 검증하세요).</p>
 <li>백그라운드 <strong>머지를 멈춰</strong> 스트리밍 정상상태(머지 안 된 part 다수)를 관찰합니다 —
   part 레벨 pruning이 실제로 중요한 구간입니다.</li>
 </ul>
-<h3>📊 검증 결과 (ClickHouse 26.6.1, 전체 raw 출력은 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/kafka-partitioning-ingestion/RESULTS.md">RESULTS.md</a>)</h3>
+<h3 id="-검증-결과-clickhouse-2661-전체-raw-출력은-resultsmd">📊 검증 결과 (ClickHouse 26.6.1, 전체 raw 출력은 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/kafka-partitioning-ingestion/RESULTS.md">RESULTS.md</a>)</h3>
 <p>part별 <code>customer_id</code> 폭 — <strong>낮을수록 pruning이 잘 됨</strong>:</p>
 <table>
 <thead>
@@ -368,7 +368,7 @@ granules</strong>; <code>engine_misaligned</code>는 <strong>32/32 parts, 32/122
    lookup이 234개를 건드림. 머지 켜고 <code>OPTIMIZE … FINAL</code> →
    <strong>1 part / 8,192 행</strong>으로 수렴. 머지는 <code>ORDER BY</code>를 보존하므로 지역성 유지.
    Connect의 레버는 컨슈머 튜닝이 아니라 <strong>건강한 머지</strong>.</p>
-<h3>📁 파일 구조</h3>
+<h3 id="-파일-구조">📁 파일 구조</h3>
 <pre><code>kafka-partitioning-ingestion/
 ├── README.md                  # 이 문서
 ├── RESULTS.md                 # 검증 실행의 전체 raw 출력
@@ -387,7 +387,7 @@ granules</strong>; <code>engine_misaligned</code>는 <strong>32/32 parts, 32/122
 ├── 07-benchmark.sh            # 전 타겟 point lookup 시간 측정
 └── 99-cleanup.sh              # 정리
 </code></pre>
-<h3>🚀 실행</h3>
+<h3 id="-실행">🚀 실행</h3>
 <p>사전 준비: Docker(Compose 포함), Python 3.9+. 최초 <code>01-up.sh</code>는 Connect 이미지를
 빌드(커넥터 설치)하므로 수 분 소요, 이후엔 즉시.</p>
 <pre><code class="language-bash">cd workload/kafka-partitioning-ingestion
@@ -414,14 +414,14 @@ docker compose exec -T clickhouse clickhouse-client --multiquery &lt; 00-explain
 <code>LOOKUP_CUSTOMER</code>). <code>NUM_PARTITIONS</code>를 바꾸면 <code>03-clickhouse-setup.sql</code>의
 하드코딩된 <code>kafka_num_consumers</code>도 맞춰 변경하세요. 포트는 <code>langfuse</code> 랩과 충돌을
 피하려 <strong>8124</strong>(HTTP)·<strong>9001</strong>(native)·<strong>9094</strong>(Kafka)·<strong>8083</strong>(Connect) 기본값.</p>
-<h3>⚠️ 과설계 주의</h3>
+<h3 id="️-과설계-주의">⚠️ 과설계 주의</h3>
 <p>range/custom Kafka 파티셔닝은 <strong>파티션 키에 대한 point/등치 lookup</strong>에서 part 레벨
 pruning을 얻지만, 핫 파티션·스큐·나중에 바꾸기 어려운 파티션 수 같은 실제 운영 비용을
 동반합니다. 쿼리가 주로 <strong>시간 범위 스캔</strong>이면 일반 <code>hash</code> 파티셔닝 + <code>ORDER BY (time, …)</code>을
 쓰세요 — 이미 시간으로 pruning되고 스큐 위험도 피합니다. 그리고 <strong>머지가 끝난</strong> part는
 within-part granule skipping이 point lookup을 처리합니다. 정렬의 이점은 정확히
 <strong>머지 안 된 고처리량 스트리밍 정상상태</strong>에 관한 것입니다.</p>
-<h3>🧠 핵심 요약</h3>
+<h3 id="-핵심-요약">🧠 핵심 요약</h3>
 <ul>
 <li>Kafka <strong>파티션 전략</strong>은 곧 ClickHouse <strong>part 배치 전략</strong>입니다.</li>
 <li>단순 <code>hash(key)</code>는 키별 <em>순서</em>는 지키지만 키들을 모든 파티션에 섞어 part가 전
@@ -432,13 +432,13 @@ within-part granule skipping이 point lookup을 처리합니다. 정렬의 이�
 <li>항상 <strong><code>EXPLAIN indexes = 1</code></strong>(또는 part별 min/max)로 <strong>검증</strong>하세요 — 설계 의도는
   증명이 아닙니다.</li>
 </ul>
-<h3>📝 검증</h3>
+<h3 id="-검증">📝 검증</h3>
 <p>비어 있는 상태에서 <strong>ClickHouse 26.6.1</strong> + <strong>Apache Kafka 3.9.0 (KRaft)</strong> +
 <strong>Kafka Connect 7.8.0 / clickhouse-kafka-connect v1.3.9</strong>(모두 단일 노드 Docker)에
 대해 1천만 행/토픽으로 end-to-end 검증됨. 전체 raw 출력은 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/kafka-partitioning-ingestion/RESULTS.md">RESULTS.md</a>.</p>
-<h3>📝 라이선스</h3>
+<h3 id="-라이선스">📝 라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h3>👤 작성자</h3>
+<h3 id="-작성자">👤 작성자</h3>
 <p>Ken Lee (ClickHouse Solution Architect) — ken.lee@clickhouse.com
 작성일: 2026-06-28</p>
 <hr />

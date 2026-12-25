@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>workload/replacingmergetree-mv</code>
     
   </nav>
-  <div class="readme en"><h1>Aggregating materialized views over ReplacingMergeTree</h1>
+  <div class="readme en" id="english"><h1 id="aggregating-materialized-views-over-replacingmergetree">Aggregating materialized views over ReplacingMergeTree</h1>
 <hr />
 <p>An incremental materialized view runs on each insert block. It never sees a merge. Over a <code>ReplacingMergeTree</code>
 source this means every new version of a key is aggregated again, an older version that arrives late is counted
@@ -47,7 +47,7 @@ continuous upserts with 1 or 4 CPUs and with <code>min_age_to_force_merge_second
 <p>The basics of <code>ReplacingMergeTree</code> and <code>FINAL</code> (with and without, <code>OPTIMIZE</code>, <code>argMax</code>) are in
 <a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/replacingmergetree">workload/replacingmergetree</a>; how <code>FINAL</code> changed between versions is in
 <a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/final-across-versions">workload/final-across-versions</a>. This lab does not repeat them.</p>
-<h3>Run it</h3>
+<h3 id="run-it">Run it</h3>
 <pre><code class="language-bash">cd workload/replacingmergetree-mv
 grep -v '^#' versions.txt | xargs -I{} docker pull clickhouse/clickhouse-server:{}
 ./run_matrix.py                    # 26.8 LTS and 26.10, a fresh container per build -&gt; results/&lt;build&gt;.json, RESULTS.md
@@ -66,7 +66,7 @@ each statement runs in its own <code>clickhouse-client</code> call, a statement 
 <code>race.py</code> starts <code>rmtmv-race</code>. <code>cloud_run.sh</code> runs each file in one client session (one replica) from the
 <code>clickhouse/clickhouse-server:26.10.3.7</code> image and writes <code>results/cloud-&lt;version&gt;.txt</code> with the service hostname
 replaced by <code>&lt;service&gt;</code>; it drops <code>rmt_mv</code> at the end.</p>
-<h3>Files</h3>
+<h3 id="files">Files</h3>
 <table>
 <thead>
 <tr>
@@ -121,7 +121,7 @@ replaced by <code>&lt;service&gt;</code>; it drops <code>rmt_mv</code> at the en
 </tr>
 </tbody>
 </table>
-<h3>Results</h3>
+<h3 id="results">Results</h3>
 <p>Verified on ClickHouse 26.8.36.3 and 26.10.3.7 (<code>clickhouse/clickhouse-server:&lt;tag&gt;</code>), 2026-11-07, Apple M4 Pro
 host, Docker Desktop VM with 12 CPUs and 7.7 GiB, a fresh container per build. Containers of another lab were
 running at the same time; their CPU% is in <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/replacingmergetree-mv/RESULTS.md">RESULTS.md</a> and <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/replacingmergetree-mv/HEADROOM.md">HEADROOM.md</a>. Every number
@@ -306,28 +306,28 @@ Seoul service, 26.8.1.608, 2 replicas, <code>max_threads</code> 2; the tables be
 <li><code>OPTIMIZE … FINAL</code>: in 01 and 03 the next read in the same session still saw the unmerged rows (6 · 1,220; the deleted key's 2 rows, and 1 row after <code>FINAL CLEANUP</code> where OSS had 0); in 05 it saw the merged result. Why was not looked into</li>
 <li>Ties (02): the per-key <code>argMaxState</code> target returned 500 before and after its merge (OSS: 900, then 500); <code>FINAL</code> returned 900 on both</li>
 </ul>
-<h3>Screens</h3>
+<h3 id="screens">Screens</h3>
 <p>Captured 2026-11-07 from <code>/play</code> on a local 26.10.3.7 container loaded with this lab's files, for the notes
 article <code>core-architecture/replacingmergetree-materialized-view</code>:</p>
 <ul>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/replacingmergetree-mv/images/01-double-count-26-10.png"><code>images/01-double-count-26-10.png</code></a> — <code>01</code> before any merge: source <code>FINAL</code> 3 · 670, source without <code>FINAL</code> 6 · 1,220, <code>SummingMergeTree</code> target 6 · 1,220, <code>uniqExact</code> target 3 · 1,220</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/replacingmergetree-mv/images/02-scale-totals-26-10.png"><code>images/02-scale-totals-26-10.png</code></a> — <code>06</code> after <code>OPTIMIZE … FINAL</code>: source with and without <code>FINAL</code> 9,800,000 · 53,898,480,000, per-day MV target 16,000,000 · 87,981,600,000, per-key target 9,800,000 · 53,898,480,000</li>
 </ul>
-<h3>Not verified here</h3>
+<h3 id="not-verified-here">Not verified here</h3>
 <ul>
 <li><code>06-scale.sql</code>, <code>headroom.py</code> and <code>race.py</code> on ClickHouse Cloud (only the small-data files ran there)</li>
 <li><code>deduplicate_blocks_in_dependent_materialized_views = 1</code> on Cloud, and why <code>OPTIMIZE … FINAL</code> was not visible to the next read in two of three files</li>
 <li>Tables where a single merge takes many minutes (the longest merge here was 79 s)</li>
 </ul>
 <hr /></div>
-  <div class="readme ko"><p>증분 MV는 INSERT 블록마다 돌고 병합은 보지 못합니다. 원본이 <code>ReplacingMergeTree</code>이면 키의 새 버전이 들어올 때마다
+  <div class="readme ko" id="한국어"><p>증분 MV는 INSERT 블록마다 돌고 병합은 보지 못합니다. 원본이 <code>ReplacingMergeTree</code>이면 키의 새 버전이 들어올 때마다
 다시 집계되고, 늦게 온 옛 버전도 더해지며, 삭제 표시도 한 행으로 셉니다. 원본은 병합이나 <code>FINAL</code>로 맞아지는데
 대상은 그대로입니다. 이 실습은 각 경우를 작은 데이터로 재현하고, 이를 피하는 설계 일곱 가지를 같은 이력에서 비교하고,
 1,000만 주문에서 비용을 재고, 계속되는 upsert에서 CPU 1개 · 4개와 <code>min_age_to_force_merge_seconds</code>에 따라
 대체된 행이 얼마나 남는지 잽니다.</p>
 <p><code>ReplacingMergeTree</code>와 <code>FINAL</code>의 기초는 <a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/replacingmergetree">workload/replacingmergetree</a>, <code>FINAL</code>의 버전별
 변화는 <a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/final-across-versions">workload/final-across-versions</a>에 있습니다.</p>
-<h3>실행</h3>
+<h3 id="실행">실행</h3>
 <pre><code class="language-bash">cd workload/replacingmergetree-mv
 grep -v '^#' versions.txt | xargs -I{} docker pull clickhouse/clickhouse-server:{}
 ./run_matrix.py                    # 26.8 LTS, 26.10 — 빌드마다 새 컨테이너 -&gt; results/&lt;빌드&gt;.json, RESULTS.md
@@ -338,7 +338,7 @@ grep -v '^#' versions.txt | xargs -I{} docker pull clickhouse/clickhouse-server:
 ./cloud_run.sh                     # 01–05와 errors/01을 ClickHouse Cloud 서비스에서(CH_HOST, CH_USER, CH_PASSWORD가 든 env 파일)
 tools/hol run workload/replacingmergetree-mv   # 저장소 루트에서: NN-*.sql을 한 번씩, 실패 없어야 함
 </code></pre>
-<h3>파일</h3>
+<h3 id="파일">파일</h3>
 <table>
 <thead>
 <tr>
@@ -393,7 +393,7 @@ tools/hol run workload/replacingmergetree-mv   # 저장소 루트에서: NN-*.sq
 </tr>
 </tbody>
 </table>
-<h3>결과</h3>
+<h3 id="결과">결과</h3>
 <p>26.8.36.3과 26.10.3.7에서 2026-11-07에 실행했습니다(Apple M4 Pro, Docker VM 12 CPU · 7.7 GiB, 빌드마다 새
 컨테이너, 다른 실습의 컨테이너가 함께 돌았고 그 CPU%는 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/replacingmergetree-mv/RESULTS.md">RESULTS.md</a> · <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/replacingmergetree-mv/HEADROOM.md">HEADROOM.md</a>에
 있음). 표와 해석은 노트 글 <a href="https://clickhouse.litkhai.dev/articles/core-architecture/replacingmergetree-materialized-view/">ReplacingMergeTree와 집계 MV</a>에
@@ -407,16 +407,16 @@ tools/hol run workload/replacingmergetree-mv   # 저장소 루트에서: NN-*.sq
 <li>쓰기가 계속되는 날짜를 재빌드하면 스냅샷과 <code>REPLACE PARTITION</code> 사이에 들어온 주문 1,000건이 사라졌고, 마감된 날짜와 쓰기를 멈춘 뒤의 재빌드는 정확했습니다(두 빌드 같음, <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/replacingmergetree-mv/RACE.md">RACE.md</a>)</li>
 <li>ClickHouse Cloud(26.8.1.608, SharedReplacingMergeTree)는 01 · 02 · 03 · 05의 답이 OSS와 같았습니다. 기본값 <code>deduplicate_blocks_in_dependent_materialized_views = 0</code>(OSS는 1) 때문에 원본이 버린 재시도 블록을 MV 대상은 다시 셌습니다(정답 3건 · 300에 5건 · 500). 01 · 03에서는 <code>OPTIMIZE … FINAL</code> 직후 같은 세션의 읽기에 병합 결과가 아직 보이지 않았습니다(<a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/replacingmergetree-mv/results/cloud-26.8.1.608.txt">results/cloud-26.8.1.608.txt</a>)</li>
 </ul>
-<h3>여기서 확인하지 않은 것</h3>
+<h3 id="여기서-확인하지-않은-것">여기서 확인하지 않은 것</h3>
 <ul>
 <li>ClickHouse Cloud에서의 <code>06-scale.sql</code>, <code>headroom.py</code>, <code>race.py</code>(Cloud에서는 작은 데이터 파일만 실행)</li>
 <li>Cloud에서 <code>deduplicate_blocks_in_dependent_materialized_views = 1</code>로 바꾼 경우, 그리고 세 파일 중 두 곳에서 <code>OPTIMIZE … FINAL</code>이 다음 읽기에 보이지 않은 이유</li>
 <li>병합 하나가 몇 분씩 걸리는 테이블(여기서 가장 긴 병합은 79초)</li>
 </ul>
 <hr />
-<h2>License</h2>
+<h2 id="license">License</h2>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h2>라이선스</h2>
+<h2 id="라이선스">라이선스</h2>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 저장소 전체와 동일합니다.</p></div>
   <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/replacingmergetree-mv"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
   <nav class="pager"><a class="step prev" href="../../../labs/workload/mv-vs-rmv/index.html"><span class="dir"><span class="en">← Previous</span><span class="ko">← 이전</span></span><span class="what">MV vs RMV Resource Efficiency Comparison Test</span></a><a class="step next" href="../../../labs/workload/snapshot-diff/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">Diffing hourly full snapshots: new, changed and deleted records</span></a></nav>

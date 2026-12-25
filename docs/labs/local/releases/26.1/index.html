@@ -36,28 +36,28 @@
     <span aria-hidden="true">/</span><code>local/releases/26.1</code>
     <span class="badge ok"><span class="en">verified on</span><span class="ko">검증</span> 26.1.12.23</span>
   </nav>
-  <div class="readme en"><h1>ClickHouse 26.1 New Features Lab</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-261-new-features-lab">ClickHouse 26.1 New Features Lab</h1>
 <hr />
 <blockquote>
 <p><strong>Related notes</strong> (Korean): <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-keeper/">ClickHouse Keeper 발전 과정</a></p>
 </blockquote>
 <p>A hands-on laboratory for learning and testing ClickHouse 26.1 new features. This directory focuses on verified and working features newly added in ClickHouse 26.1 (released 2026-01-29, the first release of 2026).</p>
-<h3>📋 Overview</h3>
+<h3 id="-overview">📋 Overview</h3>
 <p>ClickHouse 26.1 includes significant enhancements in data management, text search capabilities, keeper operations, and performance optimizations. This release features new functions, expanded data type support, and improved query execution strategies.</p>
-<h3>🎯 Key Features</h3>
+<h3 id="-key-features">🎯 Key Features</h3>
 <ol>
 <li><strong>reverseBySeparator Function</strong> - New string function for flexible text manipulation</li>
 <li><strong>tokenbf_v1 Skip Index on Array Columns</strong> - Bloom-filter skip index on array/string data (the 26.1 <code>text</code> index type is not used)</li>
 <li><strong>HTTP API for ClickHouse Keeper</strong> - Built-in web UI and REST API for keeper monitoring</li>
 <li><strong>DeltaLake Deletion Vectors</strong> - Efficient row-level deletion support for data lakes</li>
 </ol>
-<h3>🚀 Quick Start</h3>
-<h4>Prerequisites</h4>
+<h3 id="-quick-start">🚀 Quick Start</h3>
+<h4 id="prerequisites">Prerequisites</h4>
 <ul>
 <li>macOS (with Docker Desktop)</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/oss-docker">oss-docker</a> environment setup</li>
 </ul>
-<h4>Setup and Run</h4>
+<h4 id="setup-and-run">Setup and Run</h4>
 <pre><code class="language-bash"># 1. Install and start ClickHouse 26.1
 cd local/releases/26.1
 ./00-setup.sh
@@ -67,7 +67,7 @@ cd local/releases/26.1
 ./02-text-index-arrays.sh
 ./03-keeper-http-api.sh
 </code></pre>
-<h4>Manual Execution (SQL only)</h4>
+<h4 id="manual-execution-sql-only">Manual Execution (SQL only)</h4>
 <p>To execute SQL files directly:</p>
 <pre><code class="language-bash"># Connect to ClickHouse client
 cd ../../oss-docker
@@ -77,8 +77,8 @@ cd ../../oss-docker
 cd ../local/releases/26.1
 source 01-reverse-by-separator.sql
 </code></pre>
-<h3>📚 Feature Details</h3>
-<h4>1. reverseBySeparator Function (01-reverse-by-separator)</h4>
+<h3 id="-feature-details">📚 Feature Details</h3>
+<h4 id="1-reversebyseparator-function-01-reverse-by-separator">1. reverseBySeparator Function (01-reverse-by-separator)</h4>
 <p><strong>New Feature:</strong> Function that reverses the order of substrings in a string separated by a specified separator</p>
 <p><strong>Test Content:</strong>
 - Basic string reversal with various separators
@@ -109,7 +109,7 @@ cat 01-reverse-by-separator.sql | docker exec -i clickhouse-26-1 clickhouse-clie
 - Namespace and package name handling
 - Hierarchical data restructuring</p>
 <hr />
-<h4>2. tokenbf_v1 Skip Index on Array Columns (02-text-index-arrays)</h4>
+<h4 id="2-tokenbf_v1-skip-index-on-array-columns-02-text-index-arrays">2. tokenbf_v1 Skip Index on Array Columns (02-text-index-arrays)</h4>
 <p><strong>What it runs:</strong> A <code>tokenbf_v1</code> bloom-filter skip index on array/string data. The file name says <code>text-index</code>, but the 26.1 <code>text</code> index type is not used by this lab.</p>
 <p><strong>Test Content:</strong>
 - Creating a <code>tokenbf_v1</code> skip index on an Array(String) column
@@ -135,7 +135,7 @@ cat 01-reverse-by-separator.sql | docker exec -i clickhouse-26-1 clickhouse-clie
 - Skills and capabilities matching
 - Content recommendation systems</p>
 <hr />
-<h4>3. HTTP API for ClickHouse Keeper (03-keeper-http-api)</h4>
+<h4 id="3-http-api-for-clickhouse-keeper-03-keeper-http-api">3. HTTP API for ClickHouse Keeper (03-keeper-http-api)</h4>
 <p><strong>What it shows:</strong> The configuration and concept of Keeper's built-in HTTP API and web UI only. The lab sends no request to Keeper's HTTP port and does not call the API (Keeper may not run on a single node); the endpoints are listed as text and <code>curl</code> examples.</p>
 <p><strong>Test Content:</strong>
 - Listing Keeper HTTP API endpoints (<code>/status</code>, <code>/config</code>, <code>/metrics</code>, <code>/state</code>, <code>/feature_flags</code>) as text with <code>curl</code> examples (no request is sent)
@@ -163,15 +163,15 @@ cat 01-reverse-by-separator.sql | docker exec -i clickhouse-26-1 clickhouse-clie
 - Znode data inspection
 - Cluster status visualization</p>
 <hr />
-<h3>🔧 Management</h3>
-<h4>ClickHouse Connection Info</h4>
+<h3 id="-management">🔧 Management</h3>
+<h4 id="clickhouse-connection-info">ClickHouse Connection Info</h4>
 <ul>
 <li><strong>Web UI</strong>: http://localhost:8123/play</li>
 <li><strong>HTTP API</strong>: http://localhost:8123</li>
 <li><strong>TCP</strong>: localhost:9000</li>
 <li><strong>User</strong>: default (no password)</li>
 </ul>
-<h4>Useful Commands</h4>
+<h4 id="useful-commands">Useful Commands</h4>
 <pre><code class="language-bash"># Check ClickHouse status
 cd ../../oss-docker
 ./status.sh
@@ -188,7 +188,7 @@ docker logs clickhouse-26-1
 # Complete removal
 ./stop.sh --cleanup
 </code></pre>
-<h3>📂 File Structure</h3>
+<h3 id="-file-structure">📂 File Structure</h3>
 <pre><code>26.1/
 ├── README.md                        # This document
 ├── 00-setup.sh                      # ClickHouse 26.1 installation script
@@ -199,34 +199,34 @@ docker logs clickhouse-26-1
 ├── 03-keeper-http-api.sh            # Keeper HTTP API test
 └── 03-keeper-http-api.sql           # Keeper HTTP API SQL
 </code></pre>
-<h3>🎓 Learning Path</h3>
-<h4>For Beginners</h4>
+<h3 id="-learning-path">🎓 Learning Path</h3>
+<h4 id="for-beginners">For Beginners</h4>
 <ol>
 <li><strong>00-setup.sh</strong> - Understand environment setup</li>
 <li><strong>01-reverse-by-separator</strong> - Learn new string manipulation functions</li>
 <li><strong>02-text-index-arrays</strong> - Introduction to tokenbf_v1 skip indexes on arrays</li>
 </ol>
-<h4>For Intermediate Users</h4>
+<h4 id="for-intermediate-users">For Intermediate Users</h4>
 <ol>
 <li><strong>03-keeper-http-api</strong> - Explore keeper management and monitoring</li>
 <li>Build search features with skip indexes on arrays</li>
 <li>Integrate string functions into data processing pipelines</li>
 </ol>
-<h4>For Advanced Users</h4>
+<h4 id="for-advanced-users">For Advanced Users</h4>
 <ul>
 <li>Apply skip indexes to production array columns</li>
 <li>Build keeper monitoring dashboards</li>
 <li>Performance optimization with new features</li>
 <li>Integrate keeper API with external monitoring systems</li>
 </ul>
-<h3>🔍 Additional Resources</h3>
+<h3 id="-additional-resources">🔍 Additional Resources</h3>
 <ul>
 <li><strong>Release Presentation</strong>: <a href="https://clickhouse.com/company/events/v26-01-community-release-call">ClickHouse 26.1 Community Call</a></li>
 <li><strong>ClickHouse Documentation</strong>: <a href="https://clickhouse.com/docs">docs.clickhouse.com</a></li>
 <li><strong>Release Notes</strong>: <a href="https://clickhouse.com/docs/whats-new/changelog">Changelog 2026</a></li>
 <li><strong>Newsletter</strong>: <a href="https://clickhouse.com/blog/202601-newsletter">January 2026 Newsletter</a></li>
 </ul>
-<h3>📝 Notes</h3>
+<h3 id="-notes">📝 Notes</h3>
 <ul>
 <li>Each script can be executed independently</li>
 <li>Read and modify SQL files directly to experiment</li>
@@ -234,7 +234,7 @@ docker logs clickhouse-26-1
 <li>Cleanup is commented out by default for inspection</li>
 <li>All features verified on ClickHouse 26.1.12.23</li>
 </ul>
-<h3>🆕 What's New in 26.1</h3>
+<h3 id="-whats-new-in-261">🆕 What's New in 26.1</h3>
 <ul>
 <li><strong>New String Functions</strong> including reverseBySeparator for flexible text manipulation</li>
 <li><strong>Text Index Enhancements</strong> with Array column support</li>
@@ -244,37 +244,37 @@ docker logs clickhouse-26-1
 <li><strong>Enhanced Type System</strong> with Variant type as default common type</li>
 <li><strong>Query Optimizations</strong> with improved JOIN filter pushdown and window functions</li>
 </ul>
-<h3>🤝 Contributing</h3>
+<h3 id="-contributing">🤝 Contributing</h3>
 <p>If you have improvements or additional examples for this lab:
 1. Register an issue
 2. Submit a Pull Request
 3. Share feedback</p>
-<h3>📄 License</h3>
+<h3 id="-license">📄 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — free to learn from and modify.</p>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p>
 <p>For questions or issues, please refer to the main <a href="https://github.com/litkhai/clickhouse-hols/blob/main/README.md">clickhouse-hols README</a>.</p>
 <hr /></div>
-  <div class="readme ko"><blockquote>
+  <div class="readme ko" id="한국어"><blockquote>
 <p><strong>관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-keeper/">ClickHouse Keeper 발전 과정</a></p>
 </blockquote>
 <p>ClickHouse 26.1 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2026년 1월 29일 출시된 2026년 첫 번째 릴리스 ClickHouse 26.1에서 검증된 작동 기능에 집중합니다.</p>
-<h3>📋 개요</h3>
+<h3 id="-개요">📋 개요</h3>
 <p>ClickHouse 26.1은 데이터 관리, 텍스트 검색 기능, keeper 운영 및 성능 최적화에서 중요한 개선사항을 포함합니다. 이 릴리스는 새로운 함수, 확장된 데이터 타입 지원, 그리고 개선된 쿼리 실행 전략을 제공합니다.</p>
-<h3>🎯 주요 기능</h3>
+<h3 id="-주요-기능">🎯 주요 기능</h3>
 <ol>
 <li><strong>reverseBySeparator Function</strong> - 유연한 텍스트 조작을 위한 새로운 문자열 함수</li>
 <li><strong>tokenbf_v1 Skip Index on Array Columns</strong> - 배열/문자열 데이터에 대한 블룸 필터 skip 인덱스 (26.1의 <code>text</code> 인덱스 타입은 사용하지 않음)</li>
 <li><strong>HTTP API for ClickHouse Keeper</strong> - keeper 모니터링을 위한 내장 웹 UI 및 REST API</li>
 <li><strong>DeltaLake Deletion Vectors</strong> - 데이터 레이크를 위한 효율적인 행 수준 삭제 지원</li>
 </ol>
-<h3>🚀 빠른 시작</h3>
-<h4>사전 요구사항</h4>
+<h3 id="-빠른-시작">🚀 빠른 시작</h3>
+<h4 id="사전-요구사항">사전 요구사항</h4>
 <ul>
 <li>macOS (with Docker Desktop)</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/oss-docker">oss-docker</a> 환경 구성</li>
 </ul>
-<h4>설정 및 실행</h4>
+<h4 id="설정-및-실행">설정 및 실행</h4>
 <pre><code class="language-bash"># 1. ClickHouse 26.1 설치 및 시작
 cd local/releases/26.1
 ./00-setup.sh
@@ -284,7 +284,7 @@ cd local/releases/26.1
 ./02-text-index-arrays.sh
 ./03-keeper-http-api.sh
 </code></pre>
-<h4>수동 실행 (SQL만)</h4>
+<h4 id="수동-실행-sql만">수동 실행 (SQL만)</h4>
 <p>SQL 파일을 직접 실행하려면:</p>
 <pre><code class="language-bash"># ClickHouse 클라이언트 접속
 cd ../../oss-docker
@@ -294,8 +294,8 @@ cd ../../oss-docker
 cd ../local/releases/26.1
 source 01-reverse-by-separator.sql
 </code></pre>
-<h3>📚 기능 상세</h3>
-<h4>1. reverseBySeparator Function (01-reverse-by-separator)</h4>
+<h3 id="-기능-상세">📚 기능 상세</h3>
+<h4 id="1-reversebyseparator-function-01-reverse-by-separator-1">1. reverseBySeparator Function (01-reverse-by-separator)</h4>
 <p><strong>새로운 기능:</strong> 지정된 구분자로 분리된 문자열의 하위 문자열 순서를 반전시키는 함수</p>
 <p><strong>테스트 내용:</strong>
 - 다양한 구분자를 사용한 기본 문자열 반전
@@ -326,7 +326,7 @@ cat 01-reverse-by-separator.sql | docker exec -i clickhouse-26-1 clickhouse-clie
 - 네임스페이스 및 패키지 이름 처리
 - 계층적 데이터 재구조화</p>
 <hr />
-<h4>2. tokenbf_v1 Skip Index on Array Columns (02-text-index-arrays)</h4>
+<h4 id="2-tokenbf_v1-skip-index-on-array-columns-02-text-index-arrays-1">2. tokenbf_v1 Skip Index on Array Columns (02-text-index-arrays)</h4>
 <p><strong>실행 내용:</strong> 배열/문자열 데이터에 대한 <code>tokenbf_v1</code> 블룸 필터 skip 인덱스. 파일 이름에는 <code>text-index</code>가 있지만, 26.1의 <code>text</code> 인덱스 타입은 이 랩에서 사용하지 않습니다.</p>
 <p><strong>테스트 내용:</strong>
 - Array(String) 컬럼에 <code>tokenbf_v1</code> skip 인덱스 생성
@@ -353,7 +353,7 @@ cat 01-reverse-by-separator.sql | docker exec -i clickhouse-26-1 clickhouse-clie
 - 기술 및 역량 매칭
 - 콘텐츠 추천 시스템</p>
 <hr />
-<h4>3. HTTP API for ClickHouse Keeper (03-keeper-http-api)</h4>
+<h4 id="3-http-api-for-clickhouse-keeper-03-keeper-http-api-1">3. HTTP API for ClickHouse Keeper (03-keeper-http-api)</h4>
 <p><strong>보여주는 내용:</strong> Keeper 내장 HTTP API와 웹 UI의 구성과 개념만 보여줍니다. 이 랩은 Keeper의 HTTP 포트로 요청을 보내지 않고 API를 호출하지 않으며(단일 노드에서는 Keeper가 실행되지 않을 수 있음), 엔드포인트는 텍스트와 <code>curl</code> 예시로만 나열합니다.</p>
 <p><strong>테스트 내용:</strong>
 - Keeper HTTP API 엔드포인트(<code>/status</code>, <code>/config</code>, <code>/metrics</code>, <code>/state</code>, <code>/feature_flags</code>)를 <code>curl</code> 예시와 함께 텍스트로 나열 (요청은 보내지 않음)
@@ -381,15 +381,15 @@ cat 01-reverse-by-separator.sql | docker exec -i clickhouse-26-1 clickhouse-clie
 - Znode 데이터 검사
 - 클러스터 상태 시각화</p>
 <hr />
-<h3>🔧 관리</h3>
-<h4>ClickHouse 접속 정보</h4>
+<h3 id="-관리">🔧 관리</h3>
+<h4 id="clickhouse-접속-정보">ClickHouse 접속 정보</h4>
 <ul>
 <li><strong>Web UI</strong>: http://localhost:8123/play</li>
 <li><strong>HTTP API</strong>: http://localhost:8123</li>
 <li><strong>TCP</strong>: localhost:9000</li>
 <li><strong>User</strong>: default (no password)</li>
 </ul>
-<h4>유용한 명령어</h4>
+<h4 id="유용한-명령어">유용한 명령어</h4>
 <pre><code class="language-bash"># ClickHouse 상태 확인
 cd ../../oss-docker
 ./status.sh
@@ -406,7 +406,7 @@ docker logs clickhouse-26-1
 # 완전 삭제
 ./stop.sh --cleanup
 </code></pre>
-<h3>📂 파일 구조</h3>
+<h3 id="-파일-구조">📂 파일 구조</h3>
 <pre><code>26.1/
 ├── README.md                        # 이 문서
 ├── 00-setup.sh                      # ClickHouse 26.1 설치 스크립트
@@ -417,34 +417,34 @@ docker logs clickhouse-26-1
 ├── 03-keeper-http-api.sh            # Keeper HTTP API 테스트
 └── 03-keeper-http-api.sql           # Keeper HTTP API SQL
 </code></pre>
-<h3>🎓 학습 경로</h3>
-<h4>초급 사용자</h4>
+<h3 id="-학습-경로">🎓 학습 경로</h3>
+<h4 id="초급-사용자">초급 사용자</h4>
 <ol>
 <li><strong>00-setup.sh</strong> - 환경 구성 이해</li>
 <li><strong>01-reverse-by-separator</strong> - 새로운 문자열 조작 함수 학습</li>
 <li><strong>02-text-index-arrays</strong> - 배열에 대한 전체 텍스트 검색 소개</li>
 </ol>
-<h4>중급 사용자</h4>
+<h4 id="중급-사용자">중급 사용자</h4>
 <ol>
 <li><strong>03-keeper-http-api</strong> - Keeper 관리 및 모니터링 탐색</li>
 <li>배열의 skip 인덱스로 검색 기능 구축</li>
 <li>데이터 처리 파이프라인에 문자열 함수 통합</li>
 </ol>
-<h4>고급 사용자</h4>
+<h4 id="고급-사용자">고급 사용자</h4>
 <ul>
 <li>프로덕션 배열 컬럼에 skip 인덱스 적용</li>
 <li>Keeper 모니터링 대시보드 구축</li>
 <li>새로운 기능으로 성능 최적화</li>
 <li>외부 모니터링 시스템과 Keeper API 통합</li>
 </ul>
-<h3>🔍 추가 자료</h3>
+<h3 id="-추가-자료">🔍 추가 자료</h3>
 <ul>
 <li><strong>Release Presentation</strong>: <a href="https://clickhouse.com/company/events/v26-01-community-release-call">ClickHouse 26.1 Community Call</a></li>
 <li><strong>ClickHouse Documentation</strong>: <a href="https://clickhouse.com/docs">docs.clickhouse.com</a></li>
 <li><strong>Release Notes</strong>: <a href="https://clickhouse.com/docs/whats-new/changelog">Changelog 2026</a></li>
 <li><strong>Newsletter</strong>: <a href="https://clickhouse.com/blog/202601-newsletter">January 2026 Newsletter</a></li>
 </ul>
-<h3>📝 참고사항</h3>
+<h3 id="-참고사항">📝 참고사항</h3>
 <ul>
 <li>각 스크립트는 독립적으로 실행 가능합니다</li>
 <li>SQL 파일을 직접 읽고 수정하여 실험해보세요</li>
@@ -452,7 +452,7 @@ docker logs clickhouse-26-1
 <li>정리(cleanup)는 기본적으로 주석 처리되어 검사할 수 있습니다</li>
 <li>모든 기능은 ClickHouse 26.1.12.23에서 검증되었습니다</li>
 </ul>
-<h3>🆕 26.1의 새로운 기능</h3>
+<h3 id="-261의-새로운-기능">🆕 26.1의 새로운 기능</h3>
 <ul>
 <li>유연한 텍스트 조작을 위한 reverseBySeparator를 포함한 <strong>새로운 문자열 함수</strong></li>
 <li>Array 컬럼 지원으로 <strong>텍스트 인덱스 강화</strong></li>
@@ -462,12 +462,12 @@ docker logs clickhouse-26-1
 <li>기본 공통 타입으로 Variant 타입을 사용한 <strong>향상된 타입 시스템</strong></li>
 <li>개선된 JOIN 필터 푸시다운 및 윈도우 함수로 <strong>쿼리 최적화</strong></li>
 </ul>
-<h3>🤝 기여</h3>
+<h3 id="-기여">🤝 기여</h3>
 <p>이 랩에 대한 개선 사항이나 추가 예제가 있다면:
 1. 이슈 등록
 2. Pull Request 제출
 3. 피드백 공유</p>
-<h3>📄 라이선스</h3>
+<h3 id="-라이선스">📄 라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 자유롭게 학습하고 수정하세요.</p>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p>

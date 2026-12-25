@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>workload/bi-memory-guardrails</code>
     
   </nav>
-  <div class="readme en"><h1>BI memory guardrails on one replica</h1>
+  <div class="readme en" id="english"><h1 id="bi-memory-guardrails-on-one-replica">BI memory guardrails on one replica</h1>
 <p>A single 12 GiB replica serves three kinds of work at once: CDC inserts, a refreshable pipeline that
 rebuilds KPI rows from <code>FINAL</code> + <code>JOIN</code>, and a BI tool whose every tile reads a view built from
 <code>FINAL</code> + <code>JOIN</code> + <code>uniqExact</code>. At peak the server runs near its memory limit, and the failures land
@@ -68,7 +68,7 @@ local server sized like the replica, then measures three ways out:</p>
 </tr>
 </tbody>
 </table>
-<h3>Conditions</h3>
+<h3 id="conditions">Conditions</h3>
 <ul>
 <li>2026-12-13, ClickHouse <code>26.8.39.19</code> (OSS) in Docker on a laptop VM (12 CPUs, 16 GB): container
   <code>--memory 12g --cpus 3</code>.</li>
@@ -83,7 +83,7 @@ local server sized like the replica, then measures three ways out:</p>
 <li>Pipeline: every 60 s, <code>INSERT INTO mart.fact_kpi</code> from <code>order_items FINAL JOIN orders FINAL</code> over 7 days.</li>
 <li>CDC: every 2 s, 5,000 orders, 15,000 items and up to 5,000 new order versions.</li>
 </ul>
-<h3>Results (2026-12-13, conditions above)</h3>
+<h3 id="results-2026-12-13-conditions-above">Results (2026-12-13, conditions above)</h3>
 <table>
 <thead>
 <tr>
@@ -145,7 +145,7 @@ local server sized like the replica, then measures three ways out:</p>
 </tbody>
 </table>
 <p>Raw output: <code>results/2026-12-13.txt</code>. Single-query JOIN and spill variants: <code>bin/join_bench.sh</code> (below).</p>
-<h3>One tile alone: JOIN algorithm and spill (2026-12-13, idle server, same container)</h3>
+<h3 id="one-tile-alone-join-algorithm-and-spill-2026-12-13-idle-server-same-container">One tile alone: JOIN algorithm and spill (2026-12-13, idle server, same container)</h3>
 <p><code>bin/join_bench.sh</code> runs the brand tile once per variant with nothing else on the server.</p>
 <table>
 <thead>
@@ -213,7 +213,7 @@ local server sized like the replica, then measures three ways out:</p>
 </tr>
 </tbody>
 </table>
-<h3>Findings</h3>
+<h3 id="findings">Findings</h3>
 <ol>
 <li><strong>The server-wide limit is what hurts the pipeline.</strong> With 24 BI workers on defaults, the total limit is reached and
    the error lands on whichever query allocates next, including the pipeline. That matches a pipeline that fails on a
@@ -241,14 +241,14 @@ local server sized like the replica, then measures three ways out:</p>
    alone explains; unmerged CDC parts read with <code>FINAL</code> are the likely reason, not measured here.</p>
 </li>
 </ol>
-<h3>What this does not show</h3>
+<h3 id="what-this-does-not-show">What this does not show</h3>
 <ul>
 <li>Not run on ClickHouse Cloud: Cloud sets its own limits and the 12 GiB replica has more headroom per vCPU than this
   container. The memory numbers are local, the pattern is what carries over.</li>
 <li>One BI tool with three fixed tile queries; real dashboards vary more.</li>
 <li>The workload queue finding is for 26.8 OSS with the settings above; it was not checked on a later build.</li>
 </ul>
-<h3>Run</h3>
+<h3 id="run">Run</h3>
 <pre><code class="language-bash">docker run -d --name bimem --memory 12g --cpus 3 -p 19000:9000 \
   -v &quot;$PWD/config/memory.xml:/etc/clickhouse-server/config.d/memory.xml:ro&quot; \
   -v &quot;$PWD/config/users.xml:/etc/clickhouse-server/users.d/zz-lab-users.xml&quot; \
@@ -264,7 +264,7 @@ clickhouse client --port 19000 &lt; sql/04_results.sql
 bin/join_bench.sh
 docker rm -f bimem
 </code></pre></div>
-  <div class="readme ko"><p>12 GiB 레플리카 하나가 세 가지 일을 동시에 처리합니다. CDC 적재, <code>FINAL</code> + <code>JOIN</code>으로 KPI를 다시 만드는
+  <div class="readme ko" id="한국어"><p>12 GiB 레플리카 하나가 세 가지 일을 동시에 처리합니다. CDC 적재, <code>FINAL</code> + <code>JOIN</code>으로 KPI를 다시 만드는
 refreshable 파이프라인, 그리고 타일마다 <code>FINAL</code> + <code>JOIN</code> + <code>uniqExact</code> 뷰를 읽는 BI 도구입니다. 피크에는 서버가
 메모리 한도 가까이에서 돌고, 실패는 다음에 메모리를 요청한 쿼리에 떨어집니다. 파이프라인인 경우가 많습니다. 이
 실습은 그 레플리카 크기로 맞춘 로컬 서버에서 이 패턴을 재현한 뒤, 세 가지 해결 방법을 측정합니다.</p>
@@ -294,7 +294,7 @@ refreshable 파이프라인, 그리고 타일마다 <code>FINAL</code> + <code>J
 </tr>
 </tbody>
 </table>
-<h3>조건</h3>
+<h3 id="조건">조건</h3>
 <ul>
 <li>2026-12-13, ClickHouse <code>26.8.39.19</code>(OSS), 12 CPU 노트북 VM(16 GB)의 Docker, 컨테이너 <code>--memory 12g --cpus 3</code>.</li>
 <li><code>config/memory.xml</code>: <code>max_server_memory_usage</code> 11,381,663,334(12 GiB 레플리카의 0.9배). 컨테이너 cgroup이 먼저
@@ -308,7 +308,7 @@ refreshable 파이프라인, 그리고 타일마다 <code>FINAL</code> + <code>J
 <li>파이프라인: 60초마다 7일치 <code>order_items FINAL JOIN orders FINAL</code>을 <code>mart.fact_kpi</code>에 INSERT.</li>
 <li>CDC: 2초마다 주문 5,000건, 품목 15,000건, 기존 주문의 새 버전 최대 5,000건.</li>
 </ul>
-<h3>결과 (2026-12-13, 위 조건)</h3>
+<h3 id="결과-2026-12-13-위-조건">결과 (2026-12-13, 위 조건)</h3>
 <table>
 <thead>
 <tr>
@@ -370,9 +370,9 @@ refreshable 파이프라인, 그리고 타일마다 <code>FINAL</code> + <code>J
 </tbody>
 </table>
 <p>원본 출력: <code>results/2026-12-13.txt</code>. 단일 쿼리 JOIN·spill 비교: <code>bin/join_bench.sh</code>(아래).</p>
-<h3>타일 하나만: JOIN 알고리즘과 spill (2026-12-13, 유휴 서버, 같은 컨테이너)</h3>
+<h3 id="타일-하나만-join-알고리즘과-spill-2026-12-13-유휴-서버-같은-컨테이너">타일 하나만: JOIN 알고리즘과 spill (2026-12-13, 유휴 서버, 같은 컨테이너)</h3>
 <p><code>bin/join_bench.sh</code>는 서버에 다른 쿼리가 없을 때 브랜드 타일을 변형마다 한 번씩 실행합니다. 수치는 위 English 표와 같습니다.</p>
-<h3>발견</h3>
+<h3 id="발견">발견</h3>
 <ol>
 <li><strong>파이프라인을 아프게 하는 것은 서버 전체 한도입니다.</strong> 기본값에 BI 워커 24개면 전체 한도에 닿고, 오류는 다음에
    메모리를 할당한 쿼리, 파이프라인에도 떨어집니다. 대시보드가 메모리를 대부분 쓰는 레플리카에서 파이프라인이 실패하는
@@ -399,14 +399,14 @@ refreshable 파이프라인, 그리고 타일마다 <code>FINAL</code> + <code>J
    CPU 나눠 쓰기만으로 설명되는 것보다 큽니다. <code>FINAL</code>로 읽는 병합 전 CDC 파트가 이유로 보이지만 여기서 재지는 않았습니다.</p>
 </li>
 </ol>
-<h3>보여주지 않는 것</h3>
+<h3 id="보여주지-않는-것">보여주지 않는 것</h3>
 <ul>
 <li>ClickHouse Cloud에서 돌리지 않았습니다. Cloud는 자체 한도를 두고, 12 GiB 레플리카는 이 컨테이너보다 vCPU당 여유가
   큽니다. 메모리 수치는 로컬 값이고, 옮겨지는 것은 패턴입니다.</li>
 <li>고정된 타일 쿼리 3개짜리 BI 도구 하나입니다. 실제 대시보드는 더 다양합니다.</li>
 <li>workload 대기 발견은 위 설정의 26.8 OSS 기준입니다. 이후 빌드에서는 확인하지 않았습니다.</li>
 </ul>
-<h3>실행</h3>
+<h3 id="실행">실행</h3>
 <p>위 English 절의 명령과 같습니다.</p></div>
   <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/bi-memory-guardrails"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
   <nav class="pager"><a class="step prev" href="../../../labs/workload/rbac-workloadmanagement/index.html"><span class="dir"><span class="en">← Previous</span><span class="ko">← 이전</span></span><span class="what">ClickHouse RBAC &amp; Workload Management Lab</span></a><a class="step next" href="../../../labs/workload/join-across-versions/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">JOIN across ClickHouse versions</span></a></nav>

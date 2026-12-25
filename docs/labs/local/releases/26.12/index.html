@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>local/releases/26.12</code>
     <span class="badge ok"><span class="en">verified on</span><span class="ko">검증</span> 26.12.1.2964</span>
   </nav>
-  <div class="readme en"><h1>ClickHouse 26.12</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-2612">ClickHouse 26.12</h1>
 <hr />
 <p><strong>Released 2026-12-19 (v26.12.1.2964-stable) · verified here against 26.12.1.2964</strong></p>
 <p>The 26.12 section of the changelog was still marked <em>in progress</em> when this lab
@@ -86,7 +86,7 @@ of each what it actually does, not just whether it parses.</p>
 </tr>
 </tbody>
 </table>
-<h3>Quick start</h3>
+<h3 id="quick-start">Quick start</h3>
 <pre><code class="language-bash">./00-setup.sh                    # brings up ClickHouse 26.12 via local/oss-docker
 ./01-chart.sh                    # HTTP parts use $CH_HTTP, default http://localhost:8123
 ./02-xlsx.sh
@@ -105,7 +105,7 @@ port 2612, because 8123 was taken by another stack on the same machine; so
 <code>CH_HTTP=http://localhost:2612</code>. <code>00-setup.sh</code> itself was not run. Docker VM
 16 GiB. Full log: <a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.12/results/2026-12-20-26.12.1.2964.txt">results/2026-12-20-26.12.1.2964.txt</a>.</p>
 <hr />
-<h3>01 · <code>FORMAT Chart</code></h3>
+<h3 id="01--format-chart">01 · <code>FORMAT Chart</code></h3>
 <pre><code class="language-sql">SELECT toStartOfInterval(t, INTERVAL 30 MINUTE) AS time, service, round(quantile(0.95)(ms)) AS p95_ms
 FROM lab01.requests GROUP BY time, service ORDER BY time
 FORMAT Chart
@@ -145,7 +145,7 @@ SVG with three polylines and 144 hover tooltips, light and dark styles built in.
 </tbody>
 </table>
 <hr />
-<h3>02 · <code>XLSX</code></h3>
+<h3 id="02--xlsx">02 · <code>XLSX</code></h3>
 <p><code>INSERT INTO FUNCTION file('lab02.xlsx', 'XLSX') SELECT …</code> wrote one sheet with
 a bold, frozen header row. Unzipping the file shows what each type became:</p>
 <table>
@@ -213,7 +213,7 @@ went to two sheets: <code>Sheet1</code> with 1,048,575 data rows (the limit of a
 and <code>Content-Disposition: attachment; filename="report.xlsx"</code>, format taken from
 the file name.</p>
 <hr />
-<h3>03 · <code>ATTACH</code> / <code>MOVE PARTITION</code> across partition keys</h3>
+<h3 id="03--attach--move-partition-across-partition-keys">03 · <code>ATTACH</code> / <code>MOVE PARTITION</code> across partition keys</h3>
 <pre><code class="language-sql">ALTER TABLE monthly ATTACH PARTITION '2026-11-30' FROM daily;   -- PARTITION BY toDate(t) → toYYYYMM(t)
 ALTER TABLE daily MOVE PARTITION '2026-12-01' TO TABLE archive; -- → no partition key
 </code></pre>
@@ -270,7 +270,7 @@ hard-linked. Refused:</p>
 keeps <code>daily</code>'s <code>PARTITION BY</code> unless you write one, so the tables here are
 written out in full.</p>
 <hr />
-<h3>04 · <code>intersectAggregations</code></h3>
+<h3 id="04--intersectaggregations">04 · <code>intersectAggregations</code></h3>
 <p>Eight days of 1,000,000 users each, consecutive days sharing 950,000; one row
 per day of <code>uniqExact</code>, <code>uniq</code>, <code>uniqTheta</code> and <code>groupBitmap</code> states.</p>
 <table>
@@ -310,7 +310,7 @@ at once (days 1, 4, 8) gave 650,000. Refused: states of two different functions
 (<code>Code: 43</code>, must be the same aggregate function) and a function without set
 semantics such as <code>sum</code> (<code>Code: 43</code>).</p>
 <hr />
-<h3>05 · <code>LIMIT BY</code> spilling to disk</h3>
+<h3 id="05--limit-by-spilling-to-disk">05 · <code>LIMIT BY</code> spilling to disk</h3>
 <p><code>LIMIT 2 BY k</code> over 60 million rows and 20 million keys, the checksum of the
 result the same in every run:</p>
 <table>
@@ -362,13 +362,13 @@ returned the same first five rows in the same order. The spill shows in
 <code>ProfileEvents</code> as <code>ExternalLimitByWritePart</code>, <code>ExternalLimitByMerge</code> and
 <code>ExternalLimitByCompressedBytes</code>.</p>
 <hr />
-<h3>Side note: <code>system.changelog</code></h3>
+<h3 id="side-note-systemchangelog">Side note: <code>system.changelog</code></h3>
 <p>26.12 adds a <code>system.changelog</code> table with one row per changelog entry. In
 26.12.1.2964 it ends at 26.11 (1,702 rows for 26.11, the same counts per
 category as the published changelog): the build does not include its own
 release, whose changelog was still in progress.</p>
 <hr /></div>
-  <div class="readme ko"><p><strong>2026-12-19 릴리스(v26.12.1.2964-stable) · 26.12.1.2964에서 검증</strong></p>
+  <div class="readme ko" id="한국어"><p><strong>2026-12-19 릴리스(v26.12.1.2964-stable) · 26.12.1.2964에서 검증</strong></p>
 <p>이 실습을 쓸 때 changelog의 26.12 항목은 아직 <em>in progress</em> 상태였습니다. 그 시점에
 하위 호환이 깨지는 변경 51개, 새 기능 31개, 실험 기능 103개, 성능 개선 372개, 개선 168개,
 버그 수정 772개가 있었습니다(2026-12-20에
@@ -415,7 +415,7 @@ GA가 되어 기본으로 켜졌고, <code>clickhouse-client</code>의 AI 도우
 </tr>
 </tbody>
 </table>
-<h3>빠른 시작</h3>
+<h3 id="빠른-시작">빠른 시작</h3>
 <pre><code class="language-bash">./00-setup.sh                    # local/oss-docker로 ClickHouse 26.12 기동
 ./01-chart.sh                    # HTTP 부분은 $CH_HTTP 사용, 기본값 http://localhost:8123
 ./02-xlsx.sh
@@ -433,7 +433,7 @@ GA가 되어 기본으로 켜졌고, <code>clickhouse-client</code>의 AI 도우
 실행했습니다. <code>00-setup.sh</code> 자체는 실행하지 않았습니다. Docker VM 16 GiB. 전체 기록:
 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/releases/26.12/results/2026-12-20-26.12.1.2964.txt">results/2026-12-20-26.12.1.2964.txt</a>.</p>
 <hr />
-<h3>01 · <code>FORMAT Chart</code></h3>
+<h3 id="01--format-chart-1">01 · <code>FORMAT Chart</code></h3>
 <pre><code class="language-sql">SELECT toStartOfInterval(t, INTERVAL 30 MINUTE) AS time, service, round(quantile(0.95)(ms)) AS p95_ms
 FROM lab01.requests GROUP BY time, service ORDER BY time
 FORMAT Chart
@@ -472,7 +472,7 @@ String 열은 계열을 나눕니다. <code>chart_x</code>, <code>chart_y</code>
 </tbody>
 </table>
 <hr />
-<h3>02 · <code>XLSX</code></h3>
+<h3 id="02--xlsx-1">02 · <code>XLSX</code></h3>
 <p><code>INSERT INTO FUNCTION file('lab02.xlsx', 'XLSX') SELECT …</code>는 굵게 표시되고 고정된 헤더 행이
 있는 시트 하나를 썼습니다. 파일 압축을 풀어 보면 타입별로 다음과 같이 들어갔습니다.</p>
 <table>
@@ -537,7 +537,7 @@ String 열은 계열을 나눕니다. <code>chart_x</code>, <code>chart_y</code>
 <code>Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</code>,
 <code>Content-Disposition: attachment; filename="report.xlsx"</code>이고, 포맷은 파일 이름에서 정합니다.</p>
 <hr />
-<h3>03 · 파티션 키가 다른 테이블 사이의 <code>ATTACH</code> / <code>MOVE PARTITION</code></h3>
+<h3 id="03--파티션-키가-다른-테이블-사이의-attach--move-partition">03 · 파티션 키가 다른 테이블 사이의 <code>ATTACH</code> / <code>MOVE PARTITION</code></h3>
 <pre><code class="language-sql">ALTER TABLE monthly ATTACH PARTITION '2026-11-30' FROM daily;   -- PARTITION BY toDate(t) → toYYYYMM(t)
 ALTER TABLE daily MOVE PARTITION '2026-12-01' TO TABLE archive; -- → 파티션 키 없음
 </code></pre>
@@ -593,7 +593,7 @@ ALTER TABLE daily MOVE PARTITION '2026-12-01' TO TABLE archive; -- → 파티션
 <code>PARTITION BY</code>를 따로 쓰지 않으면 <code>daily</code>의 것을 그대로 가져옵니다. 그래서 여기서는 테이블을
 모두 풀어서 정의했습니다.</p>
 <hr />
-<h3>04 · <code>intersectAggregations</code></h3>
+<h3 id="04--intersectaggregations-1">04 · <code>intersectAggregations</code></h3>
 <p>하루 1,000,000명씩 8일, 이웃한 날은 950,000명이 겹칩니다. 하루에 한 행씩 <code>uniqExact</code>,
 <code>uniq</code>, <code>uniqTheta</code>, <code>groupBitmap</code> 상태를 저장했습니다.</p>
 <table>
@@ -631,7 +631,7 @@ ALTER TABLE daily MOVE PARTITION '2026-12-01' TO TABLE archive; -- → 파티션
 90 … 65 %. 상태 세 개(1일, 4일, 8일)를 한 번에 넣으면 650,000이었습니다. 거부되는 경우: 서로 다른
 함수의 상태(<code>Code: 43</code>, 같은 집계 함수여야 함), <code>sum</code>처럼 집합 의미가 없는 함수(<code>Code: 43</code>).</p>
 <hr />
-<h3>05 · <code>LIMIT BY</code> 디스크 스필</h3>
+<h3 id="05--limit-by-디스크-스필">05 · <code>LIMIT BY</code> 디스크 스필</h3>
 <p>6천만 행, 키 2천만 개에 <code>LIMIT 2 BY k</code>. 결과 체크섬은 모든 실행에서 같았습니다.</p>
 <table>
 <thead>
@@ -680,7 +680,7 @@ ALTER TABLE daily MOVE PARTITION '2026-12-01' TO TABLE archive; -- → 파티션
 메모리 실행이 같은 첫 다섯 행을 같은 순서로 돌려주었습니다. 스필은 <code>ProfileEvents</code>의
 <code>ExternalLimitByWritePart</code>, <code>ExternalLimitByMerge</code>, <code>ExternalLimitByCompressedBytes</code>에 남습니다.</p>
 <hr />
-<h3>덧붙임: <code>system.changelog</code></h3>
+<h3 id="덧붙임-systemchangelog">덧붙임: <code>system.changelog</code></h3>
 <p>26.12에는 changelog 항목마다 한 행인 <code>system.changelog</code> 테이블이 생겼습니다. 26.12.1.2964에서는
 26.11까지만 들어 있습니다(26.11은 1,702행, 범주별 개수는 공개된 changelog와 같음). 빌드에는
 아직 작성 중이던 자기 릴리스의 changelog가 들어 있지 않습니다.</p></div>

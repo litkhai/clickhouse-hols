@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>local/releases/26.10</code>
     <span class="badge ok"><span class="en">verified on</span><span class="ko">검증</span> 26.10.3.7</span>
   </nav>
-  <div class="readme en"><h1>ClickHouse 26.10</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-2610">ClickHouse 26.10</h1>
 <hr />
 <p><strong>Released 2026-10-22 · verified here against 26.10.3.7</strong></p>
 <p>26.10 is the largest release so far: 37 backward incompatible changes, 60 new
@@ -82,7 +82,7 @@ of each what it actually does, not just whether it parses.</p>
 </tr>
 </tbody>
 </table>
-<h3>Quick start</h3>
+<h3 id="quick-start">Quick start</h3>
 <pre><code class="language-bash">./00-setup.sh                 # brings up ClickHouse 26.10 via local/oss-docker
 ./01-lateral-join.sh
 ./02-function-composition.sh
@@ -98,7 +98,7 @@ refusal lives in its <code>.sh</code>. Read the SQL — the comments are the lab
 <code>enable_logsql_dialect</code> (04) and <code>enable_xgboost</code> (05). The block nested loop
 join (01), composition (02) and <code>IN</code> spilling (03) are production tier.</p>
 <hr />
-<h3>01 · <code>LATERAL JOIN</code> and joins on arbitrary <code>ON</code> conditions</h3>
+<h3 id="01--lateral-join-and-joins-on-arbitrary-on-conditions">01 · <code>LATERAL JOIN</code> and joins on arbitrary <code>ON</code> conditions</h3>
 <pre><code class="language-sql">SET allow_experimental_lateral_join = 1;
 
 SELECT c.name, t.id, t.amount
@@ -205,7 +205,7 @@ IE and cross joins correctly. For a block nested loop join they come back <code>
 <code>[]</code> and <code>0</code> — reproduced at 20,000 × 20,000 rows. Until that changes, find
 such queries by their plan, not by <code>query_log</code>.</p>
 <hr />
-<h3>02 · Function composition and placeholders</h3>
+<h3 id="02--function-composition-and-placeholders">02 · Function composition and placeholders</h3>
 <pre><code class="language-sql">SELECT arrayMap(plus(_, 1) | multiply(_, 2), [1, 2, 3]);   -- [4, 6, 8]
 SELECT arrayMap(_1 * 2 + 1, [1, 2, 3]);                     -- [3, 5, 7]
 SELECT arrayMap(lower | reverse, ['AbC', 'XyZ']);           -- ['cba', 'zyx']
@@ -264,7 +264,7 @@ every one fails (<code>Code: 62</code> or <code>Code: 46</code>):</p>
 grouping, matched against the <strong>whole</strong> string: <code>'bc' SIMILAR TO '(a|b)c'</code> is
 true, <code>'abc' SIMILAR TO '(a|b)c'</code> is false.</p>
 <hr />
-<h3>03 · <code>IN</code> sets spill to disk</h3>
+<h3 id="03--in-sets-spill-to-disk">03 · <code>IN</code> sets spill to disk</h3>
 <pre><code class="language-sql">SELECT count() FROM numbers(2000000)
 WHERE intHash64(number) IN (SELECT k FROM ids)       -- 20 million keys
 SETTINGS max_memory_usage = 400000000,                -- 400 MB cap
@@ -340,7 +340,7 @@ settings.</p>
 <p>On 26.9.11.2 neither setting exists, and the capped query fails at the same
 point with the same code.</p>
 <hr />
-<h3>04 · The LogsQL dialect</h3>
+<h3 id="04--the-logsql-dialect">04 · The LogsQL dialect</h3>
 <pre><code class="language-sql">SET enable_logsql_dialect = 1, logsql_table = 'logs', dialect = 'logsql';
 
 level:error | stats by (host) count() as n | sort by (host);
@@ -379,7 +379,7 @@ switches it off before measuring.</p>
 query's text in <code>query_log</code>, and the <code>format</code> pipe is LogsQL's, not
 ClickHouse's <code>FORMAT</code> (<code>| format null</code> fails).</p>
 <hr />
-<h3>05 · XGBoost dictionaries</h3>
+<h3 id="05--xgboost-dictionaries">05 · XGBoost dictionaries</h3>
 <pre><code class="language-sql">SET enable_xgboost = 1;
 
 CREATE DICTIONARY late_model (distance_km Float64, items Float64, hour Float64, late Float64)
@@ -444,7 +444,7 @@ this:</p>
 <li>The layout's documentation marks it as not supported in ClickHouse Cloud.</li>
 </ul>
 <hr />
-<h3>Also in 26.10, not covered by these labs</h3>
+<h3 id="also-in-2610-not-covered-by-these-labs">Also in 26.10, not covered by these labs</h3>
 <p>Where a row says <em>checked</em>, it was run on 26.10.3.7 in the lab container.
 Everything else is from the changelog.</p>
 <p><strong>Removals and breaking changes</strong></p>
@@ -676,7 +676,7 @@ Everything else is from the changelog.</p>
 </tr>
 </tbody>
 </table>
-<h3>Verified</h3>
+<h3 id="verified">Verified</h3>
 <p>Every query in the five <code>.sql</code> files was run against <strong>26.10.3.7</strong>
 (<code>clickhouse/clickhouse-server:26.10</code>, pulled 2026-10-28) with
 <code>tools/hol run local/releases/26.10</code> — five PASS — and every <code>NN-*.sh</code> was run
@@ -706,7 +706,7 @@ flagged above: block nested loop joins are missing from the new <code>query_log<
 join columns (lab 01), and LogsQL text filters do not reach a text index
 (lab 04).</p>
 <hr /></div>
-  <div class="readme ko"><p><strong>2026-10-22 릴리스 · 여기서는 26.10.3.7로 검증</strong></p>
+  <div class="readme ko" id="한국어"><p><strong>2026-10-22 릴리스 · 여기서는 26.10.3.7로 검증</strong></p>
 <p>26.10은 지금까지 가장 큰 릴리스입니다 — 하위 호환성 변경 37개, 신기능 60개,
 실험 기능 41개, 성능 개선 225개. 발표는 <code>Cluster</code> 데이터베이스 엔진, 디스크
 쿼리 캐시, 컬럼 캐시, <code>LATERAL JOIN</code>, 임의 <code>ON</code> 조건 조인, PromQL과 LogsQL,
@@ -749,7 +749,7 @@ Elasticsearch 테이블 함수, XGBoost 딕셔너리를 앞세웁니다.</p>
 </tr>
 </tbody>
 </table>
-<h3>빠른 시작</h3>
+<h3 id="빠른-시작">빠른 시작</h3>
 <pre><code class="language-bash">./00-setup.sh                 # local/oss-docker으로 26.10 기동
 ./01-lateral-join.sh
 ./02-function-composition.sh
@@ -765,7 +765,7 @@ Elasticsearch 테이블 함수, XGBoost 딕셔너리를 앞세웁니다.</p>
 <code>enable_logsql_dialect</code>(04), <code>enable_xgboost</code>(05). 블록 중첩 루프
 조인(01), 함수 합성(02), <code>IN</code> 스필(03)은 production 등급입니다.</p>
 <hr />
-<h3>01 · <code>LATERAL JOIN</code>과 임의 <code>ON</code> 조건 조인</h3>
+<h3 id="01--lateral-join과-임의-on-조건-조인">01 · <code>LATERAL JOIN</code>과 임의 <code>ON</code> 조건 조인</h3>
 <pre><code class="language-sql">SET allow_experimental_lateral_join = 1;
 
 SELECT c.name, t.id, t.amount
@@ -870,7 +870,7 @@ INVALID_JOIN_ON_EXPRESSION</code>으로 실패합니다. 26.10은 이를 블록 
 나옵니다 — 20,000 × 20,000 행에서도 재현했습니다. 바뀌기 전까지 이런 쿼리는
 <code>query_log</code>가 아니라 플랜으로 찾으세요.</p>
 <hr />
-<h3>02 · 함수 합성과 플레이스홀더</h3>
+<h3 id="02--함수-합성과-플레이스홀더">02 · 함수 합성과 플레이스홀더</h3>
 <pre><code class="language-sql">SELECT arrayMap(plus(_, 1) | multiply(_, 2), [1, 2, 3]);   -- [4, 6, 8]
 SELECT arrayMap(_1 * 2 + 1, [1, 2, 3]);                     -- [3, 5, 7]
 SELECT arrayMap(lower | reverse, ['AbC', 'XyZ']);           -- ['cba', 'zyx']
@@ -929,7 +929,7 @@ function with 1 arguments, found Function((?, ?) -&gt; ?)*로 실패합니다. �
 전체</strong>와 비교합니다. <code>'bc' SIMILAR TO '(a|b)c'</code>는 참, <code>'abc' SIMILAR TO
 '(a|b)c'</code>는 거짓입니다.</p>
 <hr />
-<h3>03 · <code>IN</code> 집합의 디스크 스필</h3>
+<h3 id="03--in-집합의-디스크-스필">03 · <code>IN</code> 집합의 디스크 스필</h3>
 <pre><code class="language-sql">SELECT count() FROM numbers(2000000)
 WHERE intHash64(number) IN (SELECT k FROM ids)       -- 키 2,000만 개
 SETTINGS max_memory_usage = 400000000,                -- 상한 400 MB
@@ -1005,7 +1005,7 @@ SETTINGS max_memory_usage = 400000000,                -- 상한 400 MB
 <p>26.9.11.2에는 두 설정 모두 없고, 상한을 건 쿼리는 같은 지점에서 같은 코드로
 실패합니다.</p>
 <hr />
-<h3>04 · LogsQL 방언</h3>
+<h3 id="04--logsql-방언">04 · LogsQL 방언</h3>
 <pre><code class="language-sql">SET enable_logsql_dialect = 1, logsql_table = 'logs', dialect = 'logsql';
 
 level:error | stats by (host) count() as n | sort by (host);
@@ -1044,7 +1044,7 @@ SQL로 두세요. LogsQL 쿼리를 반복하면 빨라지기는 합니다 — �
 되고, <code>format</code> 파이프는 ClickHouse의 <code>FORMAT</code>이 아니라 LogsQL의 것입니다
 (<code>| format null</code>은 실패).</p>
 <hr />
-<h3>05 · XGBoost 딕셔너리</h3>
+<h3 id="05--xgboost-딕셔너리">05 · XGBoost 딕셔너리</h3>
 <pre><code class="language-sql">SET enable_xgboost = 1;
 
 CREATE DICTIONARY late_model (distance_km Float64, items Float64, hour Float64, late Float64)
@@ -1107,7 +1107,7 @@ DICTIONARY</code>를 실행하면 7,984.52가 나옵니다.</p>
 <li>레이아웃 문서는 ClickHouse Cloud에서 지원하지 않는다고 표시합니다.</li>
 </ul>
 <hr />
-<h3>26.10의 다른 변화 (이 랩에서 다루지 않음)</h3>
+<h3 id="2610의-다른-변화-이-랩에서-다루지-않음">26.10의 다른 변화 (이 랩에서 다루지 않음)</h3>
 <p><em>확인</em>이라고 적힌 행은 랩 컨테이너의 26.10.3.7에서 실행했습니다. 나머지는
 changelog 내용입니다.</p>
 <p><strong>제거와 호환성 변경</strong></p>
@@ -1339,7 +1339,7 @@ changelog 내용입니다.</p>
 </tr>
 </tbody>
 </table>
-<h3>검증</h3>
+<h3 id="검증">검증</h3>
 <p>다섯 <code>.sql</code> 파일의 모든 쿼리를 <strong>26.10.3.7</strong>
 (<code>clickhouse/clickhouse-server:26.10</code>, 2026-10-28 pull)에서
 <code>tools/hol run local/releases/26.10</code>으로 실행했고 — 다섯 개 PASS — 모든
@@ -1366,9 +1366,9 @@ changelog 내용입니다.</p>
 텍스트 필터가 텍스트 인덱스에 닿지 않는 것(랩 04)입니다.</p>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p>
-<h2>License</h2>
+<h2 id="license">License</h2>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h2>라이선스</h2>
+<h2 id="라이선스">라이선스</h2>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 저장소 전체와 동일합니다.</p></div>
   <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/26.10"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
   <nav class="pager"><a class="step prev" href="../../../../labs/local/releases/26.11/index.html"><span class="dir"><span class="en">← Previous</span><span class="ko">← 이전</span></span><span class="what">ClickHouse 26.11</span></a><a class="step next" href="../../../../labs/local/releases/26.9/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">ClickHouse 26.9</span></a></nav>

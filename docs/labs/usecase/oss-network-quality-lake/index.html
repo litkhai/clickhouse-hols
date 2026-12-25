@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>usecase/oss-network-quality-lake</code>
     
   </nav>
-  <div class="readme en"><h1>Case study: a telco OSS data lake — architecture, use cases, what a PoC verified</h1>
+  <div class="readme en" id="english"><h1 id="case-study-a-telco-oss-data-lake--architecture-use-cases-what-a-poc-verified">Case study: a telco OSS data lake — architecture, use cases, what a PoC verified</h1>
 <hr />
 <p>A telco <strong>OSS</strong> (operations: equipment, faults, quality; not BSS, which is billing) collects logs,
 metrics and events from every device on the network (UE: phones, IoT modules, vehicles, routers)
@@ -63,7 +63,7 @@ A grid cell is a location bucket, not a radio cell or sector.</p>
 <code>tools/hol run usecase/oss-network-quality-lake</code> passes (01–05 and 99, about 30 s; two runs in a row after the last change), and the live demo was run
 with <code>ui/up.sh</code> and its button pressed several times. Machine: Apple M4 Pro, macOS, Docker Desktop;
 the container sees 12 CPUs and 7.75 GiB.</p>
-<h3>Reference architecture</h3>
+<h3 id="reference-architecture">Reference architecture</h3>
 <p>Sources (devices, base stations, servers, applications) → collection (an agent per node, an
 aggregator) → raw messages on a message bus (Kafka) → stream processing that maps to an industry
 information model and enriches → curated messages → sink → storage: history in an open-table-format
@@ -71,7 +71,7 @@ lake, ready-to-use summaries (gold) in <strong>ClickHouse</strong> → serving i
 HTTP, bulk export, subscription) → NOC screens, dashboards, analysts, business apps, AI agents.
 Two rails run along it: a <strong>schema contract in Git</strong> from which every stage's schema and DDL is
 generated, and a <strong>control-plane API</strong> that declares, deploys and observes every component.</p>
-<h3>Use cases</h3>
+<h3 id="use-cases">Use cases</h3>
 <table>
 <thead>
 <tr>
@@ -152,14 +152,14 @@ collapsing, persistence over several minutes and recent configuration changes.</
 further out), a fixed offset per site and per city, and a little extra loss with distance from the
 centre, so the three cities differ. Known coverage gaps (<code>known_weak</code> in the inventory) are left out
 of the "weakest 10" so that newly weak places show. PCI is fixed per serving site.</p>
-<h3>Features verified in the PoC</h3>
+<h3 id="features-verified-in-the-poc">Features verified in the PoC</h3>
 <p>Ingest as received · cleaning at insert time (MV) · enrichment from an inventory dictionary (<code>dictGet</code>,
 district names) · pre-aggregation at insert (cell × 1 min) · gold on gold (cell × 10 min cascading from
 cell × 1 min, equal to raw) · a geography axis (district × 1 min) · an answer refreshed every minute
 (refreshable MV) · the same 20 rows from every stage · sudden-drop alerts · HTTP serving with a
 read-only user · H3 geo functions. Each has a check in 03–05, except "20 rows readable during
 refreshes" and "the read-only user cannot write", which were checked by hand on 2026-10-18.</p>
-<h3>Lessons (a–c measured 2026-10-18 on this lab, 26.9.13.15; d–f are practice, not measured)</h3>
+<h3 id="lessons-ac-measured-2026-10-18-on-this-lab-2691315-df-are-practice-not-measured">Lessons (a–c measured 2026-10-18 on this lab, 26.9.13.15; d–f are practice, not measured)</h3>
 <ul>
 <li>Nullable costs mostly in query complexity: the NOC query on bronze needs <code>assumeNotNull</code>,
   <code>IS NOT NULL</code>, <code>stringToH3</code>, <code>cityHash64</code>; on silver it does not.</li>
@@ -176,7 +176,7 @@ refreshes" and "the read-only user cannot write", which were checked by hand on 
   users and limits: read-only users with result and time limits, larger batches or async inserts.</li>
 <li>A pseudonymous trace is still personal data (see "Subscriber data" below).</li>
 </ul>
-<h3>Subscriber data</h3>
+<h3 id="subscriber-data">Subscriber data</h3>
 <p>Bronze holds a vendor-supplied hash of the IMSI. Here it is an unkeyed SHA-256 of a test PLMN plus a
 10-digit MSIN, which can be reversed by trying every number in that range: a real deployment must not
 rely on an unkeyed hash. Silver replaces it with <code>cityHash64</code>, a stable 64-bit pseudonym, not
@@ -184,7 +184,7 @@ anonymous data: a grid cell, a millisecond timestamp and a fixed hash per row ar
 subscriber's movements, and a cell-minute's <code>users</code> can be 1. Pseudonymised data stays personal data
 (GDPR Recital 26, Art. 4(5)). In production: hash with a key held outside the lake (HMAC) and rotate it,
 keep the row-level stages narrow and short-lived, and hide counts below a minimum in served results.</p>
-<h3>The layers this lab runs</h3>
+<h3 id="the-layers-this-lab-runs">The layers this lab runs</h3>
 <p>In the reference architecture raw messages and standardization live in Kafka and stream processing.
 To keep the flow visible in one place, this lab keeps all four stages inside ClickHouse and links them
 with materialized views. All four are tables in database <code>oss_lake</code> (Atomic).</p>
@@ -251,7 +251,7 @@ queries and the refreshable MV would use <code>now()</code>.</strong> The TTLs a
 keep 1 day, gold 2 days, each with daily partitions and <code>ttl_only_drop_parts = 1</code>, so expiry drops
 whole parts instead of rewriting them, and a partition can stay up to a day past its TTL. Reload the
 lab rather than reopening an old container.</p>
-<h3>Same answer from every layer</h3>
+<h3 id="same-answer-from-every-layer">Same answer from every layer</h3>
 <p><code>03-queries.sql</code> asks the NOC question of each layer through four views (<code>noc_from_bronze</code>,
 <code>_silver</code>, <code>_gold</code>, <code>_serving</code>), refreshes serving, and fails unless all four return the same 20
 rows (serving is frozen into a Memory table first, because the scheduled refresh may swap it during
@@ -294,7 +294,7 @@ the checks). The check was seen to fire: changing one serving row by hand made i
 <p>Generating the two hours (<code>02-generate.sql</code>) took 16.5 s. One live-feed press: 180,000 rows into
 bronze in 0.17–0.23 s, 0.42–0.48 s including the serving refresh (three presses); after them the
 four <code>/api/q/&lt;n&gt;</code> answers were still identical.</p>
-<h3>A wrong result met on the way (26.6–26.9)</h3>
+<h3 id="a-wrong-result-met-on-the-way-266269">A wrong result met on the way (26.6–26.9)</h3>
 <p>Two early <code>tools/hol run</code>s failed the same-20-rows check: silver returned a few rows fewer than bronze
 for the same hour. Cause, measured 2026-10-18: for a <code>DateTime64(3)</code> primary-key column, the
 condition <code>event_ts &lt; &lt;a DateTime value&gt;</code> becomes the key condition <code>event_ts &lt;= &lt;that value&gt; - 1 s</code>
@@ -312,7 +312,7 @@ checked.</p>
 <p>The lab compares <code>event_ts</code> with a <code>DateTime64(3)</code> bound (<code>toDateTime64(…, 3)</code>, the key condition is
 then <code>(-Inf, '1792313040')</code>), and the run that had shown the bug passed with that change. Gold's
 <code>bucket</code> is a <code>DateTime</code> compared with a <code>DateTime</code>, so it is not affected.</p>
-<h3>The one pitfall: an aggregate state that no longer matches its source</h3>
+<h3 id="the-one-pitfall-an-aggregate-state-that-no-longer-matches-its-source">The one pitfall: an aggregate state that no longer matches its source</h3>
 <p>An <code>AggregateFunction</code> column's argument type must match the source column, Nullable included.
 <code>pitfall.sql</code> reproduces it in a scratch database (<code>tools/hol</code> does not run it; it fails on purpose).
 Measured 2026-10-18:</p>
@@ -332,7 +332,7 @@ Measured 2026-10-18:</p>
 <p>The lab's gold layer avoids it by keeping rsrp as plain sums (<code>count(rsrp)</code>, <code>sum(ifNull(rsrp, 0))</code>)
 and feeding <code>uniqState</code> a non-Nullable hash. Another fix is a state type that follows the source
 (<code>AggregateFunction(avg, Nullable(Float32))</code>).</p>
-<h3>Files</h3>
+<h3 id="files">Files</h3>
 <table>
 <thead>
 <tr>
@@ -415,7 +415,7 @@ and feeding <code>uniqState</code> a non-Nullable hash. Another fix is a state t
 </tr>
 </tbody>
 </table>
-<h3>Run it</h3>
+<h3 id="run-it">Run it</h3>
 <p>SQL only, in a throwaway container:</p>
 <pre><code class="language-bash">tools/hol run usecase/oss-network-quality-lake
 </code></pre>
@@ -433,7 +433,7 @@ writes, and it runs one fixed statement (the next minute from <code>synth_traces
 page. Stop with Ctrl-C and remove the container with <code>docker rm -f oss-lake-demo</code>.</p>
 <p>After changing the SQL, refresh the snapshot against a loaded container:
 <code>CH_URL=http://localhost:18123 usecase/oss-network-quality-lake/snapshot.sh</code>.</p>
-<h3>On ClickHouse Cloud (live site)</h3>
+<h3 id="on-clickhouse-cloud-live-site">On ClickHouse Cloud (live site)</h3>
 <p><a href="https://oss-lake.clickhouse.kr/">https://oss-lake.clickhouse.kr/</a> is live data, not a recording:</p>
 <ul>
 <li><strong>Lake</strong>: database <code>oss_lake</code> on a ClickHouse Cloud service on AWS, loaded
@@ -512,7 +512,7 @@ minute from a local lake: "bronze is missing a minute").</p>
   lag 19 s. Bronze and silver are larger than the 2026-10-19 estimate; the cost above was not recalculated.</li>
 <li>If idle scaling is turned on later, the feed keeps the service awake. Stop it first.</li>
 </ul>
-<h3>Languages</h3>
+<h3 id="languages">Languages</h3>
 <p>Korean is the source. <code>site/i18n/{ko,en,ja,zh,es,de}.json</code> is one catalogue per language, shared by the
 explainer and the demo; <code>build.py</code> writes <code>/</code> (en), <code>/ko/</code>, <code>/ja/</code>, <code>/zh/</code>, <code>/es/</code>, <code>/de/</code> and fails when the key
 sets differ (seen: removing <code>cta.note</code> from <code>ja.json</code> stopped the build with
@@ -530,16 +530,16 @@ Spanish; <code>.cols &gt; * { min-width: 0 }</code> fixed both.</p>
 terms as the industry writes them (RSRP, NOC, Materialized View); a grid cell is a <em>Rasterzelle</em>, a
 radio cell a <em>Funkzelle</em>. Numbers are marked as in Spanish (<code>180.000</code>, <code>0,4</code>), and <code>:lang(de)</code> turns
 on <code>hyphens: auto</code> so long compounds break at syllables instead of anywhere.</p>
-<h3>Not covered</h3>
+<h3 id="not-covered">Not covered</h3>
 <ul>
 <li>Scale: two hours, about 20k cells. The point is the flow, not the size.</li>
 <li>Real probe formats, real IMSI encryption, Kafka or object-storage ingestion: bronze is filled by SQL.</li>
 <li>Publishing to the notes site (<code>web</code> is not set).</li>
 </ul>
-<h3>Author</h3>
+<h3 id="author">Author</h3>
 <p>Ken Lee (ClickHouse SA) · License: MIT</p>
 <hr /></div>
-  <div class="readme ko"><p>통신사 <strong>OSS</strong>(운영: 장비, 장애, 품질. 요금·청구를 다루는 BSS가 아님)는 망에 붙은 모든 단말(UE: 휴대폰,
+  <div class="readme ko" id="한국어"><p>통신사 <strong>OSS</strong>(운영: 장비, 장애, 품질. 요금·청구를 다루는 BSS가 아님)는 망에 붙은 모든 단말(UE: 휴대폰,
 IoT 모듈, 차량, 공유기 등)과 망 장비의 로그, 지표, 이벤트를 모읍니다. 이 실습은 <strong>그 데이터를 누가
 어떻게 쓰는지</strong>를 보여 줍니다. 전형적인 통신사 OSS 레이크의 참조 구조, 그 위의 유즈케이스(NOC
 지도, 대시보드, 즉석 분석, 즉시 조회 서빙, 구독, 대량 추출, 스키마 계약, 데이터 품질, 파이프라인 관측,
@@ -561,14 +561,14 @@ ClickHouse 레이크입니다.</p>
 <code>tools/hol run usecase/oss-network-quality-lake</code> 통과(01–05와 99, 약 30초. 마지막 변경 뒤 연속 두 번). 라이브 데모는 <code>ui/up.sh</code>로
 띄워 버튼을 여러 번 눌러 확인했습니다. 기기: Apple M4 Pro, macOS, Docker Desktop, 컨테이너는
 CPU 12개와 7.75 GiB를 봅니다.</p>
-<h3>참조 구조</h3>
+<h3 id="참조-구조">참조 구조</h3>
 <p>원천(단말, 기지국, 서버, 애플리케이션) → 수집(노드마다 에이전트, 집계기) → 메시지 버스(Kafka)의 원천
 메시지 → 업계 표준 정보 모델에 맞추고 부가 정보를 붙이는 스트림 처리 → 정제된 메시지 → 싱크 → 저장:
 이력은 오픈 테이블 포맷 레이크, 바로 쓰는 요약(골드)은 <strong>ClickHouse</strong> → 세 가지 서빙(HTTP 즉시 조회,
 대량 추출, 구독) → NOC 화면, 대시보드, 분석가, 업무 앱, AI 에이전트. 옆으로 두 줄이 함께 갑니다.
 모든 단계의 스키마와 DDL을 만드는 <strong>Git의 스키마 계약</strong>, 모든 구성 요소를 선언하고 배포하고 관측하는
 <strong>컨트롤 플레인 API</strong>입니다.</p>
-<h3>유즈케이스</h3>
+<h3 id="유즈케이스">유즈케이스</h3>
 <table>
 <thead>
 <tr>
@@ -648,13 +648,13 @@ CPU 12개와 7.75 GiB를 봅니다.</p>
 고정된 오프셋, 도심에서 멀어질수록 조금 더해지는 손실로 정합니다. 그래서 세 도시가 서로 다릅니다.
 이미 아는 음영 지역(인벤토리의 <code>known_weak</code>)은 "신호 약한 10"에서 빼서 새로 약해진 곳이 보이게 합니다.
 PCI는 서빙 사이트마다 고정입니다.</p>
-<h3>PoC에서 검증한 기능</h3>
+<h3 id="poc에서-검증한-기능">PoC에서 검증한 기능</h3>
 <p>받은 그대로 적재 · 적재 순간의 정제(MV) · 인벤토리 Dictionary로 보강(<code>dictGet</code>, 지역 이름) · 적재 시
 사전 집계(셀 × 1분) · 골드 위의 골드(셀 × 1분에서 이어받는 셀 × 10분, 원본과 일치) · 지리 축(지역 ×
 1분) · 1분마다 새로 고치는 답(Refreshable MV) · 모든 단계에서 같은 20행 · 급격한 하락 알림 · 읽기
 전용 사용자의 HTTP 서빙 · H3 지리 함수. 각각 03–05에 검사가 있고, '새로 고침 중에도 20행'과 '읽기
 전용 사용자는 쓰지 못함'은 2026-10-18 손으로 확인했습니다.</p>
-<h3>배운 것 (a–c는 2026-10-18 이 실습에서 26.9.13.15로 측정, d–f는 실무 지침이며 측정하지 않음)</h3>
+<h3 id="배운-것-ac는-2026-10-18-이-실습에서-2691315로-측정-df는-실무-지침이며-측정하지-않음">배운 것 (a–c는 2026-10-18 이 실습에서 26.9.13.15로 측정, d–f는 실무 지침이며 측정하지 않음)</h3>
 <ul>
 <li>Nullable의 비용은 주로 질의의 복잡도입니다. 브론즈의 NOC 질의에는 <code>assumeNotNull</code>, <code>IS NOT NULL</code>,
   <code>stringToH3</code>, <code>cityHash64</code>가 필요하고 실버에서는 필요 없습니다.</li>
@@ -670,7 +670,7 @@ PCI는 서빙 사이트마다 고정입니다.</p>
   필요합니다. 읽기 전용 사용자에 결과·시간 한도, 적재 쪽은 큰 배치나 async insert.</li>
 <li>가명 트레이스도 개인정보입니다(아래 "가입자 데이터").</li>
 </ul>
-<h3>가입자 데이터</h3>
+<h3 id="가입자-데이터">가입자 데이터</h3>
 <p>브론즈에는 벤더가 준 IMSI 해시가 들어 있습니다. 여기서는 시험망 PLMN에 10자리 MSIN을 붙인 값의 키 없는
 SHA-256이라, 그 범위의 번호를 모두 대입해 보면 되돌릴 수 있습니다. 실제 환경에서는 키 없는 해시에 기대면
 안 됩니다. 실버는 이를 <code>cityHash64</code>로 바꾸는데, 이것은 고정된 64비트 가명이지 익명 데이터가 아닙니다.
@@ -678,7 +678,7 @@ SHA-256이라, 그 범위의 번호를 모두 대입해 보면 되돌릴 수 있
 <code>users</code>가 1일 수도 있습니다. 가명처리한 데이터도 개인정보입니다(GDPR 전문 26항, 제4조(5)). 운영에서는
 레이크 밖에 둔 키로 해시(HMAC)하고 키를 교체하며, 행 단위 단계는 접근을 좁히고 보존 기간을 짧게 두고,
 서빙 결과에서는 최소 인원 미만을 가립니다.</p>
-<h3>이 실습이 돌리는 레이어</h3>
+<h3 id="이-실습이-돌리는-레이어">이 실습이 돌리는 레이어</h3>
 <p>참조 구조에서 원천 메시지와 표준화는 Kafka와 스트림 처리에 있습니다. 흐름을 한곳에서 보이도록 이
 실습은 네 단계를 모두 ClickHouse 안에 두고 Materialized View로 잇습니다.</p>
 <p>네 개 모두 <code>oss_lake</code> 데이터베이스(Atomic)의 테이블입니다.</p>
@@ -744,7 +744,7 @@ SHA-256이라, 그 범위의 번호를 모두 대입해 보면 되돌릴 수 있
 골드는 2일이고, 모두 일 단위 파티션에 <code>ttl_only_drop_parts = 1</code>이라 만료된 데이터를 다시 쓰지 않고 파트째
 버립니다. 그래서 파티션 하나가 TTL보다 최대 하루 더 남을 수 있습니다. 오래된 컨테이너를 다시 열지 말고
 실습을 다시 적재하세요.</p>
-<h3>어느 레이어에서도 같은 답</h3>
+<h3 id="어느-레이어에서도-같은-답">어느 레이어에서도 같은 답</h3>
 <p><code>03-queries.sql</code>은 뷰 네 개(<code>noc_from_bronze</code>, <code>_silver</code>, <code>_gold</code>, <code>_serving</code>)로 각 레이어에 NOC
 질문을 던지고, 서빙을 새로 고친 뒤, 네 레이어가 같은 20행을 돌려주지 않으면 실패합니다(검사 중에 예약된 새로 고침이
 서빙을 바꿀 수 있어 먼저 Memory 테이블에 고정해 둡니다). 검사가 실제로 걸리는 것도 확인했습니다. 서빙
@@ -786,7 +786,7 @@ SHA-256이라, 그 범위의 번호를 모두 대입해 보면 되돌릴 수 있
 <p>2시간치 생성(<code>02-generate.sql</code>)은 16.5초 걸렸습니다. 라이브 데모 버튼 한 번: 브론즈에 180,000행을
 넣는 데 0.17–0.23초, 서빙 새로 고침까지 0.42–0.48초(세 번 누름). 그 뒤에도 <code>/api/q/&lt;n&gt;</code> 네 개의
 답은 같았습니다.</p>
-<h3>만드는 중에 만난 잘못된 결과 (26.6–26.9)</h3>
+<h3 id="만드는-중에-만난-잘못된-결과-266269">만드는 중에 만난 잘못된 결과 (26.6–26.9)</h3>
 <p>초기의 <code>tools/hol run</code> 두 번이 같은 20행 검사에서 실패했습니다. 같은 1시간에 대해 실버가 브론즈보다
 몇 행 적게 돌려준 것입니다. 원인(2026-10-18 측정): <code>DateTime64(3)</code> 기본 키 컬럼에서
 <code>event_ts &lt; &lt;DateTime 값&gt;</code> 조건이 키 조건 <code>event_ts &lt;= &lt;그 값&gt; - 1초</code>로 바뀝니다
@@ -802,7 +802,7 @@ SHA-256이라, 그 범위의 번호를 모두 대입해 보면 되돌릴 수 있
 <p>이 실습은 <code>event_ts</code>를 <code>DateTime64(3)</code> 경계(<code>toDateTime64(…, 3)</code>)와 비교합니다. 그러면 키 조건이
 <code>(-Inf, '1792313040')</code>이 되고, 버그가 나타났던 실행도 이 변경으로 통과했습니다. 골드의 <code>bucket</code>은
 <code>DateTime</code>을 <code>DateTime</code>과 비교하므로 영향이 없습니다.</p>
-<h3>함정 하나: 원본과 더는 맞지 않는 집계 상태</h3>
+<h3 id="함정-하나-원본과-더는-맞지-않는-집계-상태">함정 하나: 원본과 더는 맞지 않는 집계 상태</h3>
 <p><code>AggregateFunction</code> 컬럼의 인자 타입은 Nullable 여부까지 원본 컬럼과 맞아야 합니다.
 <code>pitfall.sql</code>이 임시 데이터베이스에서 재현합니다(<code>tools/hol</code>은 실행하지 않습니다. 일부러 실패합니다).
 2026-10-18 측정:</p>
@@ -821,7 +821,7 @@ SHA-256이라, 그 범위의 번호를 모두 대입해 보면 되돌릴 수 있
 <p>이 실습의 골드 레이어는 rsrp를 단순 합계(<code>count(rsrp)</code>, <code>sum(ifNull(rsrp, 0))</code>)로 두고 <code>uniqState</code>에는
 Nullable이 아닌 해시를 넣어 이 함정을 피합니다. 상태 타입을 원본에 맞추는 방법
 (<code>AggregateFunction(avg, Nullable(Float32))</code>)도 있습니다.</p>
-<h3>파일</h3>
+<h3 id="파일">파일</h3>
 <table>
 <thead>
 <tr>
@@ -904,7 +904,7 @@ Nullable이 아닌 해시를 넣어 이 함정을 피합니다. 상태 타입을
 </tr>
 </tbody>
 </table>
-<h3>실행</h3>
+<h3 id="실행">실행</h3>
 <p>SQL만, 일회용 컨테이너에서:</p>
 <pre><code class="language-bash">tools/hol run usecase/oss-network-quality-lake
 </code></pre>
@@ -922,7 +922,7 @@ open usecase/oss-network-quality-lake/site/dist/index.html
 <code>docker rm -f oss-lake-demo</code>로 컨테이너를 지웁니다.</p>
 <p>SQL을 바꾼 뒤에는 적재된 컨테이너를 대상으로 스냅숏을 다시 만듭니다:
 <code>CH_URL=http://localhost:18123 usecase/oss-network-quality-lake/snapshot.sh</code>.</p>
-<h3>ClickHouse Cloud에서 (라이브 사이트)</h3>
+<h3 id="clickhouse-cloud에서-라이브-사이트">ClickHouse Cloud에서 (라이브 사이트)</h3>
 <p><a href="https://oss-lake.clickhouse.kr/">https://oss-lake.clickhouse.kr/</a>는 녹화가 아니라 실제 데이터입니다.</p>
 <ul>
 <li><strong>레이크</strong>: AWS의 ClickHouse Cloud 서비스에 있는 <code>oss_lake</code> 데이터베이스.
@@ -991,7 +991,7 @@ NOC 쿼리가 reader 한도 3천만 행의 75%를 넘게 읽으면 실패합니�
   브론즈와 실버가 2026-10-19 추정보다 큽니다. 위 비용은 다시 계산하지 않았습니다.</li>
 <li>나중에 유휴 축소를 켜면 흐름이 서비스를 계속 깨워 둡니다. 그 전에 흐름을 멈추세요.</li>
 </ul>
-<h3>언어</h3>
+<h3 id="언어">언어</h3>
 <p>한국어가 원본입니다. <code>site/i18n/{ko,en,ja,zh,es,de}.json</code>은 언어마다 카탈로그 하나이며 설명 페이지와 데모가
 함께 씁니다. <code>build.py</code>는 <code>/</code>(en), <code>/ko/</code>, <code>/ja/</code>, <code>/zh/</code>, <code>/es/</code>, <code>/de/</code>를 쓰고, 키 집합이 다르면 실패합니다
 (확인: <code>ja.json</code>에서 <code>cta.note</code>를 빼자 <code>ja.json: missing ['cta.note']</code>로 멈춤). SQL, 테이블과 컬럼
@@ -1008,13 +1008,13 @@ zh를 확인했습니다.</p>
 NOC, Materialized View)를 따릅니다. 그리드 칸은 <em>Rasterzelle</em>, 무선 셀은 <em>Funkzelle</em>입니다. 숫자는
 스페인어와 같이 <code>180.000</code>, <code>0,4</code>로 쓰고, <code>:lang(de)</code>에 <code>hyphens: auto</code>를 켜서 긴 합성어가 아무 데서나
 끊기지 않고 음절에서 끊깁니다.</p>
-<h3>다루지 않는 것</h3>
+<h3 id="다루지-않는-것">다루지 않는 것</h3>
 <ul>
 <li>규모: 2시간, 셀 약 2만 개. 크기가 아니라 흐름이 목적입니다.</li>
 <li>실제 probe 형식, 실제 IMSI 암호화, Kafka나 오브젝트 스토리지 적재: 브론즈는 SQL로 채웁니다.</li>
 <li>노트 사이트 게시(<code>web</code>을 설정하지 않음).</li>
 </ul>
-<h3>작성자</h3>
+<h3 id="작성자">작성자</h3>
 <p>Ken Lee (ClickHouse SA) · License: MIT</p></div>
   <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/usecase/oss-network-quality-lake"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
   <nav class="pager"><a class="step prev" href="../../../labs/usecase/timeseries-promql-oss/index.html"><span class="dir"><span class="en">← Previous</span><span class="ko">← 이전</span></span><span class="what">TimeSeries Engine + PromQL — Self-managed ClickHouse</span></a><a class="step next" href="../../../labs/usecase/loom-code-index/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">Loom code index on a shell/SQL lab repository: install, index, and an A/B with Claude Code</span></a></nav>

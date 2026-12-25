@@ -36,60 +36,60 @@
     <span aria-hidden="true">/</span><code>usecase/mysql-protocol-benchmark</code>
     
   </nav>
-  <div class="readme en"><h1>MySQL vs ClickHouse Point Query 성능 비교</h1>
+  <div class="readme"><h1 id="mysql-vs-clickhouse-point-query-성능-비교">MySQL vs ClickHouse Point Query 성능 비교</h1>
 <blockquote>
 <p><strong>Related notes · 관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/case-study/mysql-point-query/">MySQL 마이그레이션시 Point Query 성능 극대화</a></p>
 </blockquote>
 <p>게임 서버에서 플레이어 마지막 접속 정보 조회 성능 비교 테스트</p>
-<h2>테스트 목적</h2>
+<h2 id="테스트-목적">테스트 목적</h2>
 <ul>
 <li><strong>유즈케이스</strong>: 앱에서 플레이어 캐릭터 마지막 접속 정보 조회</li>
 <li><strong>핵심 질문</strong>: ClickHouse가 Point Query (Primary Key 기반 단일 row 조회)에서 충분한 성능을 제공하는가?</li>
 <li><strong>ClickHouse 최적화</strong>: Primary Key ORDER BY + Bloom Filter Index</li>
 </ul>
-<h2>환경</h2>
+<h2 id="환경">환경</h2>
 <ul>
 <li>데이터: 200만 유저</li>
 <li>동시성: 8, 16, 24, 32</li>
 <li>쿼리: player_id 기반 단일 row SELECT</li>
 </ul>
 <hr />
-<h2>실행 방법</h2>
-<h3>1. 컨테이너 시작</h3>
+<h2 id="실행-방법">실행 방법</h2>
+<h3 id="1-컨테이너-시작">1. 컨테이너 시작</h3>
 <pre><code class="language-bash">cd usecase/mysql-protocol-benchmark
 docker-compose up -d
 </code></pre>
-<h3>2. ClickHouse 데이터 초기화 (1-2분)</h3>
+<h3 id="2-clickhouse-데이터-초기화-1-2분">2. ClickHouse 데이터 초기화 (1-2분)</h3>
 <pre><code class="language-bash">docker exec -i clickhouse-test clickhouse-client &lt; init/clickhouse/init.sql
 </code></pre>
-<h3>3. MySQL 데이터 초기화 (10-15분)</h3>
+<h3 id="3-mysql-데이터-초기화-10-15분">3. MySQL 데이터 초기화 (10-15분)</h3>
 <pre><code class="language-bash">docker exec -it mysql-test mysql -u testuser -ptestpass gamedb &lt; init/mysql/02_generate_data.sql
 </code></pre>
 <p>또는 MySQL 접속 후 직접 실행:</p>
 <pre><code class="language-bash">docker exec -it mysql-test mysql -u testuser -ptestpass gamedb
 mysql&gt; source /docker-entrypoint-initdb.d/02_generate_data.sql
 </code></pre>
-<h3>4. 연결 테스트</h3>
+<h3 id="4-연결-테스트">4. 연결 테스트</h3>
 <pre><code class="language-bash"># MySQL
 mysql -h localhost -P 3306 -u testuser -ptestpass gamedb -e &quot;SELECT COUNT(*) FROM player_last_login;&quot;
 
 # ClickHouse (MySQL Protocol)
 mysql -h localhost -P 9004 -u testuser -ptestpass gamedb -e &quot;SELECT count() FROM player_last_login;&quot;
 </code></pre>
-<h3>5. 벤치마크 실행</h3>
+<h3 id="5-벤치마크-실행">5. 벤치마크 실행</h3>
 <pre><code class="language-bash">pip install mysql-connector-python
 python benchmark.py
 </code></pre>
 <hr />
-<h2>ClickHouse 최적화 포인트</h2>
-<h3>1. Primary Key ORDER BY</h3>
+<h2 id="clickhouse-최적화-포인트">ClickHouse 최적화 포인트</h2>
+<h3 id="1-primary-key-order-by">1. Primary Key ORDER BY</h3>
 <pre><code class="language-sql">ORDER BY player_id
 </code></pre>
 <ul>
 <li>player_id 기반 Binary Search 가능</li>
 <li>Sparse Index로 해당 Granule 빠르게 탐색</li>
 </ul>
-<h3>2. Bloom Filter Index</h3>
+<h3 id="2-bloom-filter-index">2. Bloom Filter Index</h3>
 <pre><code class="language-sql">INDEX idx_player_id_bloom player_id TYPE bloom_filter(0.01) GRANULARITY 1
 </code></pre>
 <ul>
@@ -98,7 +98,7 @@ python benchmark.py
 <li>Point Query 시 불필요한 granule 스킵</li>
 </ul>
 <hr />
-<h2>디렉토리 구조</h2>
+<h2 id="디렉토리-구조">디렉토리 구조</h2>
 <pre><code>mysql-protocol-benchmark/
 ├── docker-compose.yml
 ├── lab.yaml                              # 실습 메타데이터 (게시 키)
@@ -119,98 +119,10 @@ python benchmark.py
         └── 02_generate_data.sql
 </code></pre>
 <hr />
-<h2>정리</h2>
+<h2 id="정리">정리</h2>
 <pre><code class="language-bash">docker-compose down -v
 </code></pre>
-<h2>License</h2>
-<p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p></div>
-  <div class="readme ko"><h1>MySQL vs ClickHouse Point Query 성능 비교</h1>
-<blockquote>
-<p><strong>Related notes · 관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/case-study/mysql-point-query/">MySQL 마이그레이션시 Point Query 성능 극대화</a></p>
-</blockquote>
-<p>게임 서버에서 플레이어 마지막 접속 정보 조회 성능 비교 테스트</p>
-<h2>테스트 목적</h2>
-<ul>
-<li><strong>유즈케이스</strong>: 앱에서 플레이어 캐릭터 마지막 접속 정보 조회</li>
-<li><strong>핵심 질문</strong>: ClickHouse가 Point Query (Primary Key 기반 단일 row 조회)에서 충분한 성능을 제공하는가?</li>
-<li><strong>ClickHouse 최적화</strong>: Primary Key ORDER BY + Bloom Filter Index</li>
-</ul>
-<h2>환경</h2>
-<ul>
-<li>데이터: 200만 유저</li>
-<li>동시성: 8, 16, 24, 32</li>
-<li>쿼리: player_id 기반 단일 row SELECT</li>
-</ul>
-<hr />
-<h2>실행 방법</h2>
-<h3>1. 컨테이너 시작</h3>
-<pre><code class="language-bash">cd usecase/mysql-protocol-benchmark
-docker-compose up -d
-</code></pre>
-<h3>2. ClickHouse 데이터 초기화 (1-2분)</h3>
-<pre><code class="language-bash">docker exec -i clickhouse-test clickhouse-client &lt; init/clickhouse/init.sql
-</code></pre>
-<h3>3. MySQL 데이터 초기화 (10-15분)</h3>
-<pre><code class="language-bash">docker exec -it mysql-test mysql -u testuser -ptestpass gamedb &lt; init/mysql/02_generate_data.sql
-</code></pre>
-<p>또는 MySQL 접속 후 직접 실행:</p>
-<pre><code class="language-bash">docker exec -it mysql-test mysql -u testuser -ptestpass gamedb
-mysql&gt; source /docker-entrypoint-initdb.d/02_generate_data.sql
-</code></pre>
-<h3>4. 연결 테스트</h3>
-<pre><code class="language-bash"># MySQL
-mysql -h localhost -P 3306 -u testuser -ptestpass gamedb -e &quot;SELECT COUNT(*) FROM player_last_login;&quot;
-
-# ClickHouse (MySQL Protocol)
-mysql -h localhost -P 9004 -u testuser -ptestpass gamedb -e &quot;SELECT count() FROM player_last_login;&quot;
-</code></pre>
-<h3>5. 벤치마크 실행</h3>
-<pre><code class="language-bash">pip install mysql-connector-python
-python benchmark.py
-</code></pre>
-<hr />
-<h2>ClickHouse 최적화 포인트</h2>
-<h3>1. Primary Key ORDER BY</h3>
-<pre><code class="language-sql">ORDER BY player_id
-</code></pre>
-<ul>
-<li>player_id 기반 Binary Search 가능</li>
-<li>Sparse Index로 해당 Granule 빠르게 탐색</li>
-</ul>
-<h3>2. Bloom Filter Index</h3>
-<pre><code class="language-sql">INDEX idx_player_id_bloom player_id TYPE bloom_filter(0.01) GRANULARITY 1
-</code></pre>
-<ul>
-<li>False Positive Rate 1%</li>
-<li>GRANULARITY 1: 각 granule마다 별도 bloom filter</li>
-<li>Point Query 시 불필요한 granule 스킵</li>
-</ul>
-<hr />
-<h2>디렉토리 구조</h2>
-<pre><code>mysql-protocol-benchmark/
-├── docker-compose.yml
-├── lab.yaml                              # 실습 메타데이터 (게시 키)
-├── benchmark.py                          # 포인트 쿼리 벤치마크
-├── benchmark_comprehensive.py            # 종합 벤치마크
-├── benchmark_report.txt, benchmark_results.json
-├── benchmark_comprehensive_report.txt, benchmark_comprehensive_results.json
-├── FINAL_REPORT.md, PERFORMANCE_REPORT.md
-├── CLICKHOUSE_TUNING_GUIDE.md
-├── README.md
-└── init/
-    ├── clickhouse/
-    │   ├── config.xml
-    │   ├── users.xml
-    │   └── init.sql
-    └── mysql/
-        ├── 01_schema.sql
-        └── 02_generate_data.sql
-</code></pre>
-<hr />
-<h2>정리</h2>
-<pre><code class="language-bash">docker-compose down -v
-</code></pre>
-<h2>License</h2>
+<h2 id="license">License</h2>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p></div>
   <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/usecase/mysql-protocol-benchmark"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
   <nav class="pager"><a class="step prev" href="../../../labs/usecase/mysql-prewhere/index.html"><span class="dir"><span class="en">← Previous</span><span class="ko">← 이전</span></span><span class="what">MySQL Protocol PREWHERE Testing</span></a><a class="step next" href="../../../labs/usecase/timeseries-promql-oss/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">TimeSeries Engine + PromQL — Self-managed ClickHouse</span></a></nav>

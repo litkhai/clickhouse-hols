@@ -36,30 +36,30 @@
     <span aria-hidden="true">/</span><code>local/releases/25.9</code>
     <span class="badge ok"><span class="en">verified on</span><span class="ko">검증</span> 25.9.7.56</span>
   </nav>
-  <div class="readme en"><h1>ClickHouse 25.9 New Features Lab</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-259-new-features-lab">ClickHouse 25.9 New Features Lab</h1>
 <hr />
 <blockquote>
 <p><strong>Related notes</strong> (Korean): <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-join/">ClickHouse에서의 JOIN 기능 발전 연대기</a></p>
 </blockquote>
 <p>A hands-on laboratory for learning and testing ClickHouse 25.9 new features. This directory focuses on verified and working features newly added in ClickHouse 25.9 (released 2025-09-25; 25 new features, 22 performance optimizations, 83 bug fixes).</p>
-<h3>📋 Overview</h3>
+<h3 id="-overview">📋 Overview</h3>
 <p>ClickHouse 25.9 includes automatic join optimization, full-text search indexes, streaming secondary indexes, and new array functions.</p>
-<h3>🎯 Key Features</h3>
+<h3 id="-key-features">🎯 Key Features</h3>
 <ol>
 <li><strong>Automatic Global Join Reordering</strong> - Statistics-based join optimization</li>
 <li><strong>New Text Index</strong> - Experimental full-text search capabilities</li>
 <li><strong>Streaming Secondary Indices</strong> - Faster query startup with incremental index reading</li>
 <li><strong>arrayExcept Function</strong> - Efficient array filtering</li>
 </ol>
-<h3>🚀 Quick Start</h3>
-<h4>Prerequisites</h4>
+<h3 id="-quick-start">🚀 Quick Start</h3>
+<h4 id="prerequisites">Prerequisites</h4>
 <ul>
 <li>macOS (with Docker Desktop)</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/oss-docker">oss-docker</a> environment setup</li>
 <li>8GB+ RAM recommended</li>
 <li>10GB+ disk space</li>
 </ul>
-<h4>Setup and Run</h4>
+<h4 id="setup-and-run">Setup and Run</h4>
 <pre><code class="language-bash"># 1. Install and start ClickHouse 25.9
 cd local/releases/25.9
 ./00-setup.sh
@@ -70,13 +70,13 @@ cd local/releases/25.9
 ./03-streaming-indices.sh    # Streaming secondary indexes
 ./04-array-except.sh         # arrayExcept function
 </code></pre>
-<h4>What <code>./00-setup.sh</code> Does</h4>
+<h4 id="what-00-setupsh-does">What <code>./00-setup.sh</code> Does</h4>
 <p>The setup script performs the following:
 - Configure ClickHouse 25.9 using oss-docker
 - Start ClickHouse on port 8123
 - Verify installation
 - Display connection information</p>
-<h4>Manual Execution (SQL only)</h4>
+<h4 id="manual-execution-sql-only">Manual Execution (SQL only)</h4>
 <p>To execute SQL files directly:</p>
 <pre><code class="language-bash"># Connect to ClickHouse client
 cd ../../oss-docker
@@ -86,8 +86,8 @@ cd ../../oss-docker
 cd ../releases/25.9
 source 01-join-reordering.sql
 </code></pre>
-<h3>📚 Feature Details</h3>
-<h4>1. Automatic Global Join Reordering (01-join-reordering)</h4>
+<h3 id="-feature-details">📚 Feature Details</h3>
+<h4 id="1-automatic-global-join-reordering-01-join-reordering">1. Automatic Global Join Reordering (01-join-reordering)</h4>
 <p><strong>What it does:</strong> Automatically reorders multi-table joins based on table statistics and data volumes</p>
 <p><strong>Test Content:</strong>
 - Creates tables of different sizes (countries: 100, products: 10K, orders: 1M, customers: 50K)
@@ -116,7 +116,7 @@ JOIN countries c ON o.country_id = c.country_id
 GROUP BY c.continent, p.category;
 </code></pre>
 <hr />
-<h4>2. Text Index - Full-Text Search (02-text-index)</h4>
+<h4 id="2-text-index---full-text-search-02-text-index">2. Text Index - Full-Text Search (02-text-index)</h4>
 <p><strong>What it does:</strong> Provides experimental full-text search capabilities with streaming-friendly design</p>
 <p><strong>Test Content:</strong>
 - Creates articles table with 10,000 records
@@ -149,7 +149,7 @@ FROM articles
 WHERE content LIKE '%ClickHouse%';
 </code></pre>
 <hr />
-<h4>3. Streaming Secondary Indices (03-streaming-indices)</h4>
+<h4 id="3-streaming-secondary-indices-03-streaming-indices">3. Streaming Secondary Indices (03-streaming-indices)</h4>
 <p><strong>What it does:</strong> Reads indices incrementally alongside data scanning for faster query startup</p>
 <p><strong>Test Content:</strong>
 - Creates events table with 5M records
@@ -187,7 +187,7 @@ WHERE user_id BETWEEN 1000 AND 2000
 LIMIT 100;
 </code></pre>
 <hr />
-<h4>4. arrayExcept Function (04-array-except)</h4>
+<h4 id="4-arrayexcept-function-04-array-except">4. arrayExcept Function (04-array-except)</h4>
 <p><strong>What it does:</strong> New function to filter arrays by removing elements from another array</p>
 <p><strong>Test Content:</strong>
 - Basic array filtering
@@ -214,8 +214,8 @@ SELECT
     arrayExcept(all_permissions, revoked_permissions) AS active_permissions
 FROM user_permissions;
 </code></pre>
-<h3>🔧 Management</h3>
-<h4>ClickHouse Connection Info</h4>
+<h3 id="-management">🔧 Management</h3>
+<h4 id="clickhouse-connection-info">ClickHouse Connection Info</h4>
 <p>After running <code>./00-setup.sh</code>:</p>
 <ul>
 <li><strong>Web UI</strong>: http://localhost:8123/play</li>
@@ -223,7 +223,7 @@ FROM user_permissions;
 <li><strong>TCP Port</strong>: localhost:9000</li>
 <li><strong>User</strong>: default (no password)</li>
 </ul>
-<h4>Useful Commands</h4>
+<h4 id="useful-commands">Useful Commands</h4>
 <pre><code class="language-bash">cd ../../oss-docker
 
 # Check status
@@ -235,14 +235,14 @@ FROM user_permissions;
 # Stop ClickHouse
 ./stop.sh
 </code></pre>
-<h4>Data Verification</h4>
+<h4 id="data-verification">Data Verification</h4>
 <pre><code class="language-bash"># Check tables
 docker exec -it clickhouse-25-9 clickhouse-client -q &quot;SHOW TABLES&quot;
 
 # Check version
 curl http://localhost:8123/
 </code></pre>
-<h3>📂 File Structure</h3>
+<h3 id="-file-structure">📂 File Structure</h3>
 <pre><code>25.9/
 ├── README.md                       # This document
 ├── 00-setup.sh                     # ClickHouse 25.9 installation script
@@ -255,7 +255,7 @@ curl http://localhost:8123/
 ├── 04-array-except.sh              # arrayExcept runner
 └── 04-array-except.sql             # arrayExcept SQL
 </code></pre>
-<h3>📊 Test Data Summary</h3>
+<h3 id="-test-data-summary">📊 Test Data Summary</h3>
 <table>
 <thead>
 <tr>
@@ -310,7 +310,7 @@ curl http://localhost:8123/
 </tr>
 </tbody>
 </table>
-<h3>🔍 Feature Status</h3>
+<h3 id="-feature-status">🔍 Feature Status</h3>
 <table>
 <thead>
 <tr>
@@ -342,7 +342,7 @@ curl http://localhost:8123/
 </tr>
 </tbody>
 </table>
-<h3>🆕 What's New in 25.9</h3>
+<h3 id="-whats-new-in-259">🆕 What's New in 25.9</h3>
 <ul>
 <li><strong>Automatic global join reordering</strong> — reorders join graphs across tables</li>
 <li><strong>Streaming secondary indices</strong> — interleaves index checks with data reads</li>
@@ -356,28 +356,28 @@ curl http://localhost:8123/
 <li><strong>Boolean settings without an argument</strong> — <code>SET describe_compact_output;</code></li>
 <li><strong>S3 storage class</strong> — specify classes such as <code>INTELLIGENT_TIERING</code></li>
 </ul>
-<h3>🔍 Additional Resources</h3>
+<h3 id="-additional-resources">🔍 Additional Resources</h3>
 <ul>
 <li><a href="https://clickhouse.com/blog/clickhouse-release-25-09">ClickHouse 25.9 Release Blog</a></li>
 <li><a href="https://presentations.clickhouse.com/2025-release-25.9/">ClickHouse 25.9 Release Call</a></li>
 <li><a href="https://clickhouse.com/docs/">ClickHouse Documentation</a></li>
 <li><a href="https://github.com/ClickHouse/ClickHouse/releases">ClickHouse GitHub Releases</a></li>
 </ul>
-<h3>🎓 Learning Path</h3>
-<h4>For Beginners</h4>
+<h3 id="-learning-path">🎓 Learning Path</h3>
+<h4 id="for-beginners">For Beginners</h4>
 <ol>
 <li>Start with <strong>arrayExcept</strong> (easiest) - Array filtering basics</li>
 <li>Try <strong>Streaming Indices</strong> (intermediate) - Index optimization</li>
 <li>Explore <strong>Text Index</strong> (intermediate) - Full-text search implementation</li>
 <li>Advanced: <strong>Join Reordering</strong> (advanced) - Complex join optimization</li>
 </ol>
-<h4>For Advanced Users</h4>
+<h4 id="for-advanced-users">For Advanced Users</h4>
 <ol>
 <li><strong>Join Reordering</strong> - Complex analytical query optimization</li>
 <li><strong>Text Index</strong> - Search functionality implementation</li>
 <li><strong>Streaming Indices</strong> - Performance tuning</li>
 </ol>
-<h3>🚨 Important Notes</h3>
+<h3 id="-important-notes">🚨 Important Notes</h3>
 <ul>
 <li>All features verified on ClickHouse 25.9.7.56</li>
 <li><strong>Experimental Features</strong>: Text Index is experimental in 25.9 (<code>SET allow_experimental_full_text_index = 1</code>, as in <code>02-text-index.sql</code>). Join reordering runs with its default <code>query_plan_join_swap_table = 'auto'</code>; the lab sets it to <code>false</code> only for the baseline</li>
@@ -388,7 +388,7 @@ curl http://localhost:8123/
 <p><strong>Key Settings:</strong>
 - <code>SET query_plan_join_swap_table = 'auto';</code> - Enable join reordering
 - <code>SET use_skip_indexes_on_data_read = 1;</code> - Enable streaming indices</p>
-<h3>🧹 Cleanup</h3>
+<h3 id="-cleanup">🧹 Cleanup</h3>
 <p>To stop and remove ClickHouse 25.9:</p>
 <pre><code class="language-bash">cd ../../oss-docker
 ./stop.sh
@@ -396,38 +396,38 @@ curl http://localhost:8123/
 # Optional: Delete data
 ./cleanup.sh
 </code></pre>
-<h3>📄 License</h3>
+<h3 id="-license">📄 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h3>🤝 Contributing</h3>
+<h3 id="-contributing">🤝 Contributing</h3>
 <p>Issues and pull requests welcome! Please refer to the main repository for contribution guidelines.</p>
-<h3>📬 Support</h3>
+<h3 id="-support">📬 Support</h3>
 <p>For questions or issues:
 1. Check this README and test output
 2. Review ClickHouse official documentation
 3. Create an issue in the main repository</p>
 <hr /></div>
-  <div class="readme ko"><blockquote>
+  <div class="readme ko" id="한국어"><blockquote>
 <p><strong>관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-join/">ClickHouse에서의 JOIN 기능 발전 연대기</a></p>
 </blockquote>
 <p>ClickHouse 25.9 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 9월 25일 출시된 ClickHouse 25.9(신기능 25건, 성능 최적화 22건, 버그 수정 83건)에서 새롭게 추가된 기능들을 실습하고 반복 학습할 수 있도록 구성되어 있습니다.</p>
-<h3>📋 개요</h3>
+<h3 id="-개요">📋 개요</h3>
 <p>ClickHouse 25.9는 자동 조인 최적화, 전문 검색 인덱스, 스트리밍 보조 인덱스, 그리고 새로운 배열 함수를 포함합니다.</p>
-<h3>🎯 주요 기능</h3>
+<h3 id="-주요-기능">🎯 주요 기능</h3>
 <ol>
 <li><strong>Automatic Global Join Reordering</strong> - 통계 기반 조인 최적화</li>
 <li><strong>New Text Index</strong> - 실험적 전문 검색 기능</li>
 <li><strong>Streaming Secondary Indices</strong> - 증분 인덱스 읽기로 더 빠른 쿼리 시작</li>
 <li><strong>arrayExcept Function</strong> - 효율적인 배열 필터링</li>
 </ol>
-<h3>🚀 빠른 시작</h3>
-<h4>사전 요구사항</h4>
+<h3 id="-빠른-시작">🚀 빠른 시작</h3>
+<h4 id="사전-요구사항">사전 요구사항</h4>
 <ul>
 <li>macOS (with Docker Desktop)</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/oss-docker">oss-docker</a> 환경 구성</li>
 <li>8GB+ RAM recommended</li>
 <li>10GB+ disk space</li>
 </ul>
-<h4>설정 및 실행</h4>
+<h4 id="설정-및-실행">설정 및 실행</h4>
 <pre><code class="language-bash"># 1. ClickHouse 25.9 설치 및 시작
 cd local/releases/25.9
 ./00-setup.sh
@@ -438,13 +438,13 @@ cd local/releases/25.9
 ./03-streaming-indices.sh    # 스트리밍 보조 인덱스
 ./04-array-except.sh         # arrayExcept 함수
 </code></pre>
-<h4><code>./00-setup.sh</code> 수행 내용</h4>
+<h4 id="00-setupsh-수행-내용"><code>./00-setup.sh</code> 수행 내용</h4>
 <p>Setup 스크립트는 다음을 수행합니다:
 - Configure ClickHouse 25.9 using oss-docker
 - Start ClickHouse on port 8123
 - Verify installation
 - Display connection information</p>
-<h4>수동 실행 (SQL만)</h4>
+<h4 id="수동-실행-sql만">수동 실행 (SQL만)</h4>
 <p>SQL 파일을 직접 실행하려면:</p>
 <pre><code class="language-bash"># ClickHouse 클라이언트 접속
 cd ../../oss-docker
@@ -454,8 +454,8 @@ cd ../../oss-docker
 cd ../releases/25.9
 source 01-join-reordering.sql
 </code></pre>
-<h3>📚 기능 상세</h3>
-<h4>1. Automatic Global Join Reordering (01-join-reordering)</h4>
+<h3 id="-기능-상세">📚 기능 상세</h3>
+<h4 id="1-automatic-global-join-reordering-01-join-reordering-1">1. Automatic Global Join Reordering (01-join-reordering)</h4>
 <p><strong>기능:</strong> 테이블 통계와 데이터 볼륨을 기반으로 다중 테이블 조인을 자동으로 재정렬</p>
 <p><strong>테스트 내용:</strong>
 - Creates tables of different sizes (countries: 100, products: 10K, orders: 1M, customers: 50K)
@@ -484,7 +484,7 @@ JOIN countries c ON o.country_id = c.country_id
 GROUP BY c.continent, p.category;
 </code></pre>
 <hr />
-<h4>2. Text Index - Full-Text Search (02-text-index)</h4>
+<h4 id="2-text-index---full-text-search-02-text-index-1">2. Text Index - Full-Text Search (02-text-index)</h4>
 <p><strong>기능:</strong> 스트리밍 친화적 설계의 실험적 전문 검색 기능 제공</p>
 <p><strong>테스트 내용:</strong>
 - Creates articles table with 10,000 records
@@ -517,7 +517,7 @@ FROM articles
 WHERE content LIKE '%ClickHouse%';
 </code></pre>
 <hr />
-<h4>3. Streaming Secondary Indices (03-streaming-indices)</h4>
+<h4 id="3-streaming-secondary-indices-03-streaming-indices-1">3. Streaming Secondary Indices (03-streaming-indices)</h4>
 <p><strong>기능:</strong> 데이터 스캔과 함께 인덱스를 점진적으로 읽어 더 빠른 쿼리 시작</p>
 <p><strong>테스트 내용:</strong>
 - Creates events table with 5M records
@@ -555,7 +555,7 @@ WHERE user_id BETWEEN 1000 AND 2000
 LIMIT 100;
 </code></pre>
 <hr />
-<h4>4. arrayExcept Function (04-array-except)</h4>
+<h4 id="4-arrayexcept-function-04-array-except-1">4. arrayExcept Function (04-array-except)</h4>
 <p><strong>기능:</strong> 다른 배열의 요소를 제거하여 배열을 필터링하는 새로운 함수</p>
 <p><strong>테스트 내용:</strong>
 - Basic array filtering
@@ -582,8 +582,8 @@ SELECT
     arrayExcept(all_permissions, revoked_permissions) AS active_permissions
 FROM user_permissions;
 </code></pre>
-<h3>🔧 관리</h3>
-<h4>ClickHouse 접속 정보</h4>
+<h3 id="-관리">🔧 관리</h3>
+<h4 id="clickhouse-접속-정보">ClickHouse 접속 정보</h4>
 <p><code>./00-setup.sh</code> 실행 후:</p>
 <ul>
 <li><strong>Web UI</strong>: http://localhost:8123/play</li>
@@ -591,7 +591,7 @@ FROM user_permissions;
 <li><strong>TCP Port</strong>: localhost:9000</li>
 <li><strong>User</strong>: default (no password)</li>
 </ul>
-<h4>유용한 명령어</h4>
+<h4 id="유용한-명령어">유용한 명령어</h4>
 <pre><code class="language-bash">cd ../../oss-docker
 
 # Check status
@@ -603,14 +603,14 @@ FROM user_permissions;
 # Stop ClickHouse
 ./stop.sh
 </code></pre>
-<h4>데이터 확인</h4>
+<h4 id="데이터-확인">데이터 확인</h4>
 <pre><code class="language-bash"># Check tables
 docker exec -it clickhouse-25-9 clickhouse-client -q &quot;SHOW TABLES&quot;
 
 # Check version
 curl http://localhost:8123/
 </code></pre>
-<h3>📂 파일 구조</h3>
+<h3 id="-파일-구조">📂 파일 구조</h3>
 <pre><code>25.9/
 ├── README.md                       # 이 문서
 ├── 00-setup.sh                     # ClickHouse 25.9 설치 스크립트
@@ -623,7 +623,7 @@ curl http://localhost:8123/
 ├── 04-array-except.sh              # arrayExcept 실행 스크립트
 └── 04-array-except.sql             # arrayExcept SQL
 </code></pre>
-<h3>📊 테스트 데이터 요약</h3>
+<h3 id="-테스트-데이터-요약">📊 테스트 데이터 요약</h3>
 <table>
 <thead>
 <tr>
@@ -678,7 +678,7 @@ curl http://localhost:8123/
 </tr>
 </tbody>
 </table>
-<h3>🔍 기능 상태</h3>
+<h3 id="-기능-상태">🔍 기능 상태</h3>
 <table>
 <thead>
 <tr>
@@ -710,7 +710,7 @@ curl http://localhost:8123/
 </tr>
 </tbody>
 </table>
-<h3>🆕 25.9의 새로운 기능</h3>
+<h3 id="-259의-새로운-기능">🆕 25.9의 새로운 기능</h3>
 <ul>
 <li><strong>Automatic global join reordering</strong> — reorders join graphs across tables</li>
 <li><strong>Streaming secondary indices</strong> — interleaves index checks with data reads</li>
@@ -724,28 +724,28 @@ curl http://localhost:8123/
 <li><strong>Boolean settings without an argument</strong> — <code>SET describe_compact_output;</code></li>
 <li><strong>S3 storage class</strong> — specify classes such as <code>INTELLIGENT_TIERING</code></li>
 </ul>
-<h3>🔍 추가 자료</h3>
+<h3 id="-추가-자료">🔍 추가 자료</h3>
 <ul>
 <li><a href="https://clickhouse.com/blog/clickhouse-release-25-09">ClickHouse 25.9 Release Blog</a></li>
 <li><a href="https://presentations.clickhouse.com/2025-release-25.9/">ClickHouse 25.9 Release Call</a></li>
 <li><a href="https://clickhouse.com/docs/">ClickHouse Documentation</a></li>
 <li><a href="https://github.com/ClickHouse/ClickHouse/releases">ClickHouse GitHub Releases</a></li>
 </ul>
-<h3>🎓 학습 경로</h3>
-<h4>초급자용</h4>
+<h3 id="-학습-경로">🎓 학습 경로</h3>
+<h4 id="초급자용">초급자용</h4>
 <ol>
 <li>Start with <strong>arrayExcept</strong> (가장 쉬움) - 배열 필터링 기초</li>
 <li>Try <strong>Streaming Indices</strong> (중급) - 인덱스 최적화</li>
 <li>Explore <strong>Text Index</strong> (중급) - 전문 검색 구현</li>
 <li>Advanced: <strong>Join Reordering</strong> (고급) - 복잡한 조인 최적화</li>
 </ol>
-<h4>고급 사용자용</h4>
+<h4 id="고급-사용자용">고급 사용자용</h4>
 <ol>
 <li><strong>Join Reordering</strong> - 복잡한 분석 쿼리 최적화</li>
 <li><strong>Text Index</strong> - 검색 기능 구축</li>
 <li><strong>Streaming Indices</strong> - 성능 튜닝</li>
 </ol>
-<h3>🚨 중요 참고사항</h3>
+<h3 id="-중요-참고사항">🚨 중요 참고사항</h3>
 <ul>
 <li><strong>Experimental Features</strong>: Text Index는 25.9에서 실험적 기능입니다(<code>02-text-index.sql</code>처럼 <code>SET allow_experimental_full_text_index = 1</code>). Join reordering은 기본값 <code>query_plan_join_swap_table = 'auto'</code>로 동작하고, 실습은 기준선을 잴 때만 <code>false</code>로 둡니다</li>
 <li><strong>Settings Required</strong>: 실험적 기능은 적절한 SET 명령으로 활성화해야 합니다</li>
@@ -755,7 +755,7 @@ curl http://localhost:8123/
 <p><strong>주요 설정:</strong>
 - <code>SET query_plan_join_swap_table = 'auto';</code> - 조인 재정렬 활성화
 - <code>SET use_skip_indexes_on_data_read = 1;</code> - 스트리밍 인덱스 활성화</p>
-<h3>🧹 정리</h3>
+<h3 id="-정리">🧹 정리</h3>
 <p>ClickHouse 25.9를 중지하고 제거하려면:</p>
 <pre><code class="language-bash">cd ../../oss-docker
 ./stop.sh
@@ -763,11 +763,11 @@ curl http://localhost:8123/
 # Optional: 데이터 삭제
 ./cleanup.sh
 </code></pre>
-<h3>📄 라이선스</h3>
+<h3 id="-라이선스">📄 라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 저장소 전체와 동일합니다.</p>
-<h3>🤝 기여</h3>
+<h3 id="-기여">🤝 기여</h3>
 <p>Issues와 pull requests를 환영합니다! 기여 가이드라인은 메인 저장소를 참조해주세요.</p>
-<h3>📬 지원</h3>
+<h3 id="-지원">📬 지원</h3>
 <p>질문이나 문제가 있으면:
 1. 이 README와 테스트 출력을 확인하세요
 2. ClickHouse 공식 문서를 검토하세요

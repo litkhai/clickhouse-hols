@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>workload/mv-vs-rmv</code>
     
   </nav>
-  <div class="readme en"><h1>MV vs RMV Resource Efficiency Comparison Test</h1>
+  <div class="readme en" id="english"><h1 id="mv-vs-rmv-resource-efficiency-comparison-test">MV vs RMV Resource Efficiency Comparison Test</h1>
 <hr />
 <blockquote>
 <p><strong>Related notes</strong> (Korean): <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-refreshable-materialized-view/">ClickHouse Refreshable Materialized View</a></p>
@@ -44,19 +44,19 @@
 <p><em>English translation of the Korean original, LLM-assisted (2026-10-06).</em></p>
 <p>ClickHouse's Materialized View (MV) and Refreshable Materialized View (RMV) are compared quantitatively for resource efficiency in this test project.</p>
 <hr />
-<h3>📋 Project Overview</h3>
-<h4>Purpose</h4>
+<h3 id="-project-overview">📋 Project Overview</h3>
+<h4 id="purpose">Purpose</h4>
 <ul>
 <li>Compare the resource usage patterns of MV (real-time processing) and RMV (batch processing)</li>
 <li>Measure quantitative indicators such as part count, disk usage and query performance</li>
 <li>Provide a guide to the best choice per use case</li>
 </ul>
-<h4>Key Question</h4>
+<h4 id="key-question">Key Question</h4>
 <p><strong>"Is RMV more resource-efficient than MV in high-frequency INSERT environments?"</strong></p>
 <hr />
-<h3>🎯 Test Results Summary</h3>
+<h3 id="-test-results-summary">🎯 Test Results Summary</h3>
 <p>✅ <strong>Hypothesis Confirmed</strong></p>
-<h4>Quick Test (5 min, 300K rows)</h4>
+<h4 id="quick-test-5-min-300k-rows">Quick Test (5 min, 300K rows)</h4>
 <table>
 <thead>
 <tr>
@@ -81,7 +81,7 @@
 </tr>
 </tbody>
 </table>
-<h4>Full Test (30 min, 1.9M rows) ⭐</h4>
+<h4 id="full-test-30-min-19m-rows-">Full Test (30 min, 1.9M rows) ⭐</h4>
 <table>
 <thead>
 <tr>
@@ -115,7 +115,7 @@
 <p>📊 <strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/mv-vs-rmv/test-results-report.md">View the full results report</a></strong>
 📊 <strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/mv-vs-rmv/FINAL-TEST-REPORT.md">30-minute Full Test final report</a></strong> ⭐</p>
 <hr />
-<h3>🏗️ Project Structure</h3>
+<h3 id="️-project-structure">🏗️ Project Structure</h3>
 <pre><code>workload/mv-vs-rmv/
 ├── README.md                           # Project overview
 ├── mv-rmv-test-plan.md                # Original test plan
@@ -143,8 +143,8 @@
     └── analyze_results.sql           # Collection of result analysis queries
 </code></pre>
 <hr />
-<h3>🚀 Quick Start</h3>
-<h4>1. Prerequisites</h4>
+<h3 id="-quick-start">🚀 Quick Start</h3>
+<h4 id="1-prerequisites">1. Prerequisites</h4>
 <pre><code class="language-bash"># Install Python package
 pip3 install clickhouse-connect
 
@@ -156,7 +156,7 @@ set -a &amp;&amp; . ./.env &amp;&amp; set +a
 </code></pre>
 <p><code>scripts/*.py</code> read <code>CH_HOST</code>, <code>CH_USER</code>, <code>CH_PASSWORD</code> and <code>CH_DATABASE</code>,
 and exit with a guidance message if <code>CH_HOST</code> or <code>CH_PASSWORD</code> is missing.</p>
-<h4>2. Schema Setup</h4>
+<h4 id="2-schema-setup">2. Schema Setup</h4>
 <pre><code class="language-bash"># Create database and tables
 clickhouse client --host YOUR_HOST --secure --password YOUR_PASSWORD \
   &lt; setup/01-create-database.sql
@@ -173,12 +173,12 @@ clickhouse client --host YOUR_HOST --secure --password YOUR_PASSWORD \
 clickhouse client --host YOUR_HOST --secure --password YOUR_PASSWORD \
   &lt; setup/05-create-monitoring-tables.sql
 </code></pre>
-<h4>3. Run Quick Test (5 minutes)</h4>
+<h4 id="3-run-quick-test-5-minutes">3. Run Quick Test (5 minutes)</h4>
 <pre><code class="language-bash"># Edit HOST and PASSWORD in the script, then run
 cd scripts/
 python3 quick_test.py
 </code></pre>
-<h4>4. Check Results</h4>
+<h4 id="4-check-results">4. Check Results</h4>
 <pre><code class="language-bash"># Check table row counts
 clickhouse client --host YOUR_HOST --secure --password YOUR_PASSWORD --query &quot;
 SELECT 'Source' AS table_name, count() FROM mv_vs_rmv.events_source
@@ -198,8 +198,8 @@ ORDER BY table
 FORMAT Pretty&quot;
 </code></pre>
 <hr />
-<h3>📊 Test Scenarios</h3>
-<h4>Scenario 1: Quick Test (5 min) ✅ Done</h4>
+<h3 id="-test-scenarios">📊 Test Scenarios</h3>
+<h4 id="scenario-1-quick-test-5-min--done">Scenario 1: Quick Test (5 min) ✅ Done</h4>
 <ul>
 <li><strong>Duration</strong>: 5 minutes</li>
 <li><strong>Data volume</strong>: 300,000 rows</li>
@@ -207,7 +207,7 @@ FORMAT Pretty&quot;
 <li><strong>Status</strong>: ✅ Done (2025-12-16)</li>
 <li><strong>Report</strong>: <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/mv-vs-rmv/test-results-report.md">test-results-report.md</a></li>
 </ul>
-<h4>Scenario 2: Full Test (30 min) ✅ Done ⭐</h4>
+<h4 id="scenario-2-full-test-30-min--done-">Scenario 2: Full Test (30 min) ✅ Done ⭐</h4>
 <ul>
 <li><strong>Duration</strong>: 30.2 minutes (actual data generation)</li>
 <li><strong>Data volume</strong>: 1,908,000 rows (exceeded the target!)</li>
@@ -217,36 +217,36 @@ FORMAT Pretty&quot;
 <li><strong>Report</strong>: <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/mv-vs-rmv/FINAL-TEST-REPORT.md">FINAL-TEST-REPORT.md</a> ⭐</li>
 </ul>
 <hr />
-<h3>🔍 Key Findings</h3>
-<h4>1. Part Management Efficiency</h4>
+<h3 id="-key-findings">🔍 Key Findings</h3>
+<h4 id="1-part-management-efficiency">1. Part Management Efficiency</h4>
 <ul>
 <li>✅ RMV <strong>reduces the part count 5x</strong> through batch processing</li>
 <li>✅ Fewer parts → less merge load → lower CPU/Memory usage</li>
 </ul>
-<h4>2. Disk Usage</h4>
+<h4 id="2-disk-usage">2. Disk Usage</h4>
 <ul>
 <li>✅ RMV <strong>reduces disk usage 5x</strong> compared with MV</li>
 <li>✅ Creating fewer, larger parts is more efficient</li>
 </ul>
-<h4>3. Query Performance</h4>
+<h4 id="3-query-performance">3. Query Performance</h4>
 <ul>
 <li>✅ RMV <strong>reduces the number of query executions 3x</strong> through batch processing</li>
 <li>✅ RMV <strong>reduces the amount of data read 7x</strong></li>
 </ul>
-<h4>4. Processing Pattern</h4>
+<h4 id="4-processing-pattern">4. Processing Pattern</h4>
 <ul>
 <li><strong>MV</strong>: Continuous, steady resource usage (real-time)</li>
 <li><strong>RMV</strong>: Intermittent spikes every 5 minutes (batch)</li>
 </ul>
 <hr />
-<h3>💡 Practical Recommendations</h3>
-<h4>Use MV When:</h4>
+<h3 id="-practical-recommendations">💡 Practical Recommendations</h3>
+<h4 id="use-mv-when">Use MV When:</h4>
 <ul>
 <li>✅ Real-time data reflection is required (&lt; 1 second latency)</li>
 <li>✅ INSERT frequency is low (up to a few hundred per minute)</li>
 <li>✅ Real-time dashboard, alerting</li>
 </ul>
-<h4>Use RMV When:</h4>
+<h4 id="use-rmv-when">Use RMV When:</h4>
 <ul>
 <li>✅ Batch delay is acceptable (5-10 minutes)</li>
 <li>✅ High-frequency INSERT (hundreds to thousands per second or more)</li>
@@ -255,8 +255,8 @@ FORMAT Pretty&quot;
 <li>✅ Analytical workloads, Reporting</li>
 </ul>
 <hr />
-<h3>🧪 Test Execution Guide</h3>
-<h4>Option 1: Quick Test (5 min - recommended)</h4>
+<h3 id="-test-execution-guide">🧪 Test Execution Guide</h3>
+<h4 id="option-1-quick-test-5-min---recommended">Option 1: Quick Test (5 min - recommended)</h4>
 <pre><code class="language-bash">cd scripts/
 python3 quick_test.py
 </code></pre>
@@ -264,7 +264,7 @@ python3 quick_test.py
 - Quick validation (done in 5 minutes)
 - Immediate results
 - Suited to POCs and demos</p>
-<h4>Option 2: Full Test (30 min)</h4>
+<h4 id="option-2-full-test-30-min">Option 2: Full Test (30 min)</h4>
 <pre><code class="language-bash">cd scripts/
 python3 run_test.py
 </code></pre>
@@ -275,8 +275,8 @@ python3 run_test.py
 - More accurate statistics</p>
 <p><strong>Note</strong>: The Full test includes monitoring collection</p>
 <hr />
-<h3>📈 Monitoring and Analysis</h3>
-<h4>Real-time Monitoring</h4>
+<h3 id="-monitoring-and-analysis">📈 Monitoring and Analysis</h3>
+<h4 id="real-time-monitoring">Real-time Monitoring</h4>
 <pre><code class="language-sql">-- Check table row counts
 SELECT
     'Source' AS table_name, count() AS rows
@@ -293,43 +293,43 @@ SELECT status, last_success_time, next_refresh_time
 FROM system.view_refreshes
 WHERE database = 'mv_vs_rmv';
 </code></pre>
-<h4>Analysis Queries</h4>
+<h4 id="analysis-queries">Analysis Queries</h4>
 <pre><code class="language-bash"># See the queries/analyze_results.sql file
 clickhouse client --host YOUR_HOST --secure --password YOUR_PASSWORD \
   &lt; queries/analyze_results.sql
 </code></pre>
 <hr />
-<h3>🎓 Learnings</h3>
-<h4>1. ClickHouse Part Management</h4>
+<h3 id="-learnings">🎓 Learnings</h3>
+<h4 id="1-clickhouse-part-management">1. ClickHouse Part Management</h4>
 <ul>
 <li>ClickHouse stores data in units of parts</li>
 <li>Many parts → more merge load, lower query performance</li>
 <li>Creating fewer, larger parts through batch processing is efficient</li>
 </ul>
-<h4>2. Real-time vs Batch Trade-off</h4>
+<h4 id="2-real-time-vs-batch-trade-off">2. Real-time vs Batch Trade-off</h4>
 <ul>
 <li><strong>Real-time (MV)</strong>: Low latency, high resource cost</li>
 <li><strong>Batch (RMV)</strong>: High latency, low resource cost</li>
 <li>Choosing to fit the use case matters</li>
 </ul>
-<h4>3. Using Refreshable Materialized Views</h4>
+<h4 id="3-using-refreshable-materialized-views">3. Using Refreshable Materialized Views</h4>
 <ul>
 <li>A new feature in ClickHouse 25.x</li>
 <li>Set the batch interval with the REFRESH EVERY clause</li>
 <li>Add incremental data with APPEND mode</li>
 </ul>
 <hr />
-<h3>🔧 Troubleshooting</h3>
-<h4>Problem 1: Python package missing</h4>
+<h3 id="-troubleshooting">🔧 Troubleshooting</h3>
+<h4 id="problem-1-python-package-missing">Problem 1: Python package missing</h4>
 <pre><code class="language-bash">pip3 install clickhouse-connect
 </code></pre>
-<h4>Problem 2: Connection failure</h4>
+<h4 id="problem-2-connection-failure">Problem 2: Connection failure</h4>
 <ul>
 <li>Check the host address</li>
 <li>Check the password</li>
 <li>Use the --secure option (ClickHouse Cloud)</li>
 </ul>
-<h4>Problem 3: RMV does not refresh</h4>
+<h4 id="problem-3-rmv-does-not-refresh">Problem 3: RMV does not refresh</h4>
 <pre><code class="language-sql">-- Check RMV status
 SELECT * FROM system.view_refreshes
 WHERE database = 'mv_vs_rmv';
@@ -338,31 +338,31 @@ WHERE database = 'mv_vs_rmv';
 SYSTEM REFRESH VIEW mv_vs_rmv.events_rmv_batch;
 </code></pre>
 <hr />
-<h3>📚 References</h3>
-<h4>ClickHouse Official Documentation</h4>
+<h3 id="-references">📚 References</h3>
+<h4 id="clickhouse-official-documentation">ClickHouse Official Documentation</h4>
 <ul>
 <li><a href="https://clickhouse.com/docs/en/guides/developer/cascading-materialized-views">Materialized Views</a></li>
 <li><a href="https://clickhouse.com/docs/en/guides/developer/cascading-materialized-views#refreshable-materialized-views">Refreshable Materialized Views</a></li>
 <li><a href="https://clickhouse.com/docs/partitions">Part Management</a></li>
 </ul>
-<h4>Related Documents</h4>
+<h4 id="related-documents">Related Documents</h4>
 <ul>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/mv-vs-rmv/mv-rmv-test-plan.md">Original test plan</a></li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/mv-vs-rmv/detailed-test-plan.md">Detailed execution plan</a></li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/mv-vs-rmv/test-results-report.md">Final results report</a> 📊</li>
 </ul>
 <hr />
-<h3>👥 Contributors</h3>
+<h3 id="-contributors">👥 Contributors</h3>
 <ul>
 <li><strong>Test design and execution</strong>: Claude Code</li>
 <li><strong>Test environment</strong>: ClickHouse Cloud</li>
 <li><strong>Date</strong>: 2025-12-16</li>
 </ul>
 <hr />
-<h3>📄 License</h3>
+<h3 id="-license">📄 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
 <hr />
-<h3>🎯 Next Steps</h3>
+<h3 id="-next-steps">🎯 Next Steps</h3>
 <ol>
 <li>✅ Quick Test (5 min) - Done ✅</li>
 <li>✅ Full Test (30 min) - Done ✅</li>
@@ -376,27 +376,27 @@ SYSTEM REFRESH VIEW mv_vs_rmv.events_rmv_batch;
 <hr />
 <p><strong>Last Updated</strong>: 2025-12-16</p>
 <hr /></div>
-  <div class="readme ko"><blockquote>
+  <div class="readme ko" id="한국어"><blockquote>
 <p><strong>관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-refreshable-materialized-view/">ClickHouse Refreshable Materialized View</a></p>
 </blockquote>
-<h3>MV vs RMV 리소스 효율성 비교 테스트</h3>
+<h3 id="mv-vs-rmv-리소스-효율성-비교-테스트">MV vs RMV 리소스 효율성 비교 테스트</h3>
 <p>ClickHouse의 Materialized View (MV)와 Refreshable Materialized View (RMV)의 리소스 효율성을 정량적으로 비교 분석하는 테스트 프로젝트입니다.</p>
 <p>This is a test project that quantitatively compares and analyzes the resource efficiency between ClickHouse's Materialized View (MV) and Refreshable Materialized View (RMV).</p>
 <hr />
-<h3>📋 프로젝트 개요 / Project Overview</h3>
-<h4>목적 / Purpose</h4>
+<h3 id="-프로젝트-개요--project-overview">📋 프로젝트 개요 / Project Overview</h3>
+<h4 id="목적--purpose">목적 / Purpose</h4>
 <ul>
 <li>MV (실시간 처리)와 RMV (배치 처리)의 리소스 사용 패턴 비교</li>
 <li>Part 생성 수, Disk 사용량, 쿼리 성능 등 정량적 지표 측정</li>
 <li>Use case별 최적의 선택 가이드 제공</li>
 </ul>
-<h4>핵심 질문 / Key Question</h4>
+<h4 id="핵심-질문--key-question">핵심 질문 / Key Question</h4>
 <p><strong>"고빈도 INSERT 환경에서 RMV가 MV보다 리소스 효율적인가?"</strong></p>
 <p><strong>"Is RMV more resource-efficient than MV in high-frequency INSERT environments?"</strong></p>
 <hr />
-<h3>🎯 테스트 결과 요약 / Test Results Summary</h3>
+<h3 id="-테스트-결과-요약--test-results-summary">🎯 테스트 결과 요약 / Test Results Summary</h3>
 <p>✅ <strong>가설 입증 완료 / Hypothesis Confirmed</strong></p>
-<h4>Quick Test (5분, 300K rows)</h4>
+<h4 id="quick-test-5분-300k-rows">Quick Test (5분, 300K rows)</h4>
 <table>
 <thead>
 <tr>
@@ -421,7 +421,7 @@ SYSTEM REFRESH VIEW mv_vs_rmv.events_rmv_batch;
 </tr>
 </tbody>
 </table>
-<h4>Full Test (30분, 1.9M rows) ⭐</h4>
+<h4 id="full-test-30분-19m-rows-">Full Test (30분, 1.9M rows) ⭐</h4>
 <table>
 <thead>
 <tr>
@@ -455,7 +455,7 @@ SYSTEM REFRESH VIEW mv_vs_rmv.events_rmv_batch;
 <p>📊 <strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/mv-vs-rmv/test-results-report.md">전체 결과 보고서 보기</a></strong>
 📊 <strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/mv-vs-rmv/FINAL-TEST-REPORT.md">30분 Full Test 최종 보고서</a></strong> ⭐</p>
 <hr />
-<h3>🏗️ 프로젝트 구조 / Project Structure</h3>
+<h3 id="️-프로젝트-구조--project-structure">🏗️ 프로젝트 구조 / Project Structure</h3>
 <pre><code>workload/mv-vs-rmv/
 ├── README.md                           # 프로젝트 개요
 ├── mv-rmv-test-plan.md                # 원본 테스트 계획
@@ -483,8 +483,8 @@ SYSTEM REFRESH VIEW mv_vs_rmv.events_rmv_batch;
     └── analyze_results.sql           # 결과 분석 쿼리 모음
 </code></pre>
 <hr />
-<h3>🚀 빠른 시작 / Quick Start</h3>
-<h4>1. 사전 준비 / Prerequisites</h4>
+<h3 id="-빠른-시작--quick-start">🚀 빠른 시작 / Quick Start</h3>
+<h4 id="1-사전-준비--prerequisites">1. 사전 준비 / Prerequisites</h4>
 <pre><code class="language-bash"># Python 패키지 설치
 pip3 install clickhouse-connect
 
@@ -496,7 +496,7 @@ set -a &amp;&amp; . ./.env &amp;&amp; set +a
 </code></pre>
 <p><code>scripts/*.py</code>는 <code>CH_HOST</code>, <code>CH_USER</code>, <code>CH_PASSWORD</code>, <code>CH_DATABASE</code>를 읽고,
 <code>CH_HOST</code> 또는 <code>CH_PASSWORD</code>가 없으면 안내 메시지와 함께 종료합니다.</p>
-<h4>2. 스키마 설정 / Schema Setup</h4>
+<h4 id="2-스키마-설정--schema-setup">2. 스키마 설정 / Schema Setup</h4>
 <pre><code class="language-bash"># Database 및 테이블 생성
 clickhouse client --host YOUR_HOST --secure --password YOUR_PASSWORD \
   &lt; setup/01-create-database.sql
@@ -513,12 +513,12 @@ clickhouse client --host YOUR_HOST --secure --password YOUR_PASSWORD \
 clickhouse client --host YOUR_HOST --secure --password YOUR_PASSWORD \
   &lt; setup/05-create-monitoring-tables.sql
 </code></pre>
-<h4>3. Quick 테스트 실행 (5분) / Run Quick Test (5 minutes)</h4>
+<h4 id="3-quick-테스트-실행-5분--run-quick-test-5-minutes">3. Quick 테스트 실행 (5분) / Run Quick Test (5 minutes)</h4>
 <pre><code class="language-bash"># 스크립트에서 HOST와 PASSWORD 수정 후 실행
 cd scripts/
 python3 quick_test.py
 </code></pre>
-<h4>4. 결과 확인 / Check Results</h4>
+<h4 id="4-결과-확인--check-results">4. 결과 확인 / Check Results</h4>
 <pre><code class="language-bash"># 테이블 행 수 확인
 clickhouse client --host YOUR_HOST --secure --password YOUR_PASSWORD --query &quot;
 SELECT 'Source' AS table_name, count() FROM mv_vs_rmv.events_source
@@ -538,8 +538,8 @@ ORDER BY table
 FORMAT Pretty&quot;
 </code></pre>
 <hr />
-<h3>📊 테스트 시나리오 / Test Scenarios</h3>
-<h4>Scenario 1: Quick Test (5분) ✅ 완료</h4>
+<h3 id="-테스트-시나리오--test-scenarios">📊 테스트 시나리오 / Test Scenarios</h3>
+<h4 id="scenario-1-quick-test-5분--완료">Scenario 1: Quick Test (5분) ✅ 완료</h4>
 <ul>
 <li><strong>지속 시간</strong>: 5분</li>
 <li><strong>데이터 볼륨</strong>: 300,000 rows</li>
@@ -547,7 +547,7 @@ FORMAT Pretty&quot;
 <li><strong>상태</strong>: ✅ 완료 (2025-12-16)</li>
 <li><strong>보고서</strong>: <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/mv-vs-rmv/test-results-report.md">test-results-report.md</a></li>
 </ul>
-<h4>Scenario 2: Full Test (30분) ✅ 완료 ⭐</h4>
+<h4 id="scenario-2-full-test-30분--완료-">Scenario 2: Full Test (30분) ✅ 완료 ⭐</h4>
 <ul>
 <li><strong>지속 시간</strong>: 30.2분 (실제 데이터 생성)</li>
 <li><strong>데이터 볼륨</strong>: 1,908,000 rows (목표 초과 달성!)</li>
@@ -557,36 +557,36 @@ FORMAT Pretty&quot;
 <li><strong>보고서</strong>: <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/mv-vs-rmv/FINAL-TEST-REPORT.md">FINAL-TEST-REPORT.md</a> ⭐</li>
 </ul>
 <hr />
-<h3>🔍 주요 발견사항 / Key Findings</h3>
-<h4>1. Part 관리 효율성 / Part Management Efficiency</h4>
+<h3 id="-주요-발견사항--key-findings">🔍 주요 발견사항 / Key Findings</h3>
+<h4 id="1-part-관리-효율성--part-management-efficiency">1. Part 관리 효율성 / Part Management Efficiency</h4>
 <ul>
 <li>✅ RMV는 배치 처리로 <strong>Part 수를 5배 줄임</strong></li>
 <li>✅ 적은 Part 수 → 적은 Merge 부하 → 낮은 CPU/Memory 사용</li>
 </ul>
-<h4>2. Disk 사용량 / Disk Usage</h4>
+<h4 id="2-disk-사용량--disk-usage">2. Disk 사용량 / Disk Usage</h4>
 <ul>
 <li>✅ RMV는 MV 대비 <strong>Disk 사용량 5배 감소</strong></li>
 <li>✅ 큰 Part를 적게 생성하는 것이 더 효율적</li>
 </ul>
-<h4>3. 쿼리 성능 / Query Performance</h4>
+<h4 id="3-쿼리-성능--query-performance">3. 쿼리 성능 / Query Performance</h4>
 <ul>
 <li>✅ RMV는 배치 처리로 <strong>쿼리 실행 횟수 3배 감소</strong></li>
 <li>✅ RMV는 읽은 데이터 양 <strong>7배 감소</strong></li>
 </ul>
-<h4>4. 처리 패턴 / Processing Pattern</h4>
+<h4 id="4-처리-패턴--processing-pattern">4. 처리 패턴 / Processing Pattern</h4>
 <ul>
 <li><strong>MV</strong>: 지속적이고 일정한 리소스 사용 (Real-time)</li>
 <li><strong>RMV</strong>: 5분마다 간헐적 스파이크 (Batch)</li>
 </ul>
 <hr />
-<h3>💡 실무 권장사항 / Practical Recommendations</h3>
-<h4>MV 사용 권장 / Use MV When:</h4>
+<h3 id="-실무-권장사항--practical-recommendations">💡 실무 권장사항 / Practical Recommendations</h3>
+<h4 id="mv-사용-권장--use-mv-when">MV 사용 권장 / Use MV When:</h4>
 <ul>
 <li>✅ 실시간 데이터 반영 필수 (&lt; 1초 latency)</li>
 <li>✅ INSERT 빈도가 낮음 (분당 수백 건 이하)</li>
 <li>✅ Real-time dashboard, alerting</li>
 </ul>
-<h4>RMV 사용 권장 / Use RMV When:</h4>
+<h4 id="rmv-사용-권장--use-rmv-when">RMV 사용 권장 / Use RMV When:</h4>
 <ul>
 <li>✅ 배치 지연 허용 (5~10분)</li>
 <li>✅ 고빈도 INSERT (초당 수백~수천 건 이상)</li>
@@ -595,8 +595,8 @@ FORMAT Pretty&quot;
 <li>✅ Analytical workloads, Reporting</li>
 </ul>
 <hr />
-<h3>🧪 테스트 실행 가이드 / Test Execution Guide</h3>
-<h4>Option 1: Quick Test (5분 - 권장)</h4>
+<h3 id="-테스트-실행-가이드--test-execution-guide">🧪 테스트 실행 가이드 / Test Execution Guide</h3>
+<h4 id="option-1-quick-test-5분---권장">Option 1: Quick Test (5분 - 권장)</h4>
 <pre><code class="language-bash">cd scripts/
 python3 quick_test.py
 </code></pre>
@@ -604,7 +604,7 @@ python3 quick_test.py
 - 빠른 검증 (5분 완료)
 - 즉각적인 결과 확인
 - POC 및 데모에 적합</p>
-<h4>Option 2: Full Test (30분)</h4>
+<h4 id="option-2-full-test-30분">Option 2: Full Test (30분)</h4>
 <pre><code class="language-bash">cd scripts/
 python3 run_test.py
 </code></pre>
@@ -615,8 +615,8 @@ python3 run_test.py
 - 더 정확한 통계</p>
 <p><strong>참고</strong>: Full test는 모니터링 수집 기능 포함</p>
 <hr />
-<h3>📈 모니터링 및 분석 / Monitoring and Analysis</h3>
-<h4>실시간 모니터링 / Real-time Monitoring</h4>
+<h3 id="-모니터링-및-분석--monitoring-and-analysis">📈 모니터링 및 분석 / Monitoring and Analysis</h3>
+<h4 id="실시간-모니터링--real-time-monitoring">실시간 모니터링 / Real-time Monitoring</h4>
 <pre><code class="language-sql">-- 테이블 행 수 확인
 SELECT
     'Source' AS table_name, count() AS rows
@@ -633,43 +633,43 @@ SELECT status, last_success_time, next_refresh_time
 FROM system.view_refreshes
 WHERE database = 'mv_vs_rmv';
 </code></pre>
-<h4>결과 분석 쿼리 / Analysis Queries</h4>
+<h4 id="결과-분석-쿼리--analysis-queries">결과 분석 쿼리 / Analysis Queries</h4>
 <pre><code class="language-bash"># queries/analyze_results.sql 파일 참조
 clickhouse client --host YOUR_HOST --secure --password YOUR_PASSWORD \
   &lt; queries/analyze_results.sql
 </code></pre>
 <hr />
-<h3>🎓 학습 내용 / Learnings</h3>
-<h4>1. ClickHouse Part Management</h4>
+<h3 id="-학습-내용--learnings">🎓 학습 내용 / Learnings</h3>
+<h4 id="1-clickhouse-part-management-1">1. ClickHouse Part Management</h4>
 <ul>
 <li>ClickHouse는 데이터를 Part 단위로 저장</li>
 <li>Part 수가 많으면 → Merge 부하 증가, Query 성능 저하</li>
 <li>배치 처리로 큰 Part를 적게 생성하는 것이 효율적</li>
 </ul>
-<h4>2. Real-time vs Batch Trade-off</h4>
+<h4 id="2-real-time-vs-batch-trade-off-1">2. Real-time vs Batch Trade-off</h4>
 <ul>
 <li><strong>Real-time (MV)</strong>: 낮은 지연, 높은 리소스 비용</li>
 <li><strong>Batch (RMV)</strong>: 높은 지연, 낮은 리소스 비용</li>
 <li>Use case에 맞는 선택이 중요</li>
 </ul>
-<h4>3. Refreshable Materialized View 활용</h4>
+<h4 id="3-refreshable-materialized-view-활용">3. Refreshable Materialized View 활용</h4>
 <ul>
 <li>ClickHouse 25.x의 새로운 기능</li>
 <li>REFRESH EVERY 구문으로 배치 주기 설정</li>
 <li>APPEND 모드로 증분 데이터 추가</li>
 </ul>
 <hr />
-<h3>🔧 트러블슈팅 / Troubleshooting</h3>
-<h4>문제 1: Python 패키지 없음</h4>
+<h3 id="-트러블슈팅--troubleshooting">🔧 트러블슈팅 / Troubleshooting</h3>
+<h4 id="문제-1-python-패키지-없음">문제 1: Python 패키지 없음</h4>
 <pre><code class="language-bash">pip3 install clickhouse-connect
 </code></pre>
-<h4>문제 2: 연결 실패</h4>
+<h4 id="문제-2-연결-실패">문제 2: 연결 실패</h4>
 <ul>
 <li>Host 주소 확인</li>
 <li>Password 확인</li>
 <li>--secure 옵션 사용 (ClickHouse Cloud)</li>
 </ul>
-<h4>문제 3: RMV가 refresh되지 않음</h4>
+<h4 id="문제-3-rmv가-refresh되지-않음">문제 3: RMV가 refresh되지 않음</h4>
 <pre><code class="language-sql">-- RMV 상태 확인
 SELECT * FROM system.view_refreshes
 WHERE database = 'mv_vs_rmv';
@@ -678,32 +678,32 @@ WHERE database = 'mv_vs_rmv';
 SYSTEM REFRESH VIEW mv_vs_rmv.events_rmv_batch;
 </code></pre>
 <hr />
-<h3>📚 참고 자료 / References</h3>
-<h4>ClickHouse 공식 문서</h4>
+<h3 id="-참고-자료--references">📚 참고 자료 / References</h3>
+<h4 id="clickhouse-공식-문서">ClickHouse 공식 문서</h4>
 <ul>
 <li><a href="https://clickhouse.com/docs/en/guides/developer/cascading-materialized-views">Materialized Views</a></li>
 <li><a href="https://clickhouse.com/docs/en/guides/developer/cascading-materialized-views#refreshable-materialized-views">Refreshable Materialized Views</a></li>
 <li><a href="https://clickhouse.com/docs/partitions">Part Management</a></li>
 </ul>
-<h4>관련 문서</h4>
+<h4 id="관련-문서">관련 문서</h4>
 <ul>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/mv-vs-rmv/mv-rmv-test-plan.md">원본 테스트 계획</a></li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/mv-vs-rmv/detailed-test-plan.md">상세 실행 계획</a></li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/mv-vs-rmv/test-results-report.md">최종 결과 보고서</a> 📊</li>
 </ul>
 <hr />
-<h3>👥 기여자 / Contributors</h3>
+<h3 id="-기여자--contributors">👥 기여자 / Contributors</h3>
 <ul>
 <li><strong>테스트 설계 및 실행</strong>: Claude Code</li>
 <li><strong>테스트 환경</strong>: ClickHouse Cloud</li>
 <li><strong>날짜</strong>: 2025-12-16</li>
 </ul>
 <hr />
-<h3>📄 라이선스 / License</h3>
+<h3 id="-라이선스--license">📄 라이선스 / License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 저장소 전체와 동일합니다.</p>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
 <hr />
-<h3>🎯 다음 단계 / Next Steps</h3>
+<h3 id="-다음-단계--next-steps">🎯 다음 단계 / Next Steps</h3>
 <ol>
 <li>✅ Quick Test (5분) - 완료 ✅</li>
 <li>✅ Full Test (30분) - 완료 ✅</li>

@@ -36,12 +36,12 @@
     <span aria-hidden="true">/</span><code>local/releases/25.6</code>
     <span class="badge ok"><span class="en">verified on</span><span class="ko">검증</span> 25.6.13.41</span>
   </nav>
-  <div class="readme en"><h1>ClickHouse 25.6 New Features Lab</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-256-new-features-lab">ClickHouse 25.6 New Features Lab</h1>
 <hr />
 <p>A hands-on laboratory for learning and testing ClickHouse 25.6 new features. This directory focuses on verified and working features newly added in ClickHouse 25.6 (released 2025-06-26).</p>
-<h3>📋 Overview</h3>
+<h3 id="-overview">📋 Overview</h3>
 <p>ClickHouse 25.6 includes CoalescingMergeTree table engine, new Time data types, Bech32 encoding functions, lag/lead window functions, and consistent snapshot capabilities.</p>
-<h3>🎯 Key Features</h3>
+<h3 id="-key-features">🎯 Key Features</h3>
 <ol>
 <li><strong>CoalescingMergeTree</strong> - New table engine optimized for sparse updates</li>
 <li><strong>Time and Time64 Data Types</strong> - New data types for time-of-day representation</li>
@@ -49,13 +49,13 @@
 <li><strong>lag/lead Window Functions</strong> - Window functions for SQL compatibility</li>
 <li><strong>Consistent Snapshot</strong> - Consistent data snapshots across multiple queries</li>
 </ol>
-<h3>🚀 Quick Start</h3>
-<h4>Prerequisites</h4>
+<h3 id="-quick-start">🚀 Quick Start</h3>
+<h4 id="prerequisites">Prerequisites</h4>
 <ul>
 <li>macOS (with Docker Desktop)</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/oss-docker">oss-docker</a> environment setup</li>
 </ul>
-<h4>Setup and Run</h4>
+<h4 id="setup-and-run">Setup and Run</h4>
 <pre><code class="language-bash"># 1. Install and start ClickHouse 25.6
 cd local/releases/25.6
 ./00-setup.sh
@@ -67,7 +67,7 @@ cd local/releases/25.6
 ./04-lag-lead-functions.sh
 ./05-consistent-snapshot.sh
 </code></pre>
-<h4>Manual Execution (SQL only)</h4>
+<h4 id="manual-execution-sql-only">Manual Execution (SQL only)</h4>
 <p>To execute SQL files directly:</p>
 <pre><code class="language-bash"># Connect to ClickHouse client
 cd ../../oss-docker
@@ -77,8 +77,8 @@ cd ../../oss-docker
 cd ../releases/25.6
 source 01-coalescingmergetree.sql
 </code></pre>
-<h3>📚 Feature Details</h3>
-<h4>1. CoalescingMergeTree (01-coalescingmergetree)</h4>
+<h3 id="-feature-details">📚 Feature Details</h3>
+<h4 id="1-coalescingmergetree-01-coalescingmergetree">1. CoalescingMergeTree (01-coalescingmergetree)</h4>
 <p><strong>New Feature:</strong> CoalescingMergeTree table engine optimized for sparse updates</p>
 <p><strong>Test Content:</strong>
 - Four sparse inserts for one key (each sets one or two columns, the rest NULL) into a <code>CoalescingMergeTree ORDER BY key</code> table with <code>Nullable</code> value columns
@@ -103,7 +103,7 @@ cat 01-coalescingmergetree.sql | docker exec -i clickhouse-25-6 clickhouse-clien
 - User state tracking
 - Real-time dashboard updates</p>
 <hr />
-<h4>2. Time and Time64 Data Types (02-time-datatypes)</h4>
+<h4 id="2-time-and-time64-data-types-02-time-datatypes">2. Time and Time64 Data Types (02-time-datatypes)</h4>
 <p><strong>New Feature:</strong> Time and Time64 data types for time-of-day representation</p>
 <p><strong>Test Content:</strong>
 - Time data type (second precision)
@@ -127,7 +127,7 @@ cat 01-coalescingmergetree.sql | docker exec -i clickhouse-25-6 clickhouse-clien
 - Service availability and SLA tracking
 - Time-based access control</p>
 <hr />
-<h4>3. Bech32 Encoding Functions (03-bech32-encoding)</h4>
+<h4 id="3-bech32-encoding-functions-03-bech32-encoding">3. Bech32 Encoding Functions (03-bech32-encoding)</h4>
 <p><strong>New Feature:</strong> Bech32 encoding/decoding functions (<code>bech32Encode</code>, <code>bech32Decode</code>)</p>
 <p><strong>Test Content:</strong>
 - Encode data using bech32Encode() function
@@ -152,7 +152,7 @@ cat 01-coalescingmergetree.sql | docker exec -i clickhouse-25-6 clickhouse-clien
 - External ID mapping for security
 - QR code data encoding</p>
 <hr />
-<h4>4. lag/lead Window Functions (04-lag-lead-functions)</h4>
+<h4 id="4-laglead-window-functions-04-lag-lead-functions">4. lag/lead Window Functions (04-lag-lead-functions)</h4>
 <p><strong>New Feature:</strong> <code>lag()</code> and <code>lead()</code> window functions for accessing previous/next rows</p>
 <p><strong>Test Content:</strong>
 - Access previous row data with lag() function
@@ -177,7 +177,7 @@ cat 01-coalescingmergetree.sql | docker exec -i clickhouse-25-6 clickhouse-clien
 - Session analysis and user journey mapping
 - Anomaly detection compared to previous period</p>
 <hr />
-<h4>5. Consistent Snapshot (05-consistent-snapshot)</h4>
+<h4 id="5-consistent-snapshot-05-consistent-snapshot">5. Consistent Snapshot (05-consistent-snapshot)</h4>
 <p><strong>New Feature:</strong> Consistent snapshot guarantee across multiple queries</p>
 <p><strong>Test Content:</strong>
 - Snapshot isolation for read consistency
@@ -201,15 +201,15 @@ cat 01-coalescingmergetree.sql | docker exec -i clickhouse-25-6 clickhouse-clien
 - Export data to external systems
 - Historical point-in-time analysis
 - Backup validation and data integrity checks</p>
-<h3>🔧 Management</h3>
-<h4>ClickHouse Connection Info</h4>
+<h3 id="-management">🔧 Management</h3>
+<h4 id="clickhouse-connection-info">ClickHouse Connection Info</h4>
 <ul>
 <li><strong>Web UI</strong>: http://localhost:8123/play</li>
 <li><strong>HTTP API</strong>: http://localhost:8123</li>
 <li><strong>TCP</strong>: localhost:9000</li>
 <li><strong>User</strong>: default (no password)</li>
 </ul>
-<h4>Useful Commands</h4>
+<h4 id="useful-commands">Useful Commands</h4>
 <pre><code class="language-bash"># Check ClickHouse status
 cd ../../oss-docker
 ./status.sh
@@ -226,7 +226,7 @@ docker logs clickhouse-25-6
 # Complete removal
 ./stop.sh --cleanup
 </code></pre>
-<h3>📂 File Structure</h3>
+<h3 id="-file-structure">📂 File Structure</h3>
 <pre><code>25.6/
 ├── README.md                      # This document
 ├── 00-setup.sh                    # ClickHouse 25.6 installation script
@@ -241,28 +241,28 @@ docker logs clickhouse-25-6
 ├── 05-consistent-snapshot.sh      # Consistent Snapshot test execution
 └── 05-consistent-snapshot.sql     # Consistent Snapshot SQL
 </code></pre>
-<h3>🎓 Learning Path</h3>
-<h4>For Beginners</h4>
+<h3 id="-learning-path">🎓 Learning Path</h3>
+<h4 id="for-beginners">For Beginners</h4>
 <ol>
 <li><strong>00-setup.sh</strong> - Understand environment setup</li>
 <li><strong>02-time-datatypes</strong> - Start with simple data types</li>
 <li><strong>04-lag-lead-functions</strong> - Learn window function basics</li>
 </ol>
-<h4>For Intermediate Users</h4>
+<h4 id="for-intermediate-users">For Intermediate Users</h4>
 <ol>
 <li><strong>01-coalescingmergetree</strong> - Understand table engine optimization</li>
 <li><strong>03-bech32-encoding</strong> - Encoding and security concepts</li>
 <li><strong>05-consistent-snapshot</strong> - Transaction and consistency</li>
 </ol>
-<h4>For Advanced Users</h4>
+<h4 id="for-advanced-users">For Advanced Users</h4>
 <ul>
 <li>Combine all features for real production scenarios</li>
 <li>Analyze query execution plans with EXPLAIN</li>
 <li>Performance benchmarking and comparison</li>
 <li>Design real-time data pipelines</li>
 </ul>
-<h3>💡 Feature Comparison</h3>
-<h4>CoalescingMergeTree vs ReplacingMergeTree</h4>
+<h3 id="-feature-comparison">💡 Feature Comparison</h3>
+<h4 id="coalescingmergetree-vs-replacingmergetree">CoalescingMergeTree vs ReplacingMergeTree</h4>
 <p>Four inserts for one key: <code>(v1.0, NULL, NULL)</code>, <code>(NULL, 21.5, NULL)</code>, <code>(NULL, NULL, 80)</code>, <code>(v1.1, NULL, 75)</code>; read with <code>FINAL</code> on 25.6.13.41.</p>
 <table>
 <thead>
@@ -305,7 +305,7 @@ docker logs clickhouse-25-6
 </tr>
 </tbody>
 </table>
-<h4>Time vs DateTime</h4>
+<h4 id="time-vs-datetime">Time vs DateTime</h4>
 <table>
 <thead>
 <tr>
@@ -337,7 +337,7 @@ docker logs clickhouse-25-6
 </tr>
 </tbody>
 </table>
-<h3>🆕 What's New in 25.6</h3>
+<h3 id="-whats-new-in-256">🆕 What's New in 25.6</h3>
 <ul>
 <li><strong><code>CoalescingMergeTree</code></strong> — engine for sparse updates (<a href="https://github.com/ClickHouse/ClickHouse/pull/79344">#79344</a>)</li>
 <li><strong><code>Time</code> / <code>Time64</code> data types</strong> — time-of-day types with cast functions (<a href="https://github.com/ClickHouse/ClickHouse/pull/81217">#81217</a>)</li>
@@ -356,14 +356,14 @@ docker logs clickhouse-25-6
 <li><strong><code>system.codecs</code></strong> — introspect available compression codecs (<a href="https://github.com/ClickHouse/ClickHouse/pull/81600">#81600</a>)</li>
 <li><strong>chdig TUI</strong> — bundled terminal UI for ClickHouse (<a href="https://github.com/ClickHouse/ClickHouse/pull/79666">#79666</a>)</li>
 </ul>
-<h3>🔍 Additional Resources</h3>
+<h3 id="-additional-resources">🔍 Additional Resources</h3>
 <ul>
 <li><strong>Official Release Blog</strong>: <a href="https://clickhouse.com/blog/clickhouse-release-25-06">ClickHouse 25.6 Release</a></li>
 <li><strong>ClickHouse Documentation</strong>: <a href="https://clickhouse.com/docs">docs.clickhouse.com</a></li>
 <li><strong>Release Notes</strong>: <a href="https://clickhouse.com/docs/whats-new/changelog">Changelog 2025</a></li>
 <li><strong>GitHub Repository</strong>: <a href="https://github.com/ClickHouse/ClickHouse">ClickHouse GitHub</a></li>
 </ul>
-<h3>📝 Notes</h3>
+<h3 id="-notes">📝 Notes</h3>
 <ul>
 <li>All features verified on ClickHouse 25.6.13.41</li>
 <li>Each script can be executed independently</li>
@@ -372,7 +372,7 @@ docker logs clickhouse-25-6
 <li>Cleanup is commented out by default</li>
 <li>Thorough testing recommended before production use</li>
 </ul>
-<h3>🔒 Security Considerations</h3>
+<h3 id="-security-considerations">🔒 Security Considerations</h3>
 <p><strong>When using Bech32 encoding:</strong>
 - Includes checksum but is not encryption
 - Additional encryption needed for sensitive data
@@ -381,7 +381,7 @@ docker logs clickhouse-25-6
 - Make sure a legitimate NULL is not meant to overwrite a value: the engine cannot tell "not set" from "set to NULL"
 - Ensure consistency at application level
 - Consider concurrency control mechanisms</p>
-<h3>⚡ Performance Tips</h3>
+<h3 id="-performance-tips">⚡ Performance Tips</h3>
 <p><strong>CoalescingMergeTree:</strong>
 - Improve merge efficiency with appropriate ORDER BY keys
 - Manage historical data with partition strategy
@@ -394,21 +394,21 @@ docker logs clickhouse-25-6
 - Limit window size with appropriate PARTITION BY
 - Reduce sort cost with ORDER BY optimization
 - Large offset values affect performance</p>
-<h3>🤝 Contributing</h3>
+<h3 id="-contributing">🤝 Contributing</h3>
 <p>If you have improvements or additional examples for this lab:
 1. Register an issue
 2. Submit a Pull Request
 3. Share feedback</p>
-<h3>📄 License</h3>
+<h3 id="-license">📄 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — free to learn from and modify.</p>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p>
 <p>For questions or issues, please refer to the main <a href="https://github.com/litkhai/clickhouse-hols/blob/main/README.md">clickhouse-hols README</a>.</p>
 <hr /></div>
-  <div class="readme ko"><p>ClickHouse 25.6 신기능을 학습하고 테스트하는 실습 환경입니다. 이 디렉토리는 2025년 6월 26일 출시된 ClickHouse 25.6에서 새롭게 추가된 기능들을 실습하고 반복 학습할 수 있도록 구성되어 있습니다.</p>
-<h3>📋 개요</h3>
+  <div class="readme ko" id="한국어"><p>ClickHouse 25.6 신기능을 학습하고 테스트하는 실습 환경입니다. 이 디렉토리는 2025년 6월 26일 출시된 ClickHouse 25.6에서 새롭게 추가된 기능들을 실습하고 반복 학습할 수 있도록 구성되어 있습니다.</p>
+<h3 id="-개요">📋 개요</h3>
 <p>ClickHouse 25.6은 CoalescingMergeTree 테이블 엔진, 새로운 Time 데이터 타입, Bech32 인코딩 함수, lag/lead 윈도우 함수, 그리고 일관된 스냅샷 기능을 포함합니다.</p>
-<h3>🎯 주요 기능</h3>
+<h3 id="-주요-기능">🎯 주요 기능</h3>
 <ol>
 <li><strong>CoalescingMergeTree</strong> - 희소 업데이트에 최적화된 새로운 테이블 엔진</li>
 <li><strong>Time and Time64 Data Types</strong> - 시간 표현을 위한 새로운 데이터 타입</li>
@@ -416,13 +416,13 @@ docker logs clickhouse-25-6
 <li><strong>lag/lead Window Functions</strong> - SQL 호환성을 위한 윈도우 함수</li>
 <li><strong>Consistent Snapshot</strong> - 여러 쿼리에 걸친 일관된 데이터 스냅샷</li>
 </ol>
-<h3>🚀 빠른 시작</h3>
-<h4>사전 요구사항</h4>
+<h3 id="-빠른-시작">🚀 빠른 시작</h3>
+<h4 id="사전-요구사항">사전 요구사항</h4>
 <ul>
 <li>macOS (with Docker Desktop)</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/oss-docker">oss-docker</a> 환경 구성</li>
 </ul>
-<h4>설정 및 실행</h4>
+<h4 id="설정-및-실행">설정 및 실행</h4>
 <pre><code class="language-bash"># 1. ClickHouse 25.6 설치 및 시작
 cd local/releases/25.6
 ./00-setup.sh
@@ -434,7 +434,7 @@ cd local/releases/25.6
 ./04-lag-lead-functions.sh
 ./05-consistent-snapshot.sh
 </code></pre>
-<h4>수동 실행 (SQL만)</h4>
+<h4 id="수동-실행-sql만">수동 실행 (SQL만)</h4>
 <p>SQL 파일을 직접 실행하려면:</p>
 <pre><code class="language-bash"># ClickHouse 클라이언트 접속
 cd ../../oss-docker
@@ -444,8 +444,8 @@ cd ../../oss-docker
 cd ../releases/25.6
 source 01-coalescingmergetree.sql
 </code></pre>
-<h3>📚 기능 상세</h3>
-<h4>1. CoalescingMergeTree (01-coalescingmergetree)</h4>
+<h3 id="-기능-상세">📚 기능 상세</h3>
+<h4 id="1-coalescingmergetree-01-coalescingmergetree-1">1. CoalescingMergeTree (01-coalescingmergetree)</h4>
 <p><strong>새로운 기능:</strong> 희소 업데이트에 최적화된 CoalescingMergeTree 테이블 엔진</p>
 <p><strong>테스트 내용:</strong>
 - <code>Nullable</code> 값 컬럼을 가진 <code>CoalescingMergeTree ORDER BY key</code> 테이블에 한 키에 대한 희소 INSERT 4건(각각 한두 컬럼만 채우고 나머지는 NULL)
@@ -470,7 +470,7 @@ cat 01-coalescingmergetree.sql | docker exec -i clickhouse-25-6 clickhouse-clien
 - 사용자 상태 추적
 - 실시간 대시보드 업데이트</p>
 <hr />
-<h4>2. Time and Time64 Data Types (02-time-datatypes)</h4>
+<h4 id="2-time-and-time64-data-types-02-time-datatypes-1">2. Time and Time64 Data Types (02-time-datatypes)</h4>
 <p><strong>새로운 기능:</strong> 시간(time-of-day) 표현을 위한 Time 및 Time64 데이터 타입</p>
 <p><strong>테스트 내용:</strong>
 - Time 데이터 타입 (초 정밀도)
@@ -494,7 +494,7 @@ cat 01-coalescingmergetree.sql | docker exec -i clickhouse-25-6 clickhouse-clien
 - 서비스 가용성 및 SLA 추적
 - 시간 기반 접근 제어</p>
 <hr />
-<h4>3. Bech32 Encoding Functions (03-bech32-encoding)</h4>
+<h4 id="3-bech32-encoding-functions-03-bech32-encoding-1">3. Bech32 Encoding Functions (03-bech32-encoding)</h4>
 <p><strong>새로운 기능:</strong> Bech32 인코딩/디코딩 함수 (<code>bech32Encode</code>, <code>bech32Decode</code>)</p>
 <p><strong>테스트 내용:</strong>
 - bech32Encode() 함수를 이용한 데이터 인코딩
@@ -519,7 +519,7 @@ cat 01-coalescingmergetree.sql | docker exec -i clickhouse-25-6 clickhouse-clien
 - 보안을 위한 외부 ID 매핑
 - QR 코드 데이터 인코딩</p>
 <hr />
-<h4>4. lag/lead Window Functions (04-lag-lead-functions)</h4>
+<h4 id="4-laglead-window-functions-04-lag-lead-functions-1">4. lag/lead Window Functions (04-lag-lead-functions)</h4>
 <p><strong>새로운 기능:</strong> 이전/다음 행 접근을 위한 <code>lag()</code> 및 <code>lead()</code> 윈도우 함수</p>
 <p><strong>테스트 내용:</strong>
 - lag() 함수로 이전 행 데이터 접근
@@ -544,7 +544,7 @@ cat 01-coalescingmergetree.sql | docker exec -i clickhouse-25-6 clickhouse-clien
 - 세션 분석 및 사용자 여정 매핑
 - 이전 기간 대비 이상 감지</p>
 <hr />
-<h4>5. Consistent Snapshot (05-consistent-snapshot)</h4>
+<h4 id="5-consistent-snapshot-05-consistent-snapshot-1">5. Consistent Snapshot (05-consistent-snapshot)</h4>
 <p><strong>새로운 기능:</strong> 여러 쿼리에 걸친 일관된 스냅샷 보장</p>
 <p><strong>테스트 내용:</strong>
 - 읽기 일관성을 위한 스냅샷 격리
@@ -568,15 +568,15 @@ cat 01-coalescingmergetree.sql | docker exec -i clickhouse-25-6 clickhouse-clien
 - 외부 시스템으로 데이터 내보내기
 - 히스토리컬 특정 시점 분석
 - 백업 검증 및 데이터 무결성 검사</p>
-<h3>🔧 관리</h3>
-<h4>ClickHouse 접속 정보</h4>
+<h3 id="-관리">🔧 관리</h3>
+<h4 id="clickhouse-접속-정보">ClickHouse 접속 정보</h4>
 <ul>
 <li><strong>Web UI</strong>: http://localhost:8123/play</li>
 <li><strong>HTTP API</strong>: http://localhost:8123</li>
 <li><strong>TCP</strong>: localhost:9000</li>
 <li><strong>User</strong>: default (no password)</li>
 </ul>
-<h4>유용한 명령어</h4>
+<h4 id="유용한-명령어">유용한 명령어</h4>
 <pre><code class="language-bash"># ClickHouse 상태 확인
 cd ../../oss-docker
 ./status.sh
@@ -593,7 +593,7 @@ docker logs clickhouse-25-6
 # 완전 삭제
 ./stop.sh --cleanup
 </code></pre>
-<h3>📂 파일 구조</h3>
+<h3 id="-파일-구조">📂 파일 구조</h3>
 <pre><code>25.6/
 ├── README.md                      # 이 문서
 ├── 00-setup.sh                    # ClickHouse 25.6 설치 스크립트
@@ -608,28 +608,28 @@ docker logs clickhouse-25-6
 ├── 05-consistent-snapshot.sh      # Consistent Snapshot 테스트 실행
 └── 05-consistent-snapshot.sql     # Consistent Snapshot SQL
 </code></pre>
-<h3>🎓 학습 경로</h3>
-<h4>초급 사용자</h4>
+<h3 id="-학습-경로">🎓 학습 경로</h3>
+<h4 id="초급-사용자">초급 사용자</h4>
 <ol>
 <li><strong>00-setup.sh</strong> - 환경 구성 이해</li>
 <li><strong>02-time-datatypes</strong> - 간단한 데이터 타입부터 시작</li>
 <li><strong>04-lag-lead-functions</strong> - 윈도우 함수 기초 학습</li>
 </ol>
-<h4>중급 사용자</h4>
+<h4 id="중급-사용자">중급 사용자</h4>
 <ol>
 <li><strong>01-coalescingmergetree</strong> - 테이블 엔진 최적화 이해</li>
 <li><strong>03-bech32-encoding</strong> - 인코딩 및 보안 개념</li>
 <li><strong>05-consistent-snapshot</strong> - 트랜잭션 및 일관성</li>
 </ol>
-<h4>고급 사용자</h4>
+<h4 id="고급-사용자">고급 사용자</h4>
 <ul>
 <li>모든 기능을 조합하여 실제 프로덕션 시나리오 구현</li>
 <li>EXPLAIN 명령으로 쿼리 실행 계획 분석</li>
 <li>성능 벤치마킹 및 비교</li>
 <li>실시간 데이터 파이프라인 설계</li>
 </ul>
-<h3>💡 기능 비교</h3>
-<h4>CoalescingMergeTree vs ReplacingMergeTree</h4>
+<h3 id="-기능-비교">💡 기능 비교</h3>
+<h4 id="coalescingmergetree-vs-replacingmergetree-1">CoalescingMergeTree vs ReplacingMergeTree</h4>
 <p>한 키에 대한 INSERT 4건: <code>(v1.0, NULL, NULL)</code>, <code>(NULL, 21.5, NULL)</code>, <code>(NULL, NULL, 80)</code>, <code>(v1.1, NULL, 75)</code>; 25.6.13.41에서 <code>FINAL</code>로 읽은 결과.</p>
 <table>
 <thead>
@@ -672,7 +672,7 @@ docker logs clickhouse-25-6
 </tr>
 </tbody>
 </table>
-<h4>Time vs DateTime</h4>
+<h4 id="time-vs-datetime-1">Time vs DateTime</h4>
 <table>
 <thead>
 <tr>
@@ -704,7 +704,7 @@ docker logs clickhouse-25-6
 </tr>
 </tbody>
 </table>
-<h3>🆕 25.6의 새로운 기능</h3>
+<h3 id="-256의-새로운-기능">🆕 25.6의 새로운 기능</h3>
 <ul>
 <li><strong><code>CoalescingMergeTree</code></strong> — engine for sparse updates (<a href="https://github.com/ClickHouse/ClickHouse/pull/79344">#79344</a>)</li>
 <li><strong><code>Time</code> / <code>Time64</code> data types</strong> — time-of-day types with cast functions (<a href="https://github.com/ClickHouse/ClickHouse/pull/81217">#81217</a>)</li>
@@ -723,14 +723,14 @@ docker logs clickhouse-25-6
 <li><strong><code>system.codecs</code></strong> — introspect available compression codecs (<a href="https://github.com/ClickHouse/ClickHouse/pull/81600">#81600</a>)</li>
 <li><strong>chdig TUI</strong> — bundled terminal UI for ClickHouse (<a href="https://github.com/ClickHouse/ClickHouse/pull/79666">#79666</a>)</li>
 </ul>
-<h3>🔍 추가 자료</h3>
+<h3 id="-추가-자료">🔍 추가 자료</h3>
 <ul>
 <li><strong>Official Release Blog</strong>: <a href="https://clickhouse.com/blog/clickhouse-release-25-06">ClickHouse 25.6 Release</a></li>
 <li><strong>ClickHouse Documentation</strong>: <a href="https://clickhouse.com/docs">docs.clickhouse.com</a></li>
 <li><strong>Release Notes</strong>: <a href="https://clickhouse.com/docs/whats-new/changelog">Changelog 2025</a></li>
 <li><strong>GitHub Repository</strong>: <a href="https://github.com/ClickHouse/ClickHouse">ClickHouse GitHub</a></li>
 </ul>
-<h3>📝 참고사항</h3>
+<h3 id="-참고사항">📝 참고사항</h3>
 <ul>
 <li>각 스크립트는 독립적으로 실행 가능합니다</li>
 <li>SQL 파일을 직접 읽고 수정하여 실험해보세요</li>
@@ -738,7 +738,7 @@ docker logs clickhouse-25-6
 <li>정리(cleanup)는 기본적으로 주석 처리되어 있습니다</li>
 <li>프로덕션 환경 적용 전 충분한 테스트를 권장합니다</li>
 </ul>
-<h3>🔒 보안 고려사항</h3>
+<h3 id="-보안-고려사항">🔒 보안 고려사항</h3>
 <p><strong>Bech32 인코딩 사용 시:</strong>
 - 체크섬이 포함되어 있지만 암호화는 아님
 - 민감한 데이터는 추가 암호화 필요
@@ -747,7 +747,7 @@ docker logs clickhouse-25-6
 - 정당한 NULL이 값을 덮어써야 하는 경우가 없는지 확인: 엔진은 "설정 안 함"과 "NULL로 설정"을 구분하지 못합니다
 - 애플리케이션 레벨에서 일관성 보장 필요
 - 동시성 제어 메커니즘 고려</p>
-<h3>⚡ 성능 팁</h3>
+<h3 id="-성능-팁">⚡ 성능 팁</h3>
 <p><strong>CoalescingMergeTree:</strong>
 - 적절한 ORDER BY 키 설정으로 머지 효율 향상
 - 파티션 전략으로 과거 데이터 관리
@@ -760,12 +760,12 @@ docker logs clickhouse-25-6
 - 적절한 PARTITION BY로 윈도우 크기 제한
 - ORDER BY 최적화로 정렬 비용 감소
 - 큰 offset 값은 성능에 영향</p>
-<h3>🤝 기여</h3>
+<h3 id="-기여">🤝 기여</h3>
 <p>이 랩에 대한 개선 사항이나 추가 예제가 있다면:
 1. 이슈 등록
 2. Pull Request 제출
 3. 피드백 공유</p>
-<h3>📄 라이선스</h3>
+<h3 id="-라이선스">📄 라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 자유롭게 학습하고 수정하세요.</p>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p>

@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>workload/snapshot-diff</code>
     
   </nav>
-  <div class="readme en"><h1>Diffing hourly full snapshots: new, changed and deleted records</h1>
+  <div class="readme en" id="english"><h1 id="diffing-hourly-full-snapshots-new-changed-and-deleted-records">Diffing hourly full snapshots: new, changed and deleted records</h1>
 <hr />
 <p>A source re-delivers a <strong>full snapshot</strong> every hour into a plain <code>MergeTree</code>, for example through the
 ClickHouse Kafka Connect Sink: every record again, one row per record, a <code>record_key</code>, 25 <code>Nullable(String)</code>
@@ -47,7 +47,7 @@ with a refreshable materialized view that appends to a changes table, and measur
 <p>Refreshable MVs in general (<code>APPEND</code>, <code>APPEND INCREMENTAL</code>, scheduling) are in
 <a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/mv-vs-rmv">workload/mv-vs-rmv</a>; insert-time MVs over <code>ReplacingMergeTree</code> are in
 <a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/replacingmergetree-mv">workload/replacingmergetree-mv</a>. This lab does not repeat them.</p>
-<h3>Run it</h3>
+<h3 id="run-it">Run it</h3>
 <pre><code class="language-bash">cd workload/snapshot-diff
 ./run.sh                 # 00 → 06 and errors/01 on a ClickHouse Cloud service, then 99 → results/cloud-&lt;version&gt;.txt
 KEEP=1 ./run.sh          # the same, keeping the snapdiff database for screenshots; run 99-cleanup.sql afterwards
@@ -60,7 +60,7 @@ when it is on <code>PATH</code>, otherwise the <code>clickhouse/clickhouse-serve
 file runs in one client session with <code>--echo --ignore-error</code>; the service hostname is replaced by <code>&lt;service&gt;</code>
 in every output file. <code>scale.py</code> reads duration, rows read and peak memory from <code>system.query_log</code> on all
 replicas, by query id.</p>
-<h3>Files</h3>
+<h3 id="files">Files</h3>
 <table>
 <thead>
 <tr>
@@ -115,7 +115,7 @@ replicas, by query id.</p>
 </tr>
 </tbody>
 </table>
-<h3>Results</h3>
+<h3 id="results">Results</h3>
 <p>Verified on ClickHouse Cloud 26.8.1.654 (Seoul, ap-northeast-2), 2 replicas of 8 GiB with <code>max_threads</code> 2
 (<code>max_server_memory_usage</code> 6.85 GiB), 2026-11-17, through <code>clickhouse client</code> 26.9.6.6. <code>APPEND INCREMENTAL</code>
 on ClickHouse 26.9.6.6 (official macOS build, one local server), the same day. Every number below is copied
@@ -236,7 +236,7 @@ all 10,020 records as new. On the 26.8 service the statement does not parse (Cod
 became three (0, 1 and 2 hours old) after <code>OPTIMIZE … FINAL</code>. When the previous snapshot had been dropped from
 <code>raw</code>, the guarded MV wrote nothing for the next one; the same diff with an empty previous side reports every
 record of the next snapshot as new (10,000 here).</p>
-<h4>At 1M and 10M records</h4>
+<h4 id="at-1m-and-10m-records">At 1M and 10M records</h4>
 <p>One snapshot of 1M records is 170 MB compressed (388 MB uncompressed) in <code>raw</code>; 10M is 1.69 GB (3.96 GB).
 Three runs, all 2026-11-17 (UTC), logs and JSON in <code>results/</code>:</p>
 <ul>
@@ -322,7 +322,7 @@ Three runs, all 2026-11-17 (UTC), logs and JSON in <code>results/</code>:</p>
 <code>'end'</code> rows). The insert-time MVs found the same new and changed records and no deletes. Rows read were the same
 for the partitioned table and the plain one here because the table held only the two snapshots being compared;
 the plain table's reads grow with every snapshot it keeps, which was not measured.</p>
-<h3>What this lab does not check</h3>
+<h3 id="what-this-lab-does-not-check">What this lab does not check</h3>
 <ul>
 <li>The Kafka Connect Sink itself: snapshots are generated with <code>INSERT … SELECT</code>, and the re-delivered batch is
   simulated. How the sink's exactly-once mode or retries split batches was not tested.</li>
@@ -330,7 +330,7 @@ the plain table's reads grow with every snapshot it keeps, which was not measure
 <li>Snapshots larger than 10M records, or a service with more memory than 8 GiB per replica.</li>
 </ul>
 <hr /></div>
-  <div class="readme ko"><p>원천이 매시간 <strong>전체 스냅샷</strong>을 일반 <code>MergeTree</code>로 다시 보내는 경우입니다(예: ClickHouse Kafka Connect
+  <div class="readme ko" id="한국어"><p>원천이 매시간 <strong>전체 스냅샷</strong>을 일반 <code>MergeTree</code>로 다시 보내는 경우입니다(예: ClickHouse Kafka Connect
 Sink). 모든 레코드가 매번 다시 오고, 레코드마다 한 행에 <code>record_key</code>, <code>Nullable(String)</code> 업무 필드 25개,
 전달할 때마다 바뀌는 <code>event_timestamp</code>, 행을 쓸 때 정해지는 <code>ingestion_timestamp</code>가 있습니다. 하위 시스템은
 이전 스냅샷 이후 <strong>새로 생긴</strong>, <strong>바뀐</strong>, <strong>사라진</strong> 레코드만 원합니다. 이 실습은 ClickHouse Cloud에서 그
@@ -339,7 +339,7 @@ Sink). 모든 레코드가 매번 다시 오고, 레코드마다 한 행에 <cod
 <p>refreshable MV 일반(<code>APPEND</code>, <code>APPEND INCREMENTAL</code>, 일정)은 <a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/mv-vs-rmv">workload/mv-vs-rmv</a>가,
 <code>ReplacingMergeTree</code> 위의 INSERT 시점 MV는 <a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/replacingmergetree-mv">workload/replacingmergetree-mv</a>가
 다룹니다. 여기서는 반복하지 않습니다.</p>
-<h3>실행</h3>
+<h3 id="실행">실행</h3>
 <pre><code class="language-bash">cd workload/snapshot-diff
 ./run.sh                 # ClickHouse Cloud 서비스에서 00 → 06, errors/01, 99 → results/cloud-&lt;버전&gt;.txt
 KEEP=1 ./run.sh          # 같은 실행, 화면 캡처를 위해 snapdiff 데이터베이스를 남김. 끝나면 99-cleanup.sql 실행
@@ -351,7 +351,7 @@ local/run.sh 9000        # 로컬 26.9 이상 서버에서 APPEND INCREMENTAL �
 없으면 Docker로 <code>clickhouse/clickhouse-server:26.10.3.7</code> 이미지를 씁니다. SQL 파일마다 클라이언트 세션
 하나로 <code>--echo --ignore-error</code> 실행하고, 모든 출력에서 서비스 호스트 이름은 <code>&lt;service&gt;</code>로 바꿉니다.
 <code>scale.py</code>는 시간, 읽은 행, 최대 메모리를 query id로 모든 레플리카의 <code>system.query_log</code>에서 읽습니다.</p>
-<h3>파일</h3>
+<h3 id="파일">파일</h3>
 <table>
 <thead>
 <tr>
@@ -406,7 +406,7 @@ local/run.sh 9000        # 로컬 26.9 이상 서버에서 APPEND INCREMENTAL �
 </tr>
 </tbody>
 </table>
-<h3>결과</h3>
+<h3 id="결과">결과</h3>
 <p>ClickHouse Cloud 26.8.1.654(Seoul, ap-northeast-2), 8 GiB 레플리카 2개, <code>max_threads</code> 2
 (<code>max_server_memory_usage</code> 6.85 GiB)에서 2026-11-17에 <code>clickhouse client</code> 26.9.6.6으로 검증했습니다.
 <code>APPEND INCREMENTAL</code>은 같은 날 ClickHouse 26.9.6.6(공식 macOS 빌드, 로컬 서버 하나)에서 실행했습니다. 아래
@@ -525,7 +525,7 @@ local/run.sh 9000        # 로컬 26.9 이상 서버에서 APPEND INCREMENTAL �
 <code>OPTIMIZE … FINAL</code> 뒤 3개(0, 1, 2시간 전)로 줄었습니다. 이전 스냅샷이 <code>raw</code>에서 지워진 상태에서 보호된 MV는
 다음 스냅샷에 대해 아무것도 쓰지 않았습니다. 이전 쪽이 빈 같은 비교는 다음 스냅샷의 레코드를 모두 신규로
 보고합니다(여기서는 10,000개).</p>
-<h4>100만 · 1,000만 레코드</h4>
+<h4 id="100만--1000만-레코드">100만 · 1,000만 레코드</h4>
 <p>레코드 100만 개 스냅샷 하나는 <code>raw</code>에서 압축 170 MB(비압축 388 MB), 1,000만 개는 1.69 GB(3.96 GB)입니다.
 실행은 세 번, 모두 2026-11-17(UTC)이고 로그와 JSON은 <code>results/</code>에 있습니다.</p>
 <ul>
@@ -611,7 +611,7 @@ local/run.sh 9000        # 로컬 26.9 이상 서버에서 APPEND INCREMENTAL �
 INSERT 시점 MV는 같은 신규 · 변경 레코드를 찾았고 삭제는 찾지 못했습니다. 파티션이 있는 테이블과 없는 테이블의
 읽은 행 수가 같았던 것은 비교하는 두 스냅샷만 들어 있었기 때문입니다. 파티션 없는 테이블은 보관하는 스냅샷이
 늘수록 읽는 양이 늘어나며, 이는 재지 않았습니다.</p>
-<h3>이 실습이 확인하지 않은 것</h3>
+<h3 id="이-실습이-확인하지-않은-것">이 실습이 확인하지 않은 것</h3>
 <ul>
 <li>Kafka Connect Sink 자체: 스냅샷은 <code>INSERT … SELECT</code>로 만들고 재전달 배치는 흉내 냈습니다. 싱크의
   exactly-once 모드나 재시도가 배치를 어떻게 나누는지는 시험하지 않았습니다.</li>

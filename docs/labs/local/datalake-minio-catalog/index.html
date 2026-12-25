@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>local/datalake-minio-catalog</code>
     
   </nav>
-  <div class="readme en"><h1>Data Lake with MinIO and Multiple Catalogs</h1>
+  <div class="readme"><h1 id="data-lake-with-minio-and-multiple-catalogs">Data Lake with MinIO and Multiple Catalogs</h1>
 <blockquote>
 <p><strong>Related notes · 관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/feature/data-lake-catalog-25-10/">Data Lake Catalog (25.10+)</a></p>
 </blockquote>
@@ -44,8 +44,8 @@
 <p>A complete setup for running a local data lake environment with MinIO object storage and 5 data catalogs: Nessie, Hive Metastore, Iceberg REST, Polaris, and Unity Catalog.</p>
 <p><strong>🔗 Integrated with:</strong> <a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.8">ClickHouse 25.8+ Labs</a> - catalog integration verified on ClickHouse 26.10.3.7 (see "Catalog integration test" below)</p>
 <hr />
-<h2>🚀 Quick Start</h2>
-<h3>Method 1: Single Catalog (setup.sh)</h3>
+<h2 id="-quick-start">🚀 Quick Start</h2>
+<h3 id="method-1-single-catalog-setupsh">Method 1: Single Catalog (setup.sh)</h3>
 <p>Recommended for focused work with one catalog</p>
 <pre><code class="language-bash"># 1. Configure (select 1 catalog)
 ./setup.sh --configure
@@ -56,7 +56,7 @@
 # 3. Try example
 ./examples/basic-s3-read-write.sh
 </code></pre>
-<h3>Method 2: Multiple Catalogs (setup-multi-catalog.sh)</h3>
+<h3 id="method-2-multiple-catalogs-setup-multi-catalogsh">Method 2: Multiple Catalogs (setup-multi-catalog.sh)</h3>
 <p>Recommended for comparing/testing multiple catalogs simultaneously</p>
 <pre><code class="language-bash"># 1. Start all catalogs
 ./setup-multi-catalog.sh --start
@@ -68,7 +68,7 @@
 ./examples/basic-s3-read-write.sh
 </code></pre>
 <hr />
-<h2>📖 Features</h2>
+<h2 id="-features">📖 Features</h2>
 <ul>
 <li><strong>MinIO Object Storage</strong>: S3-compatible storage (ports 19000 API, 19001 Console)</li>
 <li><strong>5 Data Catalog Options</strong>:</li>
@@ -82,8 +82,8 @@
 <li><strong>ClickHouse Integration</strong>: <code>DataLakeCatalog</code> read test for all five catalogs on 26.10.3.7 (below); older health checks are labelled as such</li>
 </ul>
 <hr />
-<h2>🎯 Usage Recommendations by Scenario</h2>
-<h3>Scenario 1: Focus on One Catalog</h3>
+<h2 id="-usage-recommendations-by-scenario">🎯 Usage Recommendations by Scenario</h2>
+<h3 id="scenario-1-focus-on-one-catalog">Scenario 1: Focus on One Catalog</h3>
 <p><strong>Recommended</strong>: Use <code>setup.sh</code></p>
 <pre><code class="language-bash">./setup.sh --configure  # Select Unity Catalog
 ./setup.sh --start
@@ -92,7 +92,7 @@
 - Resource efficient
 - Focused on one catalog
 - Simple configuration</p>
-<h3>Scenario 2: Compare and Test Catalogs</h3>
+<h3 id="scenario-2-compare-and-test-catalogs">Scenario 2: Compare and Test Catalogs</h3>
 <p><strong>Recommended</strong>: Use <code>setup-multi-catalog.sh</code></p>
 <pre><code class="language-bash">./setup-multi-catalog.sh --start nessie unity hive
 </code></pre>
@@ -100,7 +100,7 @@
 - Run multiple catalogs simultaneously
 - Easy feature comparison
 - Comprehensive testing</p>
-<h3>Scenario 3: Development and Experimentation</h3>
+<h3 id="scenario-3-development-and-experimentation">Scenario 3: Development and Experimentation</h3>
 <p><strong>Recommended</strong>: Use both tools as needed</p>
 <pre><code class="language-bash"># Main work: Use setup.sh for Unity Catalog
 ./setup.sh --start  # Unity only
@@ -109,7 +109,7 @@
 ./setup-multi-catalog.sh --start nessie unity
 </code></pre>
 <hr />
-<h2>📁 Project Structure</h2>
+<h2 id="-project-structure">📁 Project Structure</h2>
 <pre><code>datalake-minio-catalog/
 │
 ├── 🔧 Core Setup Scripts
@@ -152,8 +152,8 @@
     └── notebooks/
 </code></pre>
 <hr />
-<h2>🎮 Command Guide</h2>
-<h3>setup.sh (Single Catalog)</h3>
+<h2 id="-command-guide">🎮 Command Guide</h2>
+<h3 id="setupsh-single-catalog">setup.sh (Single Catalog)</h3>
 <pre><code class="language-bash"># Configure (required)
 ./setup.sh --configure
 
@@ -169,7 +169,7 @@
 # Clean data
 ./setup.sh --clean
 </code></pre>
-<h3>setup-multi-catalog.sh (Multiple Catalogs)</h3>
+<h3 id="setup-multi-catalogsh-multiple-catalogs">setup-multi-catalog.sh (Multiple Catalogs)</h3>
 <pre><code class="language-bash"># Start all catalogs
 ./setup-multi-catalog.sh --start
 
@@ -186,15 +186,15 @@
 ./setup-multi-catalog.sh --configure
 </code></pre>
 <hr />
-<h2>🔍 Service Endpoints</h2>
+<h2 id="-service-endpoints">🔍 Service Endpoints</h2>
 <p>After starting services, access via:</p>
-<h3>MinIO</h3>
+<h3 id="minio">MinIO</h3>
 <ul>
 <li><strong>Console UI</strong>: http://localhost:19001</li>
 <li><strong>API Endpoint</strong>: http://localhost:19000</li>
 <li><strong>Credentials</strong>: admin / password123</li>
 </ul>
-<h3>Data Catalogs</h3>
+<h3 id="data-catalogs">Data Catalogs</h3>
 <table>
 <thead>
 <tr>
@@ -231,20 +231,20 @@
 </tr>
 </tbody>
 </table>
-<h3>Jupyter Notebook</h3>
+<h3 id="jupyter-notebook">Jupyter Notebook</h3>
 <ul>
 <li><strong>URL</strong>: http://localhost:8888 (no password)</li>
 </ul>
 <hr />
-<h2>💡 Usage Examples</h2>
-<h3>Example 1: Basic S3 Read/Write</h3>
+<h2 id="-usage-examples">💡 Usage Examples</h2>
+<h3 id="example-1-basic-s3-readwrite">Example 1: Basic S3 Read/Write</h3>
 <pre><code class="language-bash"># Start MinIO + catalog
 ./setup.sh --start
 
 # Run example
 ./examples/basic-s3-read-write.sh
 </code></pre>
-<h3>Example 2: Delta Lake Operations</h3>
+<h3 id="example-2-delta-lake-operations">Example 2: Delta Lake Operations</h3>
 <pre><code class="language-bash"># Start Unity Catalog
 ./setup.sh --configure  # Select Unity
 ./setup.sh --start
@@ -252,7 +252,7 @@
 # Run Delta Lake example
 ./examples/delta-lake-simple.sh
 </code></pre>
-<h3>Example 3: Catalog Comparison</h3>
+<h3 id="example-3-catalog-comparison">Example 3: Catalog Comparison</h3>
 <pre><code class="language-bash"># Start 3 catalogs simultaneously
 ./setup-multi-catalog.sh --start nessie unity hive
 
@@ -260,8 +260,8 @@
 ./tests/test-catalogs.sh
 </code></pre>
 <hr />
-<h2>🧪 ClickHouse Integration Testing</h2>
-<h3>Catalog integration test (<code>DataLakeCatalog</code>)</h3>
+<h2 id="-clickhouse-integration-testing">🧪 ClickHouse Integration Testing</h2>
+<h3 id="catalog-integration-test-datalakecatalog">Catalog integration test (<code>DataLakeCatalog</code>)</h3>
 <p><code>tests/test-datalakecatalog.sh</code> is the test that exercises ClickHouse against a catalog. For each catalog it</p>
 <ol>
 <li>seeds <code>lab.events</code> (5 rows: <code>id</code> Int64, <code>name</code> String, <code>amount</code> Float64, <code>ts</code> timestamp) <strong>through the catalog itself</strong> with a pinned writer (<code>seed_catalogs.py</code> in a digest-pinned <code>python:3.12-slim</code> container: pyiceberg 0.12.0 for Nessie, Hive Metastore, Iceberg REST and Polaris; <code>deltalake</code> 1.6.6 plus the Unity REST API for Unity Catalog, whose table is Delta),</li>
@@ -329,7 +329,7 @@ CH_IMAGE=clickhouse/clickhouse-server:26.10.3.7 tests/test-datalakecatalog.sh
 <li>Unity: Unity OSS has no endpoint setting, so the test gives it short-lived MinIO STS credentials through <code>server.properties</code> (<code>UNITY_SERVER_PROPERTIES</code>), and ClickHouse needs <code>storage_endpoint</code> to talk to MinIO. Without it ClickHouse requested <code>https://s3.eu-central-1.amazonaws.com/warehouse/...</code> with the vended key and got <code>403 InvalidAccessKeyId</code> (<code>UNITY_STORAGE_ENDPOINT= tests/test-datalakecatalog.sh unity</code> reproduces it; that run sends a throwaway MinIO key to AWS). The Unity test also passed with <code>use_unity_catalog_v2 = 0</code> (<code>UNITY_V2=0</code>); the default of the test is <code>1</code>, the setting the docs describe for serving Delta and Iceberg.</li>
 <li>Hive Metastore: the image needs <code>hadoop-aws</code> on the classpath and <code>conf/hive-core-site.xml</code> to resolve <code>s3a://</code> table locations (both set in <code>docker-compose.yml</code>); the seed registers the table with an explicit <code>s3a://</code> location. The <code>apache/hive:3.1.3</code> image is amd64 only and runs under emulation on arm64 hosts. Re-creating the metastore container against an existing Postgres volume fails (<code>initSchema</code> runs on every start); use <code>down -v</code>.</li>
 </ul>
-<h3>Pinned versions</h3>
+<h3 id="pinned-versions">Pinned versions</h3>
 <p>Images are pinned (no <code>:latest</code>). Digests are the registry index digests read on 2026-11-04.</p>
 <table>
 <thead>
@@ -398,9 +398,9 @@ CH_IMAGE=clickhouse/clickhouse-server:26.10.3.7 tests/test-datalakecatalog.sh
 </tbody>
 </table>
 <p><strong>Verified on ClickHouse 26.10.3.7, 2026-11-04</strong> (Docker Desktop, arm64 host): <code>tests/test-datalakecatalog.sh</code> end to end for all five catalogs read all five seeded rows (<code>count()</code>, sums, a filtered query and a timestamp value matched) through every catalog; with each catalog container stopped after seeding the same test failed for all five (0 passed, 5 failed); Unity without <code>storage_endpoint</code> failed (above). The raw output of these runs is not committed. Only the <code>DataLakeCatalog</code> read path was verified, not writes through ClickHouse, ClickPipes or other versions.</p>
-<h3>Health and storage checks (not catalog integration)</h3>
+<h3 id="health-and-storage-checks-not-catalog-integration">Health and storage checks (not catalog integration)</h3>
 <p><code>tests/test-catalogs.sh</code> checks MinIO (an <code>s3()</code> Parquet write and read) and, for the active catalog, only that its health endpoint answers (Hive: port 9083 open) plus a ClickHouse <code>ENGINE = Memory</code> table; ClickHouse never connects to a catalog. <code>tests/test-unity-deltalake.sh</code> does the same for Unity (API answers, <code>s3()</code> Parquet), with no Delta engine and no <code>DataLakeCatalog</code>. <code>CATALOG_TYPE</code> and <code>CLICKHOUSE_CONTAINER</code> can be set in the environment. The earlier "25.11 all tests passed / 25.10 80% passed" table came from these checks, was not re-run, and is not evidence of catalog support, so it was removed. <a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/docs/COMPARISON-25.10-vs-25.11.md">docs/COMPARISON-25.10-vs-25.11.md</a> predates the new test and was not re-checked.</p>
-<h3>Unity Catalog health / storage check</h3>
+<h3 id="unity-catalog-health--storage-check">Unity Catalog health / storage check</h3>
 <pre><code class="language-bash"># 1. Start Unity Catalog
 ./setup.sh --configure  # Select Unity
 ./setup.sh --start
@@ -418,7 +418,7 @@ cat tests/test-results-*.md   # report written next to the script (git-ignored)
 </code></pre>
 <p>Historical comparison (2025-12-13, not re-run): <a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/docs/COMPARISON-25.10-vs-25.11.md">docs/COMPARISON-25.10-vs-25.11.md</a></p>
 <hr />
-<h2>📊 Catalog Comparison</h2>
+<h2 id="-catalog-comparison">📊 Catalog Comparison</h2>
 <table>
 <thead>
 <tr>
@@ -482,8 +482,8 @@ cat tests/test-results-*.md   # report written next to the script (git-ignored)
 </tbody>
 </table>
 <hr />
-<h2>🔄 Workflow Examples</h2>
-<h3>Workflow 1: Quick Test</h3>
+<h2 id="-workflow-examples">🔄 Workflow Examples</h2>
+<h3 id="workflow-1-quick-test">Workflow 1: Quick Test</h3>
 <pre><code class="language-bash"># Method A: Single catalog
 ./setup.sh --configure &amp;&amp; ./setup.sh --start
 ./examples/basic-s3-read-write.sh
@@ -492,7 +492,7 @@ cat tests/test-results-*.md   # report written next to the script (git-ignored)
 ./setup-multi-catalog.sh --start
 ./examples/basic-s3-read-write.sh
 </code></pre>
-<h3>Workflow 2: Unity Catalog Deep Dive</h3>
+<h3 id="workflow-2-unity-catalog-deep-dive">Workflow 2: Unity Catalog Deep Dive</h3>
 <pre><code class="language-bash"># Start Unity only
 ./setup.sh --configure  # Select Unity
 ./setup.sh --start
@@ -502,7 +502,7 @@ cd ../oss-docker &amp;&amp; ./set.sh 25.11 &amp;&amp; ./start.sh
 cd ../datalake-minio-catalog
 ./tests/test-unity-deltalake.sh
 </code></pre>
-<h3>Workflow 3: Catalog Comparison Analysis</h3>
+<h3 id="workflow-3-catalog-comparison-analysis">Workflow 3: Catalog Comparison Analysis</h3>
 <pre><code class="language-bash"># Start all catalogs
 ./setup-multi-catalog.sh --start
 
@@ -514,8 +514,8 @@ cd ../datalake-minio-catalog
 ./tests/test-catalogs.sh
 </code></pre>
 <hr />
-<h2>🐛 Troubleshooting</h2>
-<h3>Services won't start</h3>
+<h2 id="-troubleshooting">🐛 Troubleshooting</h2>
+<h3 id="services-wont-start">Services won't start</h3>
 <pre><code class="language-bash"># Check Docker
 docker ps
 
@@ -527,7 +527,7 @@ docker logs unity-catalog
 ./setup.sh --status
 ./setup-multi-catalog.sh --status
 </code></pre>
-<h3>Port conflicts</h3>
+<h3 id="port-conflicts">Port conflicts</h3>
 <pre><code class="language-bash"># Check port usage
 lsof -i :19000
 
@@ -536,7 +536,7 @@ lsof -i :19000
 # or
 ./setup-multi-catalog.sh --configure
 </code></pre>
-<h3>ClickHouse connection issues</h3>
+<h3 id="clickhouse-connection-issues">ClickHouse connection issues</h3>
 <pre><code class="language-sql">-- From Docker container: use host.docker.internal
 SELECT * FROM s3(
     'http://host.docker.internal:19000/warehouse/data.parquet',
@@ -550,8 +550,8 @@ SELECT * FROM s3(
 );
 </code></pre>
 <hr />
-<h2>📚 Documentation</h2>
-<h3>English Documentation</h3>
+<h2 id="-documentation">📚 Documentation</h2>
+<h3 id="english-documentation">English Documentation</h3>
 <ul>
 <li><strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/README.md">README.md</a></strong> (this file) - Main documentation</li>
 <li><strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/docs/QUICKSTART_GUIDE.md">docs/QUICKSTART_GUIDE.md</a></strong> - Quick start</li>
@@ -563,13 +563,13 @@ SELECT * FROM s3(
 <li><strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/STRUCTURE_SUMMARY.md">STRUCTURE_SUMMARY.md</a></strong> - Directory and service layout</li>
 <li><strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/CHANGES_v3.1.md">CHANGES_v3.1.md</a></strong> - Changes in v3.1</li>
 </ul>
-<h3>Korean Documentation (한글 문서)</h3>
+<h3 id="korean-documentation-한글-문서">Korean Documentation (한글 문서)</h3>
 <ul>
 <li><strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/README.ko.md">README.ko.md</a></strong> - 한글 메인 문서</li>
 <li><strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/docs/NAVIGATION_GUIDE.md">docs/NAVIGATION_GUIDE.md</a></strong> - 프로젝트 탐색 가이드</li>
 </ul>
 <hr />
-<h2>🎯 Recommendations Summary</h2>
+<h2 id="-recommendations-summary">🎯 Recommendations Summary</h2>
 <table>
 <thead>
 <tr>
@@ -607,29 +607,29 @@ SELECT * FROM s3(
 </tbody>
 </table>
 <hr />
-<h2>✨ Version History</h2>
-<h3>v3.1 (2025-12-13) - Multi-Catalog Support</h3>
+<h2 id="-version-history">✨ Version History</h2>
+<h3 id="v31-2025-12-13---multi-catalog-support">v3.1 (2025-12-13) - Multi-Catalog Support</h3>
 <ul>
 <li>✨ Added <code>setup-multi-catalog.sh</code> - Run multiple catalogs simultaneously</li>
 <li>📚 Bilingual documentation (Korean/English)</li>
 <li>🎯 Purpose-specific usage guides</li>
 </ul>
-<h3>v3.0 (2025-12-13) - Reorganization</h3>
+<h3 id="v30-2025-12-13---reorganization">v3.0 (2025-12-13) - Reorganization</h3>
 <ul>
 <li>📁 Separated tests, examples, docs</li>
 <li>🧹 Cleaned up project structure</li>
 </ul>
-<h3>v2.0 (2025-12)</h3>
+<h3 id="v20-2025-12">v2.0 (2025-12)</h3>
 <ul>
 <li>Added Polaris and Unity Catalog</li>
 <li>ClickHouse 25.10/25.11 testing</li>
 </ul>
-<h3>v1.0</h3>
+<h3 id="v10">v1.0</h3>
 <ul>
 <li>Initial release with 3 catalogs</li>
 </ul>
 <hr />
-<h2>📖 Resources</h2>
+<h2 id="-resources">📖 Resources</h2>
 <ul>
 <li><a href="https://min.io/docs/minio/linux/index.html">MinIO Documentation</a></li>
 <li><a href="https://iceberg.apache.org/">Apache Iceberg</a></li>
@@ -639,623 +639,10 @@ SELECT * FROM s3(
 <li><a href="https://clickhouse.com/docs/en/engines/table-engines/integrations/s3">ClickHouse S3 Integration</a></li>
 </ul>
 <hr />
-<h2>📝 License</h2>
+<h2 id="-license">📝 License</h2>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
 <hr />
-<h2>🆘 Support</h2>
-<ul>
-<li><strong>Quick help</strong>: <code>./setup.sh --help</code> or <code>./setup-multi-catalog.sh --help</code></li>
-<li><strong>Documentation</strong>: <a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/datalake-minio-catalog/docs">docs/</a> directory</li>
-<li><strong>Testing</strong>: Run <code>./tests/test-datalakecatalog.sh</code> (catalog integration) or <code>./tests/test-catalogs.sh</code> (health check)</li>
-<li><strong>Logs</strong>: <code>docker logs &lt;service-name&gt;</code></li>
-</ul></div>
-  <div class="readme ko"><h1>Data Lake with MinIO and Multiple Catalogs</h1>
-<blockquote>
-<p><strong>Related notes · 관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/feature/data-lake-catalog-25-10/">Data Lake Catalog (25.10+)</a></p>
-</blockquote>
-<p><strong>English</strong> | <a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/README.ko.md">한국어</a></p>
-<p>A complete setup for running a local data lake environment with MinIO object storage and 5 data catalogs: Nessie, Hive Metastore, Iceberg REST, Polaris, and Unity Catalog.</p>
-<p><strong>🔗 Integrated with:</strong> <a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.8">ClickHouse 25.8+ Labs</a> - catalog integration verified on ClickHouse 26.10.3.7 (see "Catalog integration test" below)</p>
-<hr />
-<h2>🚀 Quick Start</h2>
-<h3>Method 1: Single Catalog (setup.sh)</h3>
-<p>Recommended for focused work with one catalog</p>
-<pre><code class="language-bash"># 1. Configure (select 1 catalog)
-./setup.sh --configure
-
-# 2. Start
-./setup.sh --start
-
-# 3. Try example
-./examples/basic-s3-read-write.sh
-</code></pre>
-<h3>Method 2: Multiple Catalogs (setup-multi-catalog.sh)</h3>
-<p>Recommended for comparing/testing multiple catalogs simultaneously</p>
-<pre><code class="language-bash"># 1. Start all catalogs
-./setup-multi-catalog.sh --start
-
-# Or start specific catalogs
-./setup-multi-catalog.sh --start nessie unity hive
-
-# 2. Try example
-./examples/basic-s3-read-write.sh
-</code></pre>
-<hr />
-<h2>📖 Features</h2>
-<ul>
-<li><strong>MinIO Object Storage</strong>: S3-compatible storage (ports 19000 API, 19001 Console)</li>
-<li><strong>5 Data Catalog Options</strong>:</li>
-<li><strong>Nessie</strong> (Default): Git-like versioning (port 19120)</li>
-<li><strong>Hive Metastore</strong>: Traditional, widely supported (port 9083)</li>
-<li><strong>Iceberg REST</strong>: Standard REST API (port 8181)</li>
-<li><strong>Polaris</strong>: Apache Polaris (ports 8182, 8183)</li>
-<li><strong>Unity Catalog</strong>: Databricks-compatible (port 8080)</li>
-<li><strong>Apache Iceberg</strong>: Table format for huge analytic datasets</li>
-<li><strong>Jupyter Notebooks</strong>: Interactive data exploration (port 8888)</li>
-<li><strong>ClickHouse Integration</strong>: <code>DataLakeCatalog</code> read test for all five catalogs on 26.10.3.7 (below); older health checks are labelled as such</li>
-</ul>
-<hr />
-<h2>🎯 Usage Recommendations by Scenario</h2>
-<h3>Scenario 1: Focus on One Catalog</h3>
-<p><strong>Recommended</strong>: Use <code>setup.sh</code></p>
-<pre><code class="language-bash">./setup.sh --configure  # Select Unity Catalog
-./setup.sh --start
-</code></pre>
-<p><strong>Benefits</strong>:
-- Resource efficient
-- Focused on one catalog
-- Simple configuration</p>
-<h3>Scenario 2: Compare and Test Catalogs</h3>
-<p><strong>Recommended</strong>: Use <code>setup-multi-catalog.sh</code></p>
-<pre><code class="language-bash">./setup-multi-catalog.sh --start nessie unity hive
-</code></pre>
-<p><strong>Benefits</strong>:
-- Run multiple catalogs simultaneously
-- Easy feature comparison
-- Comprehensive testing</p>
-<h3>Scenario 3: Development and Experimentation</h3>
-<p><strong>Recommended</strong>: Use both tools as needed</p>
-<pre><code class="language-bash"># Main work: Use setup.sh for Unity Catalog
-./setup.sh --start  # Unity only
-
-# Comparison tests: Use setup-multi-catalog.sh
-./setup-multi-catalog.sh --start nessie unity
-</code></pre>
-<hr />
-<h2>📁 Project Structure</h2>
-<pre><code>datalake-minio-catalog/
-│
-├── 🔧 Core Setup Scripts
-│   ├── setup.sh                    # Single catalog setup
-│   ├── setup-multi-catalog.sh      # Multi-catalog setup
-│   ├── config.env                  # Single catalog config
-│   ├── config-multi-catalog.env    # Multi-catalog config
-│   ├── docker-compose.yml          # Docker services
-│   ├── quickstart.sh               # One-command start
-│   ├── Dockerfile.jupyter          # Jupyter + PySpark image
-│   ├── spark-defaults.conf         # Spark catalog settings
-│   ├── conf/                       # Hive and Unity server config
-│   ├── requirements.txt            # Python dependencies
-│   ├── generate_parquet.py         # Sample Parquet generator
-│   ├── register_data.py            # Registers sample data (sample-data/) with the catalog
-│   └── lab.yaml                    # Lab metadata (publishing keys)
-│
-├── 📚 Documentation
-│   ├── README.md (this file)       # English docs
-│   ├── README.ko.md                # Korean docs
-│   ├── README-SIMPLE.md            # Simplified setup (v3.1)
-│   ├── GETTING_STARTED.md          # First-run walkthrough
-│   ├── CHANGES_v3.1.md, STRUCTURE_SUMMARY.md  # v3.1 change log and structure summary
-│   └── docs/                       # Detailed docs
-│
-├── 🧪 Tests
-│   └── tests/
-│       ├── test-datalakecatalog.sh # Real test: seed via catalog, read via DataLakeCatalog
-│       ├── seed_catalogs.py        # Pinned seed writer (pyiceberg / deltalake)
-│       ├── requirements-seed.txt   # Writer pins
-│       ├── test-catalogs.sh        # Health / storage check (no catalog integration)
-│       └── test-unity-deltalake.sh # Unity API + s3() Parquet check (no Delta engine)
-│
-├── 💡 Examples
-│   └── examples/
-│       ├── basic-s3-read-write.sh  # Basic S3 operations
-│       └── delta-lake-simple.sh    # Delta Lake example
-│
-└── 📓 Jupyter Notebooks
-    └── notebooks/
-</code></pre>
-<hr />
-<h2>🎮 Command Guide</h2>
-<h3>setup.sh (Single Catalog)</h3>
-<pre><code class="language-bash"># Configure (required)
-./setup.sh --configure
-
-# Start
-./setup.sh --start
-
-# Stop
-./setup.sh --stop
-
-# Status
-./setup.sh --status
-
-# Clean data
-./setup.sh --clean
-</code></pre>
-<h3>setup-multi-catalog.sh (Multiple Catalogs)</h3>
-<pre><code class="language-bash"># Start all catalogs
-./setup-multi-catalog.sh --start
-
-# Start specific catalogs
-./setup-multi-catalog.sh --start nessie unity
-
-# Stop
-./setup-multi-catalog.sh --stop
-
-# Status
-./setup-multi-catalog.sh --status
-
-# Configure (optional - has defaults)
-./setup-multi-catalog.sh --configure
-</code></pre>
-<hr />
-<h2>🔍 Service Endpoints</h2>
-<p>After starting services, access via:</p>
-<h3>MinIO</h3>
-<ul>
-<li><strong>Console UI</strong>: http://localhost:19001</li>
-<li><strong>API Endpoint</strong>: http://localhost:19000</li>
-<li><strong>Credentials</strong>: admin / password123</li>
-</ul>
-<h3>Data Catalogs</h3>
-<table>
-<thead>
-<tr>
-<th>Catalog</th>
-<th>Endpoint</th>
-<th>Port</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Nessie</strong></td>
-<td>http://localhost:19120</td>
-<td>19120</td>
-</tr>
-<tr>
-<td><strong>Hive</strong></td>
-<td>thrift://localhost:9083</td>
-<td>9083</td>
-</tr>
-<tr>
-<td><strong>Iceberg REST</strong></td>
-<td>http://localhost:8181</td>
-<td>8181</td>
-</tr>
-<tr>
-<td><strong>Polaris</strong></td>
-<td>http://localhost:8182</td>
-<td>8182, 8183</td>
-</tr>
-<tr>
-<td><strong>Unity</strong></td>
-<td>http://localhost:8080</td>
-<td>8080</td>
-</tr>
-</tbody>
-</table>
-<h3>Jupyter Notebook</h3>
-<ul>
-<li><strong>URL</strong>: http://localhost:8888 (no password)</li>
-</ul>
-<hr />
-<h2>💡 Usage Examples</h2>
-<h3>Example 1: Basic S3 Read/Write</h3>
-<pre><code class="language-bash"># Start MinIO + catalog
-./setup.sh --start
-
-# Run example
-./examples/basic-s3-read-write.sh
-</code></pre>
-<h3>Example 2: Delta Lake Operations</h3>
-<pre><code class="language-bash"># Start Unity Catalog
-./setup.sh --configure  # Select Unity
-./setup.sh --start
-
-# Run Delta Lake example
-./examples/delta-lake-simple.sh
-</code></pre>
-<h3>Example 3: Catalog Comparison</h3>
-<pre><code class="language-bash"># Start 3 catalogs simultaneously
-./setup-multi-catalog.sh --start nessie unity hive
-
-# Run comparison test
-./tests/test-catalogs.sh
-</code></pre>
-<hr />
-<h2>🧪 ClickHouse Integration Testing</h2>
-<h3>Catalog integration test (<code>DataLakeCatalog</code>)</h3>
-<p><code>tests/test-datalakecatalog.sh</code> is the test that exercises ClickHouse against a catalog. For each catalog it</p>
-<ol>
-<li>seeds <code>lab.events</code> (5 rows: <code>id</code> Int64, <code>name</code> String, <code>amount</code> Float64, <code>ts</code> timestamp) <strong>through the catalog itself</strong> with a pinned writer (<code>seed_catalogs.py</code> in a digest-pinned <code>python:3.12-slim</code> container: pyiceberg 0.12.0 for Nessie, Hive Metastore, Iceberg REST and Polaris; <code>deltalake</code> 1.6.6 plus the Unity REST API for Unity Catalog, whose table is Delta),</li>
-<li>runs <code>CREATE DATABASE ... ENGINE = DataLakeCatalog(...)</code> in a ClickHouse container on the lab network,</li>
-<li>checks <code>SHOW TABLES</code>, <code>count()</code> = 5, <code>sum(id)</code>/<code>sum(amount)</code> = 15/152, a filtered query (<code>amount &gt; 25</code> returns charlie, delta, echo) and a timestamp value.</li>
-</ol>
-<p>A catalog passes only if ClickHouse read the seeded rows through it. The script starts and removes its own stack and ClickHouse container (compose project <code>dlfix</code>; <code>KEEP=1</code> leaves them up). Host ports come from <code>config.env</code> and can be overridden from the environment (<code>MINIO_PORT</code>, <code>MINIO_CONSOLE_PORT</code>, <code>POSTGRES_PORT</code>, <code>JUPYTER_PORT</code>, ...).</p>
-<pre><code class="language-bash">tests/test-datalakecatalog.sh                       # all five
-tests/test-datalakecatalog.sh nessie polaris        # a subset
-FAULT=stop-catalog tests/test-datalakecatalog.sh    # stops each catalog after seeding: must go red
-CH_IMAGE=clickhouse/clickhouse-server:26.10.3.7 tests/test-datalakecatalog.sh
-</code></pre>
-<p>DDL used (engine settings read from <code>system.settings</code>, the server's error messages and the <a href="https://clickhouse.com/docs/engines/database-engines/datalakecatalog">DataLakeCatalog docs</a>, read 2026-11-04). Common settings for the MinIO-backed REST/Hive catalogs: <code>vended_credentials = 0, aws_access_key_id, aws_secret_access_key, region = 'us-east-1', storage_endpoint = 'http://minio:9000/warehouse'</code>.</p>
-<table>
-<thead>
-<tr>
-<th>Catalog</th>
-<th>Engine endpoint</th>
-<th><code>catalog_type</code></th>
-<th><code>SET</code> needed</th>
-<th>Other settings</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Nessie</td>
-<td><code>http://nessie:19120/iceberg</code></td>
-<td><code>rest</code></td>
-<td><code>allow_database_iceberg</code></td>
-<td><code>warehouse = 'warehouse'</code></td>
-</tr>
-<tr>
-<td>Iceberg REST (tabulario)</td>
-<td><code>http://iceberg-rest:8181</code></td>
-<td><code>rest</code></td>
-<td><code>allow_database_iceberg</code></td>
-<td><code>warehouse = 'warehouse'</code> (required by ClickHouse, ignored by the server)</td>
-</tr>
-<tr>
-<td>Polaris</td>
-<td><code>http://polaris:8181/api/catalog</code></td>
-<td><code>rest</code></td>
-<td><code>allow_database_iceberg</code></td>
-<td><code>warehouse = '&lt;catalog&gt;'</code>, <code>catalog_credential = 'root:&lt;secret&gt;'</code>, <code>auth_scope = 'PRINCIPAL_ROLE:ALL'</code>, <code>oauth_server_uri = '.../v1/oauth/tokens'</code></td>
-</tr>
-<tr>
-<td>Hive Metastore</td>
-<td><code>thrift://hive-metastore:9083</code></td>
-<td><code>hive</code></td>
-<td><code>allow_experimental_database_hms_catalog</code></td>
-<td><code>warehouse = 'hive'</code></td>
-</tr>
-<tr>
-<td>Unity Catalog OSS</td>
-<td><code>http://unity-catalog:8080/api/2.1/unity-catalog</code></td>
-<td><code>unity</code></td>
-<td><code>allow_database_unity_catalog</code></td>
-<td><code>use_unity_catalog_v2 = 1</code>, <code>warehouse = 'lab'</code>, <code>catalog_credential</code>, <code>storage_endpoint = 'http://minio:9000'</code>, <code>region</code></td>
-</tr>
-</tbody>
-</table>
-<p>Notes from the run:</p>
-<ul>
-<li>Without <code>vended_credentials = 0</code>, reading from the REST catalogs failed with <code>ACCESS_DENIED</code> ("S3 access from user queries is not allowed to use the server's own credentials ..."): the default requests credentials vended by the catalog, and Nessie here is not configured to vend any.</li>
-<li>Unity: Unity OSS has no endpoint setting, so the test gives it short-lived MinIO STS credentials through <code>server.properties</code> (<code>UNITY_SERVER_PROPERTIES</code>), and ClickHouse needs <code>storage_endpoint</code> to talk to MinIO. Without it ClickHouse requested <code>https://s3.eu-central-1.amazonaws.com/warehouse/...</code> with the vended key and got <code>403 InvalidAccessKeyId</code> (<code>UNITY_STORAGE_ENDPOINT= tests/test-datalakecatalog.sh unity</code> reproduces it; that run sends a throwaway MinIO key to AWS). The Unity test also passed with <code>use_unity_catalog_v2 = 0</code> (<code>UNITY_V2=0</code>); the default of the test is <code>1</code>, the setting the docs describe for serving Delta and Iceberg.</li>
-<li>Hive Metastore: the image needs <code>hadoop-aws</code> on the classpath and <code>conf/hive-core-site.xml</code> to resolve <code>s3a://</code> table locations (both set in <code>docker-compose.yml</code>); the seed registers the table with an explicit <code>s3a://</code> location. The <code>apache/hive:3.1.3</code> image is amd64 only and runs under emulation on arm64 hosts. Re-creating the metastore container against an existing Postgres volume fails (<code>initSchema</code> runs on every start); use <code>down -v</code>.</li>
-</ul>
-<h3>Pinned versions</h3>
-<p>Images are pinned (no <code>:latest</code>). Digests are the registry index digests read on 2026-11-04.</p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Image</th>
-<th>Digest / version</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>MinIO</td>
-<td><code>cgr.dev/chainguard/minio@sha256:3c60a2a8...</code></td>
-<td><code>RELEASE.2026-10-23T20-06-51Z</code> (<code>minio/minio</code> can no longer be pulled; Chainguard publishes no version tags, so pinned by digest)</td>
-</tr>
-<tr>
-<td>MinIO client (bucket setup)</td>
-<td><code>cgr.dev/chainguard/minio-client@sha256:1dccd2a6...</code></td>
-<td>no shell: one <code>mc mb</code> call with <code>MC_HOST_myminio</code></td>
-</tr>
-<tr>
-<td>Nessie</td>
-<td><code>ghcr.io/projectnessie/nessie:0.109.0</code></td>
-<td><code>sha256:61a1a14e...</code> (the old Docker Hub <code>projectnessie/nessie</code> stops at 2024-01)</td>
-</tr>
-<tr>
-<td>Iceberg REST</td>
-<td><code>tabulario/iceberg-rest:1.6.0</code></td>
-<td><code>sha256:3b7d31bd...</code></td>
-</tr>
-<tr>
-<td>Polaris</td>
-<td><code>apache/polaris:1.8.0</code></td>
-<td><code>sha256:347615e7...</code></td>
-</tr>
-<tr>
-<td>Unity Catalog</td>
-<td><code>unitycatalog/unitycatalog:v0.7.0</code></td>
-<td><code>sha256:cdacdc5e...</code></td>
-</tr>
-<tr>
-<td>Hive Metastore</td>
-<td><code>apache/hive:3.1.3</code></td>
-<td><code>sha256:d102ba29...</code></td>
-</tr>
-<tr>
-<td>Hive backing DB</td>
-<td><code>postgres:11.16</code></td>
-<td><code>sha256:5d2aa4a7...</code></td>
-</tr>
-<tr>
-<td>Jupyter base (<code>Dockerfile.jupyter</code>)</td>
-<td><code>jupyter/pyspark-notebook@sha256:58377aaa...</code></td>
-<td>last published to Docker Hub 2023-10-20 (what <code>latest</code> pointed to on 2026-11-04); <code>boto3==1.43.117</code> and <code>pyarrow&lt;26</code> pinned so the image builds and <code>pyarrow</code> imports</td>
-</tr>
-<tr>
-<td>Seed writer</td>
-<td><code>python@sha256:b18b261e...</code> (<code>python:3.12-slim</code>)</td>
-<td><code>tests/requirements-seed.txt</code></td>
-</tr>
-<tr>
-<td>ClickHouse</td>
-<td><code>clickhouse/clickhouse-server:26.10.3.7</code></td>
-<td><code>sha256:739e099a...</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Verified on ClickHouse 26.10.3.7, 2026-11-04</strong> (Docker Desktop, arm64 host): <code>tests/test-datalakecatalog.sh</code> end to end for all five catalogs read all five seeded rows (<code>count()</code>, sums, a filtered query and a timestamp value matched) through every catalog; with each catalog container stopped after seeding the same test failed for all five (0 passed, 5 failed); Unity without <code>storage_endpoint</code> failed (above). The raw output of these runs is not committed. Only the <code>DataLakeCatalog</code> read path was verified, not writes through ClickHouse, ClickPipes or other versions.</p>
-<h3>Health and storage checks (not catalog integration)</h3>
-<p><code>tests/test-catalogs.sh</code> checks MinIO (an <code>s3()</code> Parquet write and read) and, for the active catalog, only that its health endpoint answers (Hive: port 9083 open) plus a ClickHouse <code>ENGINE = Memory</code> table; ClickHouse never connects to a catalog. <code>tests/test-unity-deltalake.sh</code> does the same for Unity (API answers, <code>s3()</code> Parquet), with no Delta engine and no <code>DataLakeCatalog</code>. <code>CATALOG_TYPE</code> and <code>CLICKHOUSE_CONTAINER</code> can be set in the environment. The earlier "25.11 all tests passed / 25.10 80% passed" table came from these checks, was not re-run, and is not evidence of catalog support, so it was removed. <a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/docs/COMPARISON-25.10-vs-25.11.md">docs/COMPARISON-25.10-vs-25.11.md</a> predates the new test and was not re-checked.</p>
-<h3>Unity Catalog health / storage check</h3>
-<pre><code class="language-bash"># 1. Start Unity Catalog
-./setup.sh --configure  # Select Unity
-./setup.sh --start
-
-# 2. Start ClickHouse
-cd ../oss-docker
-./set.sh 25.11 &amp;&amp; ./start.sh
-cd ../datalake-minio-catalog
-
-# 3. Run the Unity health / storage check (not the catalog read test)
-./tests/test-unity-deltalake.sh
-
-# 4. View results
-cat tests/test-results-*.md   # report written next to the script (git-ignored)
-</code></pre>
-<p>Historical comparison (2025-12-13, not re-run): <a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/docs/COMPARISON-25.10-vs-25.11.md">docs/COMPARISON-25.10-vs-25.11.md</a></p>
-<hr />
-<h2>📊 Catalog Comparison</h2>
-<table>
-<thead>
-<tr>
-<th>Feature</th>
-<th>Nessie</th>
-<th>Hive</th>
-<th>Iceberg REST</th>
-<th>Polaris</th>
-<th>Unity</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Versioning</strong></td>
-<td>✅ Git-like</td>
-<td>❌</td>
-<td>Limited</td>
-<td>✅</td>
-<td>✅</td>
-</tr>
-<tr>
-<td><strong>Time Travel</strong></td>
-<td>✅</td>
-<td>❌</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅</td>
-</tr>
-<tr>
-<td><strong>Branching</strong></td>
-<td>✅</td>
-<td>❌</td>
-<td>❌</td>
-<td>✅</td>
-<td>❌</td>
-</tr>
-<tr>
-<td><strong>ACID</strong></td>
-<td>✅</td>
-<td>Limited</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅</td>
-</tr>
-<tr>
-<td><strong>Maturity</strong></td>
-<td>Modern</td>
-<td>Very mature</td>
-<td>Modern</td>
-<td>New</td>
-<td>Modern</td>
-</tr>
-<tr>
-<td><strong>Best For</strong></td>
-<td>Version control</td>
-<td>Legacy systems</td>
-<td>Standard API</td>
-<td>Iceberg-focused</td>
-<td>Databricks-compatible</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2>🔄 Workflow Examples</h2>
-<h3>Workflow 1: Quick Test</h3>
-<pre><code class="language-bash"># Method A: Single catalog
-./setup.sh --configure &amp;&amp; ./setup.sh --start
-./examples/basic-s3-read-write.sh
-
-# Method B: Multiple catalogs
-./setup-multi-catalog.sh --start
-./examples/basic-s3-read-write.sh
-</code></pre>
-<h3>Workflow 2: Unity Catalog Deep Dive</h3>
-<pre><code class="language-bash"># Start Unity only
-./setup.sh --configure  # Select Unity
-./setup.sh --start
-
-# Start ClickHouse and test
-cd ../oss-docker &amp;&amp; ./set.sh 25.11 &amp;&amp; ./start.sh
-cd ../datalake-minio-catalog
-./tests/test-unity-deltalake.sh
-</code></pre>
-<h3>Workflow 3: Catalog Comparison Analysis</h3>
-<pre><code class="language-bash"># Start all catalogs
-./setup-multi-catalog.sh --start
-
-# Start ClickHouse
-cd ../oss-docker &amp;&amp; ./set.sh 25.11 &amp;&amp; ./start.sh
-cd ../datalake-minio-catalog
-
-# Run comprehensive test
-./tests/test-catalogs.sh
-</code></pre>
-<hr />
-<h2>🐛 Troubleshooting</h2>
-<h3>Services won't start</h3>
-<pre><code class="language-bash"># Check Docker
-docker ps
-
-# Check logs
-docker logs minio
-docker logs unity-catalog
-
-# Check status
-./setup.sh --status
-./setup-multi-catalog.sh --status
-</code></pre>
-<h3>Port conflicts</h3>
-<pre><code class="language-bash"># Check port usage
-lsof -i :19000
-
-# Reconfigure ports
-./setup.sh --configure
-# or
-./setup-multi-catalog.sh --configure
-</code></pre>
-<h3>ClickHouse connection issues</h3>
-<pre><code class="language-sql">-- From Docker container: use host.docker.internal
-SELECT * FROM s3(
-    'http://host.docker.internal:19000/warehouse/data.parquet',
-    'admin', 'password123', 'Parquet'
-);
-
--- From host: use localhost
-SELECT * FROM s3(
-    'http://localhost:19000/warehouse/data.parquet',
-    'admin', 'password123', 'Parquet'
-);
-</code></pre>
-<hr />
-<h2>📚 Documentation</h2>
-<h3>English Documentation</h3>
-<ul>
-<li><strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/README.md">README.md</a></strong> (this file) - Main documentation</li>
-<li><strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/docs/QUICKSTART_GUIDE.md">docs/QUICKSTART_GUIDE.md</a></strong> - Quick start</li>
-<li><strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/docs/SPARK_SETUP.md">docs/SPARK_SETUP.md</a></strong> - Spark integration</li>
-<li><strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/docs/UNITY_DELTALAKE_TEST_GUIDE.md">docs/UNITY_DELTALAKE_TEST_GUIDE.md</a></strong> - Unity testing</li>
-<li><strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/docs/COMPARISON-25.10-vs-25.11.md">docs/COMPARISON-25.10-vs-25.11.md</a></strong> - Version comparison</li>
-<li><strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/GETTING_STARTED.md">GETTING_STARTED.md</a></strong> - First-run walkthrough</li>
-<li><strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/README-SIMPLE.md">README-SIMPLE.md</a></strong> - Simplified setup path (fewer catalogs)</li>
-<li><strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/STRUCTURE_SUMMARY.md">STRUCTURE_SUMMARY.md</a></strong> - Directory and service layout</li>
-<li><strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/CHANGES_v3.1.md">CHANGES_v3.1.md</a></strong> - Changes in v3.1</li>
-</ul>
-<h3>Korean Documentation (한글 문서)</h3>
-<ul>
-<li><strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/README.ko.md">README.ko.md</a></strong> - 한글 메인 문서</li>
-<li><strong><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/datalake-minio-catalog/docs/NAVIGATION_GUIDE.md">docs/NAVIGATION_GUIDE.md</a></strong> - 프로젝트 탐색 가이드</li>
-</ul>
-<hr />
-<h2>🎯 Recommendations Summary</h2>
-<table>
-<thead>
-<tr>
-<th>Use Case</th>
-<th>Recommended Tool</th>
-<th>Reason</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Single catalog work</strong></td>
-<td><code>setup.sh</code></td>
-<td>Resource efficient, focused</td>
-</tr>
-<tr>
-<td><strong>Catalog comparison</strong></td>
-<td><code>setup-multi-catalog.sh</code></td>
-<td>Simultaneous execution, easy comparison</td>
-</tr>
-<tr>
-<td><strong>Unity deep testing</strong></td>
-<td><code>setup.sh</code> + Unity</td>
-<td>Focused testing environment</td>
-</tr>
-<tr>
-<td><strong>Comprehensive testing</strong></td>
-<td><code>setup-multi-catalog.sh</code></td>
-<td>All catalogs at once</td>
-</tr>
-<tr>
-<td><strong>Development/Experimentation</strong></td>
-<td>Use both</td>
-<td>Flexible environment switching</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2>✨ Version History</h2>
-<h3>v3.1 (2025-12-13) - Multi-Catalog Support</h3>
-<ul>
-<li>✨ Added <code>setup-multi-catalog.sh</code> - Run multiple catalogs simultaneously</li>
-<li>📚 Bilingual documentation (Korean/English)</li>
-<li>🎯 Purpose-specific usage guides</li>
-</ul>
-<h3>v3.0 (2025-12-13) - Reorganization</h3>
-<ul>
-<li>📁 Separated tests, examples, docs</li>
-<li>🧹 Cleaned up project structure</li>
-</ul>
-<h3>v2.0 (2025-12)</h3>
-<ul>
-<li>Added Polaris and Unity Catalog</li>
-<li>ClickHouse 25.10/25.11 testing</li>
-</ul>
-<h3>v1.0</h3>
-<ul>
-<li>Initial release with 3 catalogs</li>
-</ul>
-<hr />
-<h2>📖 Resources</h2>
-<ul>
-<li><a href="https://min.io/docs/minio/linux/index.html">MinIO Documentation</a></li>
-<li><a href="https://iceberg.apache.org/">Apache Iceberg</a></li>
-<li><a href="https://projectnessie.org/">Project Nessie</a></li>
-<li><a href="https://polaris.apache.org/">Apache Polaris</a></li>
-<li><a href="https://github.com/unitycatalog/unitycatalog">Unity Catalog</a></li>
-<li><a href="https://clickhouse.com/docs/en/engines/table-engines/integrations/s3">ClickHouse S3 Integration</a></li>
-</ul>
-<hr />
-<h2>📝 License</h2>
-<p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<hr />
-<h2>🆘 Support</h2>
+<h2 id="-support">🆘 Support</h2>
 <ul>
 <li><strong>Quick help</strong>: <code>./setup.sh --help</code> or <code>./setup-multi-catalog.sh --help</code></li>
 <li><strong>Documentation</strong>: <a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/datalake-minio-catalog/docs">docs/</a> directory</li>

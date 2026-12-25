@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>usecase/timeseries-promql-oss</code>
     
   </nav>
-  <div class="readme en"><h1>TimeSeries Engine + PromQL — Self-managed ClickHouse</h1>
+  <div class="readme en" id="english"><h1 id="timeseries-engine--promql--self-managed-clickhouse">TimeSeries Engine + PromQL — Self-managed ClickHouse</h1>
 <hr />
 <blockquote>
 <p><strong>Related notes</strong> (Korean): <a href="https://clickhouse.litkhai.dev/articles/feature/alternative-query-languages/">Alternative Query Languages (대체 쿼리 지원)</a> · <a href="https://clickhouse.litkhai.dev/articles/customer-story/tesla-clickhouse-comet/">Tesla: ClickHouse 기반 플랫폼 'Comet'</a></p>
@@ -48,7 +48,7 @@ actually running every statement against a real container and recording what
 happened, including the parts the docs get wrong or leave out.</p>
 <p><strong>Verified against ClickHouse 26.8.8 — every script in this directory runs
 end to end with zero exceptions.</strong></p>
-<h3>Why these two features, together</h3>
+<h3 id="why-these-two-features-together">Why these two features, together</h3>
 <p>The <code>TimeSeries</code> engine gives ClickHouse a native way to store Prometheus-shaped
 data (a metric name, a set of tags, and a series of timestamped samples).
 PromQL is the query language that data is shaped for — plain SQL can read the
@@ -56,7 +56,7 @@ same rows, but PromQL's <code>rate()</code>, <code>by (...)</code>, and range-ve
 what make "what was the error rate per host over the last hour" a one-liner
 instead of a window-function exercise. Neither one is very useful to learn in
 isolation.</p>
-<h3>Feature history (so you know what to expect on other versions)</h3>
+<h3 id="feature-history-so-you-know-what-to-expect-on-other-versions">Feature history (so you know what to expect on other versions)</h3>
 <table>
 <thead>
 <tr>
@@ -91,7 +91,7 @@ isolation.</p>
 this lab targets 26.8 LTS because that is what has the richest, best-tested
 feature set today, and because it is the version already used by
 <a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/26.8"><code>local/releases/26.8</code></a> in this repository.</p>
-<h3>What you will find in each file</h3>
+<h3 id="what-you-will-find-in-each-file">What you will find in each file</h3>
 <table>
 <thead>
 <tr>
@@ -130,7 +130,7 @@ feature set today, and because it is the version already used by
 </tr>
 </tbody>
 </table>
-<h3>Gotchas (the reason this lab exists)</h3>
+<h3 id="gotchas-the-reason-this-lab-exists">Gotchas (the reason this lab exists)</h3>
 <ol>
 <li><strong>There is a second, similarly-named setting —
    <code>allow_experimental_time_series_aggregate_functions</code> — and whether you
@@ -155,12 +155,12 @@ feature set today, and because it is the version already used by
 <li><strong><code>rate()</code> fails silently, not loudly</strong>, if a window (like <code>[2m]</code>) does
    not contain at least two samples — no error, just an empty result.</li>
 </ol>
-<h3>Prerequisites</h3>
+<h3 id="prerequisites">Prerequisites</h3>
 <ul>
 <li>Docker (for <a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/oss-docker"><code>local/oss-docker</code></a>)</li>
 <li>Nothing else — the lab installs and pins its own ClickHouse version</li>
 </ul>
-<h3>Running the lab</h3>
+<h3 id="running-the-lab">Running the lab</h3>
 <pre><code class="language-bash">cd usecase/timeseries-promql-oss
 ./00-setup.sh
 ./01-schema.sh
@@ -169,7 +169,7 @@ feature set today, and because it is the version already used by
 ./04-promql-range.sh
 ./05-management.sh   # ends by dropping the table
 </code></pre>
-<h3>On ClickHouse Cloud</h3>
+<h3 id="on-clickhouse-cloud">On ClickHouse Cloud</h3>
 <p>There is no Cloud counterpart to this lab, and that is a statement about the
 feature rather than about the lab. As of this writing the <code>TimeSeries</code> engine
 is <strong>Private Preview only on ClickHouse Cloud</strong>: most Cloud services cannot
@@ -209,7 +209,7 @@ docs, read 2026-10-01. None of this has been run on a Cloud service.</p>
 <code>SELECT version()</code> after <code>01-schema.sql</code>. Then run the inner-table query in
 <code>05-management.sql</code> without its <code>DROP</code>, adding <code>engine</code> to the columns.</p>
 <hr /></div>
-  <div class="readme ko"><blockquote>
+  <div class="readme ko" id="한국어"><blockquote>
 <p><strong>관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/feature/alternative-query-languages/">Alternative Query Languages (대체 쿼리 지원)</a> · <a href="https://clickhouse.litkhai.dev/articles/customer-story/tesla-clickhouse-comet/">Tesla: ClickHouse 기반 플랫폼 'Comet'</a></p>
 </blockquote>
 <p>ClickHouse의 <code>TimeSeries</code> 테이블 엔진과 그 위에서 동작하는 PromQL 쿼리 dialect를
@@ -219,14 +219,14 @@ docs, read 2026-10-01. None of this has been run on a Cloud service.</p>
 빠뜨린 부분까지 포함해서 — 를 기록해서 만들었습니다.</p>
 <p><strong>ClickHouse 26.8.8 기준 검증 완료 — 이 디렉터리의 모든 스크립트는 예외 없이
 끝까지 실행됩니다.</strong></p>
-<h3>왜 두 기능을 같이 다루는가</h3>
+<h3 id="왜-두-기능을-같이-다루는가">왜 두 기능을 같이 다루는가</h3>
 <p><code>TimeSeries</code> 엔진은 ClickHouse가 Prometheus 형태의 데이터(메트릭 이름, 태그
 집합, 타임스탬프가 찍힌 샘플들)를 저장하는 네이티브 방법을 제공합니다.
 PromQL은 그 데이터에 맞춰 설계된 쿼리 언어입니다 — 일반 SQL로도 같은 행을 읽을
 수 있지만, "지난 1시간 동안 호스트별 에러율"을 한 줄로 만드는 것은 PromQL의
 <code>rate()</code>, <code>by (...)</code>, range vector 선택자입니다. 둘 중 하나만 따로 배우는 건
 그다지 쓸모가 없습니다.</p>
-<h3>기능 도입 이력 (다른 버전에서 무엇을 기대할 수 있는지)</h3>
+<h3 id="기능-도입-이력-다른-버전에서-무엇을-기대할-수-있는지">기능 도입 이력 (다른 버전에서 무엇을 기대할 수 있는지)</h3>
 <table>
 <thead>
 <tr>
@@ -260,7 +260,7 @@ PromQL은 그 데이터에 맞춰 설계된 쿼리 언어입니다 — 일반 SQ
 <p>두 기능을 같이 쓰려면 <strong>ClickHouse 25.8 이상</strong>이 최소 요구사항이며, 이 실습은
 가장 기능이 풍부하고 잘 검증된 <strong>26.8 LTS</strong>를 기준으로 합니다 — 이 저장소의
 <a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/26.8"><code>local/releases/26.8</code></a>와 동일한 버전입니다.</p>
-<h3>파일 구성</h3>
+<h3 id="파일-구성">파일 구성</h3>
 <table>
 <thead>
 <tr>
@@ -299,7 +299,7 @@ PromQL은 그 데이터에 맞춰 설계된 쿼리 언어입니다 — 일반 SQ
 </tr>
 </tbody>
 </table>
-<h3>함정 (이 실습을 만든 이유)</h3>
+<h3 id="함정-이-실습을-만든-이유">함정 (이 실습을 만든 이유)</h3>
 <ol>
 <li><strong>이름이 비슷한 설정이 하나 더 있습니다 —
    <code>allow_experimental_time_series_aggregate_functions</code> — 그런데 이게 실제로
@@ -324,12 +324,12 @@ PromQL은 그 데이터에 맞춰 설계된 쿼리 언어입니다 — 일반 SQ
 <li><strong><code>rate()</code>는 오류 없이 조용히 실패합니다.</strong> <code>[2m]</code> 같은 윈도우 안에 샘플이
    2개 미만이면 오류 대신 빈 결과만 돌아옵니다.</li>
 </ol>
-<h3>사전 요구사항</h3>
+<h3 id="사전-요구사항">사전 요구사항</h3>
 <ul>
 <li>Docker (<a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/oss-docker"><code>local/oss-docker</code></a> 실행용)</li>
 <li>그 외 없음 — 실습이 자체적으로 지정된 ClickHouse 버전을 설치합니다</li>
 </ul>
-<h3>실습 실행</h3>
+<h3 id="실습-실행">실습 실행</h3>
 <pre><code class="language-bash">cd usecase/timeseries-promql-oss
 ./00-setup.sh
 ./01-schema.sh
@@ -338,7 +338,7 @@ PromQL은 그 데이터에 맞춰 설계된 쿼리 언어입니다 — 일반 SQ
 ./04-promql-range.sh
 ./05-management.sh   # 마지막에 테이블을 삭제합니다
 </code></pre>
-<h3>ClickHouse Cloud에서는</h3>
+<h3 id="clickhouse-cloud에서는">ClickHouse Cloud에서는</h3>
 <p>이 실습의 Cloud 버전은 없습니다. 실습을 안 만든 게 아니라 기능이 아직 열리지
 않았기 때문입니다. 현재 <code>TimeSeries</code> 엔진은 <strong>ClickHouse Cloud에서 Private
 Preview 상태</strong>입니다 — 대부분의 Cloud 서비스는 스스로 활성화할 수 없고, PromQL도

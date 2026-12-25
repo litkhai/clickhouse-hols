@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>usecase/loom-code-index</code>
     
   </nav>
-  <div class="readme en"><h1>Loom code index on a shell/SQL lab repository: install, index, and an A/B with Claude Code</h1>
+  <div class="readme en" id="english"><h1 id="loom-code-index-on-a-shellsql-lab-repository-install-index-and-an-ab-with-claude-code">Loom code index on a shell/SQL lab repository: install, index, and an A/B with Claude Code</h1>
 <hr />
 <p><a href="https://github.com/ClickHouse/loom">ClickHouse Loom</a> is an open-source, self-hosted memory layer and
 code index for coding agents, stored in ClickHouse and served over MCP, HTTP and a Claude Code plugin.
@@ -52,7 +52,7 @@ Claude Code 2.1.330 in print mode, model alias <code>sonnet</code>. Machine: Doc
 silicon), Docker VM 16 GiB, with other labs' containers running, so timings are indicative only.
 Embeddings: Loom's local <code>bge-small</code> (384 dimensions). No hosted LLM key was set (<code>llm_provider: fake</code>),
 so conversation extraction, reranking and <code>memory.ask</code> synthesis were not exercised.</p>
-<h3>Steps</h3>
+<h3 id="steps">Steps</h3>
 <table>
 <thead>
 <tr>
@@ -87,7 +87,7 @@ so conversation extraction, reranking and <code>memory.ask</code> synthesis were
 ./99-down.sh
 </code></pre>
 <p>The A/B spends Claude usage: the 42 runs recorded here cost 2.85 USD (<code>total_cost_usd</code> summed).</p>
-<h3>Install: what the documented paths did on 2026-12-20</h3>
+<h3 id="install-what-the-documented-paths-did-on-2026-12-20">Install: what the documented paths did on 2026-12-20</h3>
 <table>
 <thead>
 <tr>
@@ -124,7 +124,7 @@ so conversation extraction, reranking and <code>memory.ask</code> synthesis were
 </table>
 <p>Memory after indexing: <code>loom</code> 810 MiB, <code>clickhouse</code> 1.15 GiB, <code>extractor</code> 28 MiB. Full log:
 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/loom-code-index/results/index-2026-12-20.txt"><code>results/index-2026-12-20.txt</code></a>.</p>
-<h3>A/B design</h3>
+<h3 id="ab-design">A/B design</h3>
 <p>Six questions about the target repository, each with a known answer (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/loom-code-index/tasks.tsv"><code>tasks.tsv</code></a>,
 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/loom-code-index/answers.tsv"><code>answers.tsv</code></a>): callers of a shell function and their arguments (t1), the SQL function
 a Python function mirrors and its definition line (t2), every script that defines one of two
@@ -159,7 +159,7 @@ attempt without that isolation was discarded: with no LLM key, the plugin's sess
 "fake-extracted" text built from earlier runs' answers, and later runs recalled it.
 Correct = the final answer holds every required item (<code>summarize.py</code>); extra items were checked by
 reading every answer (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/loom-code-index/results/ab-2026-12-20-answers.md"><code>results/ab-2026-12-20-answers.md</code></a>).</p>
-<h3>A/B results</h3>
+<h3 id="ab-results">A/B results</h3>
 <p>Core matrix, 6 tasks × 3 arms × 2 repeats (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/loom-code-index/results/ab-2026-12-20.md"><code>results/ab-2026-12-20.md</code></a>):</p>
 <table>
 <thead>
@@ -216,7 +216,7 @@ reading every answer (<a href="https://github.com/litkhai/clickhouse-hols/blob/m
 <li><strong>Cost and context went up</strong> by 12% and 17%: the session-start text and the prompt pointers are
   input on every turn.</li>
 </ul>
-<h3>Code index answers, queried directly</h3>
+<h3 id="code-index-answers-queried-directly">Code index answers, queried directly</h3>
 <table>
 <thead>
 <tr>
@@ -241,7 +241,7 @@ reading every answer (<a href="https://github.com/litkhai/clickhouse-hols/blob/m
 <p>Language coverage after the backfill: shell 105 files, SQL 66, docs 57, HCL 51, Python 35, Go 9.
 Shell gets tree-sitter symbols (184); SQL files are indexed as text unless
 <code>LOOM_CODE_SQL_STATEMENT_RECORDS</code> is on; no compiler tier ran.</p>
-<h3>Lessons linked to code (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/loom-code-index/results/links-2026-12-20.txt"><code>results/links-2026-12-20.txt</code></a>)</h3>
+<h3 id="lessons-linked-to-code-resultslinks-2026-12-20txt">Lessons linked to code (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/loom-code-index/results/links-2026-12-20.txt"><code>results/links-2026-12-20.txt</code></a>)</h3>
 <table>
 <thead>
 <tr>
@@ -267,13 +267,13 @@ Shell gets tree-sitter symbols (184); SQL files are indexed as text unless
 changed the function's own text. The commit was made only in the container's mirror: <code>code.refresh</code>
 fetches GitHub first and put <code>main</code> back, so the commit was indexed with
 <code>loom code backfill --commit 8cd6dac</code> (which does not fetch).</p>
-<h3>Limits</h3>
+<h3 id="limits">Limits</h3>
 <p>One repository, mostly shell and SQL, at one commit; six questions that grep answers well; two
 repeats (five for t2); one model. Questions that need a call graph across many files, a larger
 repository, or a language with a compiler tier (TypeScript, Python, Go via SCIP) were not run, and the
 plugin's memory features were turned off for the comparison.</p>
 <hr /></div>
-  <div class="readme ko"><p><a href="https://github.com/ClickHouse/loom">ClickHouse Loom</a>은 코딩 에이전트용 오픈소스 셀프 호스팅 메모리
+  <div class="readme ko" id="한국어"><p><a href="https://github.com/ClickHouse/loom">ClickHouse Loom</a>은 코딩 에이전트용 오픈소스 셀프 호스팅 메모리
 계층이자 코드 인덱스다. 데이터는 ClickHouse에 저장하고 MCP, HTTP, Claude Code 플러그인으로 제공한다.
 README에는 ClickHouse의 공식 지원 제품이 아니라고 적혀 있다. 이 실습은 Loom을 로컬에 설치하고, 이
 실습 저장소 가운데 공개 저장소 하나(<a href="https://github.com/litkhai/clickhouse-cloud-aws-hols">litkhai/clickhouse-cloud-aws-hols</a>,
@@ -285,7 +285,7 @@ README에는 ClickHouse의 공식 지원 제품이 아니라고 적혀 있다. �
 macOS(Apple silicon)의 Docker Desktop, Docker VM 16 GiB이고 다른 실습 컨테이너가 함께 돌았으므로
 시간은 참고값이다. 임베딩은 Loom 내장 <code>bge-small</code>(384차원)이다. 호스팅 LLM 키는 넣지 않았으므로
 (<code>llm_provider: fake</code>) 대화 추출, 재순위화, <code>memory.ask</code> 합성은 확인 범위가 아니다.</p>
-<h3>단계</h3>
+<h3 id="단계">단계</h3>
 <table>
 <thead>
 <tr>
@@ -320,7 +320,7 @@ macOS(Apple silicon)의 Docker Desktop, Docker VM 16 GiB이고 다른 실습 컨
 ./99-down.sh
 </code></pre>
 <p>A/B는 Claude 사용량을 쓴다. 여기 기록한 42회 실행은 2.85 USD였다(<code>total_cost_usd</code> 합계).</p>
-<h3>설치: 2026-12-20에 문서대로 해 본 결과</h3>
+<h3 id="설치-2026-12-20에-문서대로-해-본-결과">설치: 2026-12-20에 문서대로 해 본 결과</h3>
 <table>
 <thead>
 <tr>
@@ -357,7 +357,7 @@ macOS(Apple silicon)의 Docker Desktop, Docker VM 16 GiB이고 다른 실습 컨
 </table>
 <p>색인 후 메모리는 <code>loom</code> 810 MiB, <code>clickhouse</code> 1.15 GiB, <code>extractor</code> 28 MiB였다. 전체 기록:
 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/loom-code-index/results/index-2026-12-20.txt"><code>results/index-2026-12-20.txt</code></a>.</p>
-<h3>A/B 설계</h3>
+<h3 id="ab-설계">A/B 설계</h3>
 <p>대상 저장소에 대해 정답을 아는 질문 여섯 개(<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/loom-code-index/tasks.tsv"><code>tasks.tsv</code></a>, <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/loom-code-index/answers.tsv"><code>answers.tsv</code></a>):
 셸 함수의 호출 위치와 인자(t1), Python 함수가 따라 하는 SQL 함수와 그 정의 줄(t2), 두 함수 중
 하나를 정의하는 모든 스크립트(t3), Python UDF와 그것을 호출하는 SQL(t4), 셸 함수를 바꿀 때 영향받는
@@ -391,7 +391,7 @@ macOS(Apple silicon)의 Docker Desktop, Docker VM 16 GiB이고 다른 실습 컨
 저장했고, 뒤 실행이 그것을 회상했기 때문이다.
 정답 판정은 최종 답에 필수 항목이 모두 있는지로 했고(<code>summarize.py</code>), 틀린 항목이 섞였는지는 모든
 답을 읽어 확인했다(<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/loom-code-index/results/ab-2026-12-20-answers.md"><code>results/ab-2026-12-20-answers.md</code></a>).</p>
-<h3>A/B 결과</h3>
+<h3 id="ab-결과">A/B 결과</h3>
 <p>기본 행렬, 질문 6개 × 조건 3개 × 반복 2회(<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/loom-code-index/results/ab-2026-12-20.md"><code>results/ab-2026-12-20.md</code></a>):</p>
 <table>
 <thead>
@@ -447,7 +447,7 @@ macOS(Apple silicon)의 Docker Desktop, Docker VM 16 GiB이고 다른 실습 컨
   파일에서 <code>lab_keep</code>을 grep했다.</li>
 <li><strong>비용과 컨텍스트는 12%, 17% 늘었다.</strong> 세션 시작 문구와 프롬프트 포인터가 매 턴 입력에 들어간다.</li>
 </ul>
-<h3>코드 인덱스에 직접 질의한 결과</h3>
+<h3 id="코드-인덱스에-직접-질의한-결과">코드 인덱스에 직접 질의한 결과</h3>
 <table>
 <thead>
 <tr>
@@ -472,7 +472,7 @@ macOS(Apple silicon)의 Docker Desktop, Docker VM 16 GiB이고 다른 실습 컨
 <p>backfill 후 언어별 범위: 셸 105개 파일, SQL 66, 문서 57, HCL 51, Python 35, Go 9. 셸은 tree-sitter
 심볼(184개)을 얻고, SQL 파일은 <code>LOOM_CODE_SQL_STATEMENT_RECORDS</code>를 켜지 않으면 텍스트로 색인된다.
 컴파일러 계층은 돌지 않았다.</p>
-<h3>코드에 연결된 교훈(<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/loom-code-index/results/links-2026-12-20.txt"><code>results/links-2026-12-20.txt</code></a>)</h3>
+<h3 id="코드에-연결된-교훈resultslinks-2026-12-20txt">코드에 연결된 교훈(<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/loom-code-index/results/links-2026-12-20.txt"><code>results/links-2026-12-20.txt</code></a>)</h3>
 <table>
 <thead>
 <tr>
@@ -497,7 +497,7 @@ macOS(Apple silicon)의 Docker Desktop, Docker VM 16 GiB이고 다른 실습 컨
 <p>링크는 이름이 바뀐 함수를 따라갔다. 함수 본문 안의 이름도 함께 바뀌었으므로 <code>moved</code>가 아니라
 <code>changed</code>로 읽혔다. 커밋은 컨테이너 안 미러에서만 만들었다. <code>code.refresh</code>는 먼저 GitHub에서 가져와
 <code>main</code>을 되돌렸으므로, 가져오기를 하지 않는 <code>loom code backfill --commit 8cd6dac</code>로 그 커밋을 색인했다.</p>
-<h3>한계</h3>
+<h3 id="한계">한계</h3>
 <p>저장소 하나(대부분 셸과 SQL), 커밋 하나, grep으로 잘 풀리는 질문 여섯 개, 반복 2회(t2는 5회),
 모델 하나다. 여러 파일에 걸친 호출 그래프가 필요한 질문, 더 큰 저장소, 컴파일러 계층이 있는
 언어(SCIP로 TypeScript, Python, Go)는 돌리지 않았고, 비교를 위해 플러그인의 메모리 기능은 껐다.</p></div>
