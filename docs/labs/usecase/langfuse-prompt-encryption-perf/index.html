@@ -36,18 +36,18 @@
     <span aria-hidden="true">/</span><code>usecase/langfuse-prompt-encryption-perf</code>
     
   </nav>
-  <div class="readme en"><h1>What encrypting Langfuse prompts in ClickHouse costs (UDF, KMS, codec)</h1>
+  <div class="readme en" id="english"><h1 id="what-encrypting-langfuse-prompts-in-clickhouse-costs-udf-kms-codec">What encrypting Langfuse prompts in ClickHouse costs (UDF, KMS, codec)</h1>
 <hr />
 <p><strong>Verified end to end on 2026-11-04</strong> against ClickHouse 26.8.22.13 (OSS, plus Python 3.10.12 and <code>cryptography</code> 3.4.8 for the executable UDFs), OpenBao 2.7.2 as the KMS, and Langfuse 4.56.0 with an Enterprise licence from the <a href="https://github.com/litkhai/langfuse-hols">langfuse-hols</a> v4 stack (for the end-to-end run). Host: Apple M4 Pro, 12 CPU, macOS 26.7.2; Docker 29.9.2 (16 GiB VM), Compose 5.6.1. The bench ClickHouse had 8 CPU and 10 GiB, OpenBao 2 CPU. <code>01</code> passed 8 checks, <code>06</code> 7, <code>08</code> 3. Every number below is from one run on a laptop; read them as ratios between methods, not as capacity.</p>
 <p>A regulated team asked: if prompts and outputs must be encrypted with the organisation's key (Azure Key Vault in their case), and the encryption is done in ClickHouse with UDFs, how much slower does Langfuse get? This lab measures that with Langfuse's own <code>events_full</code> schema, Langfuse-shaped writes and reads, and a real Langfuse in front.</p>
-<h3>First: ClickHouse cannot encrypt Langfuse's column in place</h3>
+<h3 id="first-clickhouse-cannot-encrypt-langfuses-column-in-place">First: ClickHouse cannot encrypt Langfuse's column in place</h3>
 <p>Langfuse writes <code>input</code>/<code>output</code> into <code>events_full</code> and reads the same columns back (the UI, the public API, evaluations), and a materialized view copies <code>leftUTF8(input, 200)</code> into <code>events_core</code> for list pages. For ClickHouse to encrypt on write and decrypt on read, the same column name would have to accept plaintext on INSERT and return plaintext on SELECT while storing ciphertext. <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/langfuse-prompt-encryption-perf/08-in-place-probe.sh">08-in-place-probe.sh</a> shows that neither column kind does it: an <code>ALIAS</code> column cannot be inserted into, and an <code>EPHEMERAL</code> column cannot be selected (both <code>Code: 16</code>). A materialized view can encrypt, but only into another table, which Langfuse does not read. So the methods that can be wired into Langfuse are:</p>
 <ul>
 <li><strong>Encrypt before ClickHouse</strong>: the SDK masking hook (<a href="https://github.com/litkhai/langfuse-hols/tree/main/labs/v4/langfuse-ee">an earlier lab</a>, step 14) or Langfuse EE's ingestion callback (measured here, <code>cb_*</code>). Langfuse then stores and shows ciphertext; decryption happens outside Langfuse (see <a href="https://github.com/litkhai/clickhouse-hols/tree/main/usecase/langfuse-decryption-audit">usecase/langfuse-decryption-audit</a>). A ClickHouse UDF can decrypt for people who query ClickHouse directly.</li>
 <li><strong>Encrypt below the column</strong>: the <code>AES_256_GCM_SIV</code> column codec, or disk/storage encryption. Transparent to Langfuse, but anyone with <code>SELECT</code> sees plaintext.</li>
 </ul>
 <p>The ClickHouse-side UDF numbers below (<code>sql</code>, <code>local</code>, <code>kms_*</code>) are the cost of that encrypt/decrypt work on Langfuse-shaped data, written through a Null table + materialized view and read with the decrypt function in the query.</p>
-<h3>Methods</h3>
+<h3 id="methods">Methods</h3>
 <table>
 <thead>
 <tr>
@@ -105,7 +105,7 @@
 </tbody>
 </table>
 <p>Data (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/langfuse-prompt-encryption-perf/02-load.sh">02-load.sh</a>): 400,000 observations (100,000 traces × 4) over 7 days in Langfuse 4.56.0's <code>events_full</code> DDL; prompts are chat-style JSON, 512 / 2,000 / 8,000 / 32,000 characters at 30 / 40 / 22 / 8 %, Korean and English words drawn skewed. 3.43 GiB of input, 0.59 GiB of output, average input 9,192 bytes; <code>ZSTD(3)</code> compresses it 4.0×, about like real prompt text.</p>
-<h3>Results</h3>
+<h3 id="results">Results</h3>
 <p><strong>W1 — bulk write</strong> (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/langfuse-prompt-encryption-perf/03-write-bulk.sh">03-write-bulk.sh</a>, all 400,000 rows except <code>kms_row</code> 20,000 and <code>kms_row5</code> 4,000). CPU is the ClickHouse container's cgroup (UDF child processes included) plus OpenBao, for the insert and the merges that follow.</p>
 <table>
 <thead>
@@ -396,20 +396,20 @@
 </tbody>
 </table>
 <p>No event was lost and none was stored in clear in any callback run. At about 4,000 traces a minute the encrypting callback adds a fraction of a second; at 3× that, one worker on this laptop falls behind. Langfuse's ClickHouse used 2–3× the CPU with ciphertext (84–124 s against 41 s at 67/s), mostly for the text indexes over random tokens.</p>
-<h3>KMS calls against Azure Key Vault's limits</h3>
+<h3 id="kms-calls-against-azure-key-vaults-limits">KMS calls against Azure Key Vault's limits</h3>
 <p>Azure Key Vault allows 4,000 "all other" key transactions per 10 seconds per vault and region for software RSA-2048 and EC keys, 2,000 for HSM keys (<a href="https://learn.microsoft.com/en-us/azure/key-vault/general/service-limits">service limits</a>, read 2026-11-04), and answers HTTP 429 beyond. Its Encrypt operation handles a single block, intended for wrapping keys (<a href="https://learn.microsoft.com/en-us/rest/api/keyvault/keys/encrypt/encrypt">Encrypt</a>), and has no batch form — so the <code>kms_batch</code> pattern exists for Vault-style KMSs, not for Key Vault.</p>
 <ul>
 <li>At 4,000 traces per minute with 4 observations and 2 fields each, a call per value is 533 encrypt calls per second: above the 400/s (software) and 200/s (HSM) per vault, before any read.</li>
 <li>Reads add to that: a trace page 8 decrypts, a list page 100, one day's export at that rate (5.76 M traces) about 46 M — 32 hours at 400/s.</li>
 <li>With envelope encryption (<code>local</code>, <code>cb_local</code>) the KMS is called when a process starts or the data key rotates: a handful of calls a day.</li>
 </ul>
-<h3>Where plaintext still is (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/langfuse-prompt-encryption-perf/06-codec-leak.sh">06-codec-leak.sh</a>)</h3>
+<h3 id="where-plaintext-still-is-06-codec-leaksh">Where plaintext still is (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/langfuse-prompt-encryption-perf/06-codec-leak.sh">06-codec-leak.sh</a>)</h3>
 <ul>
 <li>With <code>AES_256_GCM_SIV</code>, <code>input.bin</code> cannot be decompressed without the key, but <strong>the text index dictionary holds the prompt words in clear</strong> (front-coded: <code>rx77refund</code> is stored as <code>r</code> + <code>x77refund</code>), byte-identical to the plaintext table's. ClickHouse's docs say indexes are written without the column codec. Drop the text indexes if this matters.</li>
 <li>A search value appears in <code>system.query_log</code> in clear.</li>
 <li>The UDF ciphertext table without text indexes holds the marker in no file.</li>
 </ul>
-<h3>Run</h3>
+<h3 id="run">Run</h3>
 <pre><code class="language-bash">cd usecase/langfuse-prompt-encryption-perf
 ./01-up.sh            # .env and .secrets, OpenBao Transit key + wrapped data key, ClickHouse with UDFs; round trips
 ./02-load.sh          # 400k synthetic observations in Langfuse's events_full schema (TRACES=100000)
@@ -422,14 +422,14 @@
 ./99-down.sh [--purge]
 </code></pre>
 <p>Disk: about 25 GB in the bench volume at peak; keep 40 GB free. <code>07</code> changes the Langfuse stack (EE overlay, codec on <code>events_full</code>/<code>events_core</code>, the callback) and puts it back: OSS mode, original codecs, rows tagged <code>bench_run</code> deleted; <code>07-langfuse-e2e.sh --restore-only</code> does that again after an interrupted run.</p>
-<h3>Not covered</h3>
+<h3 id="not-covered">Not covered</h3>
 <ul>
 <li>A real Azure Key Vault (no spending): its latency is modelled as 5 ms per call; its limits come from the docs.</li>
 <li>Production sizing: one laptop, one worker, one ClickHouse; numbers are ratios.</li>
 <li>Langfuse's UI and evaluations with ciphertext: covered in the regulated-controls article (search finds nothing, LLM judges score 0).</li>
 <li>Decrypting inside Langfuse's own queries: not possible without changing Langfuse.</li>
 </ul>
-<h3>Files</h3>
+<h3 id="files">Files</h3>
 <table>
 <thead>
 <tr>
@@ -481,16 +481,16 @@
 </tbody>
 </table>
 <hr /></div>
-  <div class="readme ko"><p><strong>2026-11-04에 처음부터 끝까지 검증</strong>했습니다. ClickHouse 26.8.22.13(OSS, executable UDF용으로 Python 3.10.12와 <code>cryptography</code> 3.4.8 추가), KMS 역할의 OpenBao 2.7.2, 끝에서 끝 실행에는 <a href="https://github.com/litkhai/langfuse-hols">langfuse-hols</a> v4 스택의 Langfuse 4.56.0(Enterprise 라이선스) 기준입니다. 호스트는 Apple M4 Pro, 12 CPU, macOS 26.7.2이고 Docker 29.9.2(VM 16 GiB), Compose 5.6.1입니다. 측정용 ClickHouse는 8 CPU / 10 GiB, OpenBao는 2 CPU입니다. <code>01</code>은 확인 8개, <code>06</code>은 7개, <code>08</code>은 3개를 통과했습니다. 아래 숫자는 모두 노트북 한 대에서 한 번 잰 값입니다. 용량이 아니라 방식 사이의 비율로 읽어 주세요.</p>
+  <div class="readme ko" id="한국어"><p><strong>2026-11-04에 처음부터 끝까지 검증</strong>했습니다. ClickHouse 26.8.22.13(OSS, executable UDF용으로 Python 3.10.12와 <code>cryptography</code> 3.4.8 추가), KMS 역할의 OpenBao 2.7.2, 끝에서 끝 실행에는 <a href="https://github.com/litkhai/langfuse-hols">langfuse-hols</a> v4 스택의 Langfuse 4.56.0(Enterprise 라이선스) 기준입니다. 호스트는 Apple M4 Pro, 12 CPU, macOS 26.7.2이고 Docker 29.9.2(VM 16 GiB), Compose 5.6.1입니다. 측정용 ClickHouse는 8 CPU / 10 GiB, OpenBao는 2 CPU입니다. <code>01</code>은 확인 8개, <code>06</code>은 7개, <code>08</code>은 3개를 통과했습니다. 아래 숫자는 모두 노트북 한 대에서 한 번 잰 값입니다. 용량이 아니라 방식 사이의 비율로 읽어 주세요.</p>
 <p>규제를 받는 팀이 물었습니다. prompt와 출력을 조직의 키(이 경우 Azure Key Vault)로 암호화해야 하고, 그 암호화를 ClickHouse UDF로 한다면 Langfuse가 얼마나 느려지는가. 이 실습은 Langfuse의 <code>events_full</code> 스키마 그대로, Langfuse와 같은 모양의 쓰기와 읽기로, 그리고 실제 Langfuse를 앞에 두고 그것을 잽니다.</p>
-<h3>먼저: ClickHouse는 Langfuse의 컬럼을 그 자리에서 암호화할 수 없다</h3>
+<h3 id="먼저-clickhouse는-langfuse의-컬럼을-그-자리에서-암호화할-수-없다">먼저: ClickHouse는 Langfuse의 컬럼을 그 자리에서 암호화할 수 없다</h3>
 <p>Langfuse는 <code>events_full</code>의 <code>input</code>/<code>output</code>에 쓰고 같은 컬럼을 다시 읽습니다(화면, public API, 평가). 목록 화면용으로는 materialized view가 <code>leftUTF8(input, 200)</code>을 <code>events_core</code>에 복사합니다. ClickHouse가 쓸 때 암호화하고 읽을 때 복호화하려면, 같은 이름의 컬럼이 INSERT에서는 평문을 받고 SELECT에서는 평문을 돌려주면서 저장은 암호문으로 해야 합니다. <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/langfuse-prompt-encryption-perf/08-in-place-probe.sh">08-in-place-probe.sh</a>에서 보듯 어떤 컬럼 종류도 그렇게 하지 못합니다. <code>ALIAS</code> 컬럼에는 INSERT할 수 없고, <code>EPHEMERAL</code> 컬럼은 SELECT할 수 없습니다(둘 다 <code>Code: 16</code>). materialized view는 암호화할 수 있지만 다른 테이블로만 쓰고, Langfuse는 그 테이블을 읽지 않습니다. 그래서 Langfuse에 연결할 수 있는 방식은 둘입니다.</p>
 <ul>
 <li><strong>ClickHouse 앞에서 암호화</strong>: SDK masking hook(<a href="https://github.com/litkhai/langfuse-hols/tree/main/labs/v4/langfuse-ee">이전 실습</a> 14단계) 또는 Langfuse EE의 수집 callback(여기서 <code>cb_*</code>로 측정). Langfuse는 암호문을 저장하고 보여 줍니다. 복호화는 Langfuse 밖에서 합니다(<a href="https://github.com/litkhai/clickhouse-hols/tree/main/usecase/langfuse-decryption-audit">usecase/langfuse-decryption-audit</a> 참고). ClickHouse에 직접 쿼리하는 사람에게는 ClickHouse UDF로 복호화할 수 있습니다.</li>
 <li><strong>컬럼 아래에서 암호화</strong>: <code>AES_256_GCM_SIV</code> 컬럼 코덱이나 디스크·저장소 암호화. Langfuse에는 투명하지만 <code>SELECT</code> 권한이 있으면 평문이 보입니다.</li>
 </ul>
 <p>아래 ClickHouse 쪽 UDF 숫자(<code>sql</code>, <code>local</code>, <code>kms_*</code>)는 Langfuse 모양의 데이터에서 그 암호화·복호화가 드는 비용입니다. 쓰기는 Null 테이블 + materialized view로, 읽기는 쿼리에 복호화 함수를 넣어 쟀습니다.</p>
-<h3>방식</h3>
+<h3 id="방식">방식</h3>
 <table>
 <thead>
 <tr>
@@ -548,7 +548,7 @@
 </tbody>
 </table>
 <p>데이터(<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/langfuse-prompt-encryption-perf/02-load.sh">02-load.sh</a>): Langfuse 4.56.0의 <code>events_full</code> DDL에 7일 동안의 observation 40만 개(trace 10만 × 4). prompt는 채팅 형식 JSON이고 길이는 512 / 2,000 / 8,000 / 32,000자가 30 / 40 / 22 / 8 %입니다. 한국어와 영어 단어를 치우치게 뽑았습니다. input 3.43 GiB, output 0.59 GiB, input 평균 9,192바이트이고 <code>ZSTD(3)</code>로 4.0배 압축됩니다. 실제 prompt 텍스트와 비슷한 수준입니다.</p>
-<h3>결과</h3>
+<h3 id="결과">결과</h3>
 <p><strong>W1 — 대량 쓰기</strong> (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/langfuse-prompt-encryption-perf/03-write-bulk.sh">03-write-bulk.sh</a>, <code>kms_row</code> 2만 행과 <code>kms_row5</code> 4천 행을 빼면 40만 행 전부). CPU는 ClickHouse 컨테이너 cgroup(UDF 자식 프로세스 포함)과 OpenBao의 합이고, insert와 이어지는 merge를 함께 셌습니다.</p>
 <table>
 <thead>
@@ -839,20 +839,20 @@
 </tbody>
 </table>
 <p>callback 실행 어디에서도 유실된 이벤트나 평문으로 저장된 이벤트는 없었습니다. 분당 약 4,000 trace에서 암호화 callback이 더하는 것은 1초 미만이고, 그 3배에서는 이 노트북의 worker 하나가 뒤처집니다. Langfuse의 ClickHouse는 암호문일 때 CPU를 2–3배 썼고(초당 67에서 41초 대비 84–124초), 대부분 무작위 토큰을 색인하는 텍스트 인덱스 때문입니다.</p>
-<h3>KMS 호출 수와 Azure Key Vault 한도</h3>
+<h3 id="kms-호출-수와-azure-key-vault-한도">KMS 호출 수와 Azure Key Vault 한도</h3>
 <p>Azure Key Vault는 소프트웨어 RSA-2048·EC 키 기준 vault·리전당 10초에 "그 밖의" 키 트랜잭션 4,000건, HSM 키는 2,000건까지 받고(<a href="https://learn.microsoft.com/en-us/azure/key-vault/general/service-limits">service limits</a>, 2026-11-04 확인), 넘으면 HTTP 429로 답합니다. Encrypt 작업은 블록 하나만 처리하고 키 감싸기용이며(<a href="https://learn.microsoft.com/en-us/rest/api/keyvault/keys/encrypt/encrypt">Encrypt</a>) 일괄 처리가 없습니다. 그래서 <code>kms_batch</code>는 Vault 계열 KMS의 방식이고 Key Vault에는 해당하지 않습니다.</p>
 <ul>
 <li>분당 4,000 trace에 observation 4개, 필드 2개면 값마다 호출할 때 초당 533번 암호화합니다. 읽기를 빼고도 vault당 초당 400번(소프트웨어), 200번(HSM)을 넘습니다.</li>
 <li>읽기가 더해집니다. trace 화면 하나에 복호화 8번, 목록 화면 하나에 100번, 그 속도로 하루치 export(trace 576만 개)는 약 4,600만 번, 초당 400번이면 32시간입니다.</li>
 <li>envelope 암호화(<code>local</code>, <code>cb_local</code>)에서는 프로세스가 시작하거나 데이터 키를 교체할 때만 KMS를 부릅니다. 하루에 몇 번입니다.</li>
 </ul>
-<h3>평문이 남는 곳 (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/langfuse-prompt-encryption-perf/06-codec-leak.sh">06-codec-leak.sh</a>)</h3>
+<h3 id="평문이-남는-곳-06-codec-leaksh">평문이 남는 곳 (<a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/langfuse-prompt-encryption-perf/06-codec-leak.sh">06-codec-leak.sh</a>)</h3>
 <ul>
 <li><code>AES_256_GCM_SIV</code>에서 <code>input.bin</code>은 키 없이 압축을 풀 수 없지만, <strong>텍스트 인덱스 사전에는 prompt 단어가 평문으로 있습니다</strong>(front coding: <code>rx77refund</code>는 <code>r</code> + <code>x77refund</code>로 저장). 평문 테이블의 사전과 바이트까지 같습니다. ClickHouse 문서도 인덱스에는 컬럼 코덱이 적용되지 않는다고 적고 있습니다. 문제가 된다면 텍스트 인덱스를 지웁니다.</li>
 <li>검색어는 <code>system.query_log</code>에 평문으로 남습니다.</li>
 <li>텍스트 인덱스가 없는 UDF 암호문 테이블에는 표시 단어가 어느 파일에도 없습니다.</li>
 </ul>
-<h3>실행</h3>
+<h3 id="실행">실행</h3>
 <pre><code class="language-bash">cd usecase/langfuse-prompt-encryption-perf
 ./01-up.sh            # .env와 .secrets, OpenBao Transit 키 + 감싼 데이터 키, UDF가 있는 ClickHouse, 왕복 확인
 ./02-load.sh          # Langfuse events_full 스키마에 합성 observation 40만 개(TRACES=100000)
@@ -865,14 +865,14 @@
 ./99-down.sh [--purge]
 </code></pre>
 <p>디스크: 측정 볼륨이 최대 약 25 GB입니다. 40 GB는 비워 두세요. <code>07</code>은 Langfuse 스택을 바꿨다가(EE overlay, <code>events_full</code>/<code>events_core</code> 코덱, callback) 되돌립니다. OSS 모드, 원래 코덱, <code>bench_run</code> 표시가 붙은 행 삭제까지입니다. 중간에 멈췄다면 <code>07-langfuse-e2e.sh --restore-only</code>로 다시 되돌립니다.</p>
-<h3>다루지 않은 것</h3>
+<h3 id="다루지-않은-것">다루지 않은 것</h3>
 <ul>
 <li>실제 Azure Key Vault(비용 없음): 지연은 호출당 5 ms로 흉내 냈고, 한도는 문서 기준입니다.</li>
 <li>운영 사이징: 노트북 한 대, worker 하나, ClickHouse 하나입니다. 숫자는 비율로 읽습니다.</li>
 <li>암호문일 때 Langfuse 화면과 평가: 규제 통제 글에서 다룹니다(검색 0건, LLM 평가 0점).</li>
 <li>Langfuse 자체 쿼리 안에서 복호화: Langfuse를 고치지 않고는 할 수 없습니다.</li>
 </ul>
-<h3>파일</h3>
+<h3 id="파일">파일</h3>
 <table>
 <thead>
 <tr>

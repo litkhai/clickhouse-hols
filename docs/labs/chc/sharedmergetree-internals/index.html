@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>chc/sharedmergetree-internals</code>
     
   </nav>
-  <div class="readme en"><h1>SharedMergeTree internals, measured</h1>
+  <div class="readme en" id="english"><h1 id="sharedmergetree-internals-measured">SharedMergeTree internals, measured</h1>
 <p>On ClickHouse Cloud, <code>ENGINE = MergeTree</code> becomes SharedMergeTree: parts live in object storage,
 part metadata lives in Keeper, and replicas share both instead of copying parts to each other.
 This lab measures what that means on a real service, from the system tables: what one INSERT
@@ -48,7 +48,7 @@ and which OSS DDL forms Cloud accepts.</p>
 Every number below comes from that run, whose masked output is in <a href="https://github.com/litkhai/clickhouse-hols/tree/main/chc/sharedmergetree-internals/runs/2026-11-07"><code>runs/2026-11-07/</code></a>;
 a re-run will differ in the details.</p>
 <p>Author: Ken Lee · MIT</p>
-<h3>What each step shows</h3>
+<h3 id="what-each-step-shows">What each step shows</h3>
 <table>
 <thead>
 <tr>
@@ -95,7 +95,7 @@ a re-run will differ in the details.</p>
 </tr>
 </tbody>
 </table>
-<h3>Run</h3>
+<h3 id="run">Run</h3>
 <p>Needs the <code>clickhouse</code> binary (<code>clickhouse client</code>, and <code>clickhouse local</code> to redraw masked
 tables) and a Cloud service with at least two replicas. The data is small (about 165 MiB); the
 run takes a few minutes of compute and keeps the service awake while it runs.</p>
@@ -110,7 +110,7 @@ pod names keep only their random suffix (<code>2rdd723-0</code>), and the endpoi
 table UUIDs are replaced. <code>system.zookeeper</code> is not readable by the service's <code>default</code> user
 (<code>ACCESS_DENIED</code>), so Keeper is observed through <code>system.aggregated_zookeeper_log</code> and the
 <code>ZooKeeper*</code> profile events instead.</p>
-<h3>What the 2026-11-07 run returned</h3>
+<h3 id="what-the-2026-11-07-run-returned">What the 2026-11-07 run returned</h3>
 <p><strong>A plain CREATE TABLE.</strong> The database engine is <code>Shared</code>; <code>ENGINE = MergeTree</code> is stored as
 <code>SharedMergeTree('/clickhouse/tables/{uuid}/{shard}', '{replica}')</code>. The <code>default</code> cluster is one
 shard with two replicas. <code>min_bytes_for_wide_part</code> is 1 GiB on this service, so every part in this
@@ -303,7 +303,7 @@ and made a sixth of the Keeper requests. The part-count limits (<code>parts_to_d
 </tr>
 </tbody>
 </table>
-<h3>Not covered</h3>
+<h3 id="not-covered">Not covered</h3>
 <ul>
 <li><strong>Scale-out time</strong> (adding a replica, or waking from idle) changes the service size and its bill,
   so it is not part of this run. Do it only on a service you own and may resize.</li>
@@ -314,7 +314,7 @@ and made a sixth of the Keeper requests. The part-count limits (<code>parts_to_d
   deletes.</li>
 </ul>
 <hr /></div>
-  <div class="readme ko"><p>ClickHouse Cloud에서 <code>ENGINE = MergeTree</code>는 SharedMergeTree가 됩니다. 파트는 오브젝트 스토리지에,
+  <div class="readme ko" id="한국어"><p>ClickHouse Cloud에서 <code>ENGINE = MergeTree</code>는 SharedMergeTree가 됩니다. 파트는 오브젝트 스토리지에,
 파트 메타데이터는 Keeper에 있고, 레플리카는 파트를 서로 복사하지 않고 둘을 함께 씁니다. 이 실습은
 실제 서비스의 system 테이블로 다음을 측정합니다. INSERT 하나가 무엇을 어디에 쓰는지, 파트가 생겼을 때
 다른 레플리카가 무엇을 하는지, 병합은 누가 하는지, 다른 레플리카가 새 행을 얼마나 빨리 보는지, 작은
@@ -324,7 +324,7 @@ INSERT가 <code>async_insert</code> 유무에 따라 얼마나 드는지, OSS DD
 아래 수치는 모두 이 실행에서 나온 값이며(마스킹한 출력은 <a href="https://github.com/litkhai/clickhouse-hols/tree/main/chc/sharedmergetree-internals/runs/2026-11-07"><code>runs/2026-11-07/</code></a>),
 다시 실행하면 세부 값은 달라집니다.</p>
 <p>작성: Ken Lee · MIT</p>
-<h3>단계별 내용</h3>
+<h3 id="단계별-내용">단계별 내용</h3>
 <table>
 <thead>
 <tr>
@@ -371,7 +371,7 @@ INSERT가 <code>async_insert</code> 유무에 따라 얼마나 드는지, OSS DD
 </tr>
 </tbody>
 </table>
-<h3>실행</h3>
+<h3 id="실행">실행</h3>
 <p><code>clickhouse</code> 바이너리(<code>clickhouse client</code>, 마스킹한 표를 다시 그리는 <code>clickhouse local</code>)와 레플리카가
 2개 이상인 Cloud 서비스가 필요합니다. 데이터는 약 165 MiB로 작고, 몇 분의 컴퓨트를 쓰며, 실행 중에는
 서비스가 아이들 상태로 들어가지 않습니다.</p>
@@ -385,7 +385,7 @@ INSERT가 <code>async_insert</code> 유무에 따라 얼마나 드는지, OSS DD
 무작위 부분(<code>2rdd723-0</code>)만 남기고, 엔드포인트·네임스페이스·버킷·테이블 UUID는 바꿉니다. 서비스의
 <code>default</code> 사용자는 <code>system.zookeeper</code>를 읽을 수 없어서(<code>ACCESS_DENIED</code>), Keeper는
 <code>system.aggregated_zookeeper_log</code>와 <code>ZooKeeper*</code> 프로파일 이벤트로 봅니다.</p>
-<h3>2026-11-07 실행 결과</h3>
+<h3 id="2026-11-07-실행-결과">2026-11-07 실행 결과</h3>
 <p><strong>평범한 CREATE TABLE.</strong> 데이터베이스 엔진은 <code>Shared</code>이고, <code>ENGINE = MergeTree</code>는
 <code>SharedMergeTree('/clickhouse/tables/{uuid}/{shard}', '{replica}')</code>로 저장됩니다. <code>default</code> 클러스터는
 샤드 1개, 레플리카 2개입니다. 이 서비스의 <code>min_bytes_for_wide_part</code>는 1 GiB여서, 90 MiB 파트까지
@@ -573,7 +573,7 @@ INSERT 하나하나는 느려졌지만, 서비스가 만든 파트는 약 7분�
 </tr>
 </tbody>
 </table>
-<h3>다루지 않은 것</h3>
+<h3 id="다루지-않은-것">다루지 않은 것</h3>
 <ul>
 <li><strong>스케일아웃 시간</strong>(레플리카 추가, 아이들에서 깨우기)은 서비스 크기와 비용을 바꾸므로 이 실행에 넣지
   않았습니다. 크기를 바꿔도 되는 자기 서비스에서만 하세요.</li>

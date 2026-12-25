@@ -36,16 +36,16 @@
     <span aria-hidden="true">/</span><code>usecase/device-360</code>
     
   </nav>
-  <div class="readme en"><h1>Device360 PoC - ClickHouse Cloud Performance Validation</h1>
+  <div class="readme"><h1 id="device360-poc---clickhouse-cloud-performance-validation">Device360 PoC - ClickHouse Cloud Performance Validation</h1>
 <p>Complete end-to-end validation of Device360 pattern on ClickHouse Cloud with 300GB production-scale dataset.</p>
-<h2>Executive Summary</h2>
+<h2 id="executive-summary">Executive Summary</h2>
 <p>✅ <strong>Production-Ready</strong>: Successfully validated 4.48 billion row dataset (300GB gzipped source)
 ✅ <strong>Ingestion Performance</strong>: 20 minutes for 300GB at 32 vCPU (14.73 GB/min)
 ✅ <strong>Query Performance</strong>: 215ms point lookups, 47 QPS concurrency, 7s full table scans
 ✅ <strong>Storage Efficiency</strong>: 88% compression (300GB → 36.14 GiB)
 ✅ <strong>Linear Scaling</strong>: 87-94% efficiency from 8 to 32 vCPU</p>
 <hr />
-<h2>Project Structure</h2>
+<h2 id="project-structure">Project Structure</h2>
 <pre><code>usecase/device-360/
 ├── README.md                          # This file
 ├── setup.sh                           # Automates data generation, upload and ingestion
@@ -89,8 +89,8 @@
 └── results/                           # Created by the benchmark scripts at run time
 </code></pre>
 <hr />
-<h2>Quick Start</h2>
-<h3>1. View Results</h3>
+<h2 id="quick-start">Quick Start</h2>
+<h3 id="1-view-results">1. View Results</h3>
 <p><strong>📊 Complete Technical Reports</strong> (Available in 3 Languages):
 - 🇰🇷 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/REPORT_KOR.md">한국어 전체 리포트</a> - <strong>가장 상세한 마스터 문서</strong>
 - 🇺🇸 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/REPORT_ENG.md">English Full Report</a> - Complete technical documentation
@@ -104,7 +104,7 @@
 - <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/PROJECT_SUMMARY.md">PROJECT_SUMMARY.md</a> - Scope, environment and outcome summary
 - <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/device360-test-plan.md">device360-test-plan.md</a> - Test plan and methodology
 - <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/USAGE_GUIDE.md">USAGE_GUIDE.md</a> - How to re-run the ingestion and query tests</p>
-<h3>2. Key Metrics at a Glance</h3>
+<h3 id="2-key-metrics-at-a-glance">2. Key Metrics at a Glance</h3>
 <table>
 <thead>
 <tr>
@@ -146,7 +146,7 @@
 </tr>
 </tbody>
 </table>
-<h3>3. Data Generation &amp; Ingestion</h3>
+<h3 id="3-data-generation--ingestion">3. Data Generation &amp; Ingestion</h3>
 <p>See <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/scripts/generate_with_persistence.py">scripts/generate_with_persistence.py</a> for data generation logic.</p>
 <p><strong>Key Features</strong>:
 - 10M unique devices with power-law distribution (1% devices → 50% traffic)
@@ -161,14 +161,14 @@
 Scaling efficiency: 87-94%
 </code></pre>
 <hr />
-<h2>Dataset Details</h2>
-<h3>Baseline Generation (28.56 GB)</h3>
+<h2 id="dataset-details">Dataset Details</h2>
+<h3 id="baseline-generation-2856-gb">Baseline Generation (28.56 GB)</h3>
 <p><strong>Method</strong>: EC2-based Python generator with streaming S3 upload
 - <strong>Output</strong>: 224 chunks × ~130MB = 28.56 GB gzipped
 - <strong>Rows</strong>: 448,000,000
 - <strong>Duration</strong>: ~6 hours on c6i.4xlarge
 - <strong>Storage</strong>: s3://your-device360-bucket/device360/</p>
-<h3>10x Multiplication (300 GB Equivalent)</h3>
+<h3 id="10x-multiplication-300-gb-equivalent">10x Multiplication (300 GB Equivalent)</h3>
 <p><strong>Method</strong>: In-database INSERT SELECT with device_id suffix</p>
 <pre><code class="language-sql">INSERT INTO device360.ad_requests
 SELECT
@@ -192,7 +192,7 @@ CROSS JOIN (SELECT number as replica_num FROM numbers(9)) AS replicas
 - Fast execution (5 min vs 60+ hours for full regeneration)
 - Maintains data distribution and patterns</p>
 <hr />
-<h2>Table Schema</h2>
+<h2 id="table-schema">Table Schema</h2>
 <p>The lab has two shapes of <code>device360.ad_requests</code>. They share the table name, so one database holds one of them:</p>
 <table>
 <thead>
@@ -264,8 +264,8 @@ SETTINGS index_granularity = 8192
 </li>
 </ol>
 <hr />
-<h2>Performance Results</h2>
-<h3>Ingestion (S3 → ClickHouse)</h3>
+<h2 id="performance-results">Performance Results</h2>
+<h3 id="ingestion-s3--clickhouse">Ingestion (S3 → ClickHouse)</h3>
 <p><strong>Linear Scaling Analysis</strong>:</p>
 <pre><code>         Throughput    300GB Est.    Efficiency
 8 vCPU:   4.19 GB/min   71.57 min      baseline
@@ -274,8 +274,8 @@ SETTINGS index_granularity = 8192
 </code></pre>
 <p><strong>Key Finding</strong>: Nearly perfect linear scaling up to 32 vCPU for batch ingestion.</p>
 <hr />
-<h3>Query Performance (32 vCPU, 4.48B rows)</h3>
-<h4>Point Lookup (device_id)</h4>
+<h3 id="query-performance-32-vcpu-448b-rows">Query Performance (32 vCPU, 4.48B rows)</h3>
+<h4 id="point-lookup-device_id">Point Lookup (device_id)</h4>
 <pre><code class="language-sql">SELECT * FROM device360.ad_requests
 WHERE device_id = '37591b99-08a0-4bc1-9cc8-ceb6a7cbd693'
 ORDER BY event_ts DESC LIMIT 1000
@@ -289,7 +289,7 @@ ORDER BY event_ts DESC LIMIT 1000
 - device_id-first ordering creates data locality
 - Warm cache hits for high-frequency devices</p>
 <hr />
-<h4>Aggregation (Full Table Scan)</h4>
+<h4 id="aggregation-full-table-scan">Aggregation (Full Table Scan)</h4>
 <pre><code class="language-sql">SELECT event_date, count() as events, uniq(device_id) as unique_devices
 FROM device360.ad_requests
 GROUP BY event_date
@@ -301,7 +301,7 @@ ORDER BY event_date
 - <strong>Concurrency (4 queries)</strong>: 2.14 QPS</p>
 <p><strong>Analysis</strong>: Excellent columnar scan performance with 32 vCPU parallelization.</p>
 <hr />
-<h3>Comparison: 448M vs 4.48B Rows</h3>
+<h3 id="comparison-448m-vs-448b-rows">Comparison: 448M vs 4.48B Rows</h3>
 <table>
 <thead>
 <tr>
@@ -334,13 +334,13 @@ ORDER BY event_date
 </table>
 <p><strong>Key Insight</strong>: Concurrency performance scales linearly - no degradation at 10x data size.</p>
 <hr />
-<h2>Production Recommendations</h2>
-<h3>Optimal Configuration</h3>
+<h2 id="production-recommendations">Production Recommendations</h2>
+<h3 id="optimal-configuration">Optimal Configuration</h3>
 <p>✅ <strong>32 vCPU for production</strong>: Best balance for mixed workload (point lookups + aggregations)
 ✅ <strong>device_id-first ordering</strong>: Essential for Device360 use case
 ✅ <strong>Bloom filter on device_id</strong>: Required for sub-second point lookups
 ✅ <strong>LowCardinality encoding</strong>: Critical for categorical columns</p>
-<h3>Query Optimization</h3>
+<h3 id="query-optimization">Query Optimization</h3>
 <p><strong>Point Lookups</strong> (already optimal):
 - Current: 215ms warm cache
 - Meets production SLA (&lt;500ms)
@@ -357,8 +357,8 @@ ORDER BY event_date
 - Temporal patterns: event_ts sorting
 - Consider specialized MV for fraud indicators</p>
 <hr />
-<h2>Cost-Performance Analysis</h2>
-<h3>Ingestion Cost (32 vCPU)</h3>
+<h2 id="cost-performance-analysis">Cost-Performance Analysis</h2>
+<h3 id="ingestion-cost-32-vcpu">Ingestion Cost (32 vCPU)</h3>
 <ul>
 <li><strong>300GB batch</strong>: 20.48 minutes</li>
 <li><strong>Estimated cost</strong>: $2-5 per batch (depending on pricing tier)</li>
@@ -368,7 +368,7 @@ ORDER BY event_date
 - Use 16 vCPU for non-urgent batches (50% cost reduction, 1.9x longer)
 - Schedule large batches during off-peak hours</p>
 <hr />
-<h3>Query Cost (32 vCPU)</h3>
+<h3 id="query-cost-32-vcpu">Query Cost (32 vCPU)</h3>
 <p><strong>Steady-state workload</strong>:
 - Point lookups: 47 QPS sustainable
 - Aggregations: 2 QPS for full scans
@@ -378,8 +378,8 @@ ORDER BY event_date
 2. Use materialized views for frequent aggregations (10-100x speedup)
 3. Enable query result caching (10-100x speedup for repeated queries)</p>
 <hr />
-<h2>Scaling Roadmap</h2>
-<h3>Current Capacity (32 vCPU, Single Node)</h3>
+<h2 id="scaling-roadmap">Scaling Roadmap</h2>
+<h3 id="current-capacity-32-vcpu-single-node">Current Capacity (32 vCPU, Single Node)</h3>
 <ul>
 <li>✅ 300GB source data</li>
 <li>✅ 4.48B rows</li>
@@ -387,7 +387,7 @@ ORDER BY event_date
 <li>✅ 47 QPS point lookups</li>
 <li>✅ 2 QPS full scans</li>
 </ul>
-<h3>10x Growth (3TB source data)</h3>
+<h3 id="10x-growth-3tb-source-data">10x Growth (3TB source data)</h3>
 <p><strong>Projected Performance</strong>:
 - Ingestion: 204 min (3.4h) at 32 vCPU
 - Storage: ~360 GiB compressed (manageable)
@@ -399,9 +399,9 @@ ORDER BY event_date
 - Distributed queries for horizontal scaling
 - Tiered storage (SSD for recent, S3 for historical)</p>
 <hr />
-<h2>Testing Scripts</h2>
+<h2 id="testing-scripts">Testing Scripts</h2>
 <p>Pick one track from <a href="#table-schema">Table Schema</a> and use its generator, table and queries together.</p>
-<h3>1. Data Generation</h3>
+<h3 id="1-data-generation">1. Data Generation</h3>
 <pre><code class="language-bash">cd scripts/
 # Benchmark track (12 columns)
 python3 generate_with_persistence.py
@@ -411,7 +411,7 @@ python3 generate_with_persistence.py
 # Query-suite track (29 columns): records and devices as arguments, files under DATA_OUTPUT_DIR
 DATA_OUTPUT_DIR=./data python3 generate_data.py 20000 500
 </code></pre>
-<h3>2. Table Setup</h3>
+<h3 id="2-table-setup">2. Table Setup</h3>
 <pre><code class="language-bash">cd sql/
 clickhouse client &lt; 01_create_database.sql
 
@@ -422,7 +422,7 @@ clickhouse client &lt; 02b_create_benchmark_table.sql
 clickhouse client &lt; 02_create_main_table.sql
 clickhouse client &lt; 03_create_materialized_views.sql
 </code></pre>
-<h3>3. Ingestion Benchmark</h3>
+<h3 id="3-ingestion-benchmark">3. Ingestion Benchmark</h3>
 <pre><code class="language-bash"># Scale testing across 8, 16, 32 vCPU
 # (Manual scale adjustments in ClickHouse Cloud console)
 
@@ -439,7 +439,7 @@ SETTINGS
     s3_max_connections=64
 &quot;
 </code></pre>
-<h3>4. Query Benchmarks</h3>
+<h3 id="4-query-benchmarks">4. Query Benchmarks</h3>
 <pre><code class="language-bash">cd scripts/
 
 # Basic benchmark (10 queries, cold/warm cache)
@@ -451,40 +451,40 @@ SETTINGS
 # Results saved to ../results/
 </code></pre>
 <hr />
-<h2>Key Learnings</h2>
-<h3>1. Device-First Ordering is Critical</h3>
+<h2 id="key-learnings">Key Learnings</h2>
+<h3 id="1-device-first-ordering-is-critical">1. Device-First Ordering is Critical</h3>
 <p><strong>Impact</strong>: 83x speedup for point lookups (781ms → 12ms)
 <strong>Why</strong>: All events for same device stored in adjacent data blocks
 <strong>Requirement</strong>: Must be combined with Bloom filter for production</p>
-<h3>2. 10x Data Without 10x Storage</h3>
+<h3 id="2-10x-data-without-10x-storage">2. 10x Data Without 10x Storage</h3>
 <p><strong>Compression at scale</strong>: 10x rows → 2.93x storage (due to improved compression)
 <strong>Storage cost</strong>: 300GB gzipped → 36.14 GiB ClickHouse (88% reduction)
 <strong>Economics</strong>: Enables cost-effective storage for multi-TB datasets</p>
-<h3>3. Concurrency Scales Linearly</h3>
+<h3 id="3-concurrency-scales-linearly">3. Concurrency Scales Linearly</h3>
 <p><strong>Point lookups</strong>: 1 QPS → 47 QPS with 16 concurrent queries (no degradation)
 <strong>Latency</strong>: 350ms → 21ms per query (pipelining effect)
 <strong>Production impact</strong>: Single 32 vCPU node supports 4M requests/day</p>
-<h3>4. Full Scan Performance is Excellent</h3>
+<h3 id="4-full-scan-performance-is-excellent">4. Full Scan Performance is Excellent</h3>
 <p><strong>Throughput</strong>: 585M rows/sec on 32 vCPU (single query)
 <strong>Total capacity</strong>: 2.56B rows/sec with 4 concurrent queries
 <strong>Recommendation</strong>: Full scans acceptable for analytics, MVs for dashboards</p>
 <hr />
-<h2>Files Reference</h2>
-<h3>Scripts</h3>
+<h2 id="files-reference">Files Reference</h2>
+<h3 id="scripts">Scripts</h3>
 <ul>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/scripts/generate_with_persistence.py">scripts/generate_with_persistence.py</a> - Benchmark-track generator with time persistence</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/scripts/generate_data.py">scripts/generate_data.py</a> - Query-suite generator</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/scripts/run_query_benchmark.sh">scripts/run_query_benchmark.sh</a> - Basic query benchmark</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/scripts/comprehensive_query_benchmark.sh">scripts/comprehensive_query_benchmark.sh</a> - Concurrency testing</li>
 </ul>
-<h3>SQL</h3>
+<h3 id="sql">SQL</h3>
 <ul>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/sql/01_create_database.sql">sql/01_create_database.sql</a> - Database setup</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/sql/02_create_main_table.sql">sql/02_create_main_table.sql</a> - Query-suite table (29 columns)</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/sql/02b_create_benchmark_table.sql">sql/02b_create_benchmark_table.sql</a> - Benchmark table (12 columns)</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/sql/03_create_materialized_views.sql">sql/03_create_materialized_views.sql</a> - Materialized views (query suite)</li>
 </ul>
-<h3>Results</h3>
+<h3 id="results">Results</h3>
 <ul>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/REPORT_KOR.md">REPORT_KOR.md</a> - <strong>⭐ Main results document (Korean)</strong></li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/REPORT_ENG.md">REPORT_ENG.md</a> - Main results document (English)</li>
@@ -492,8 +492,8 @@ SETTINGS
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/PROJECT_SUMMARY.md">PROJECT_SUMMARY.md</a> - Summary of scope and outcome</li>
 </ul>
 <hr />
-<h2>Conclusion</h2>
-<h3>Production Readiness: ✅ VALIDATED</h3>
+<h2 id="conclusion">Conclusion</h2>
+<h3 id="production-readiness--validated">Production Readiness: ✅ VALIDATED</h3>
 <p>The Device360 PoC successfully demonstrates production-ready performance on ClickHouse Cloud:</p>
 <p>✅ <strong>Scale</strong>: 4.48B rows (300GB gzipped source)
 ✅ <strong>Ingestion</strong>: 20 minutes at 32 vCPU (14.73 GB/min)
@@ -501,7 +501,7 @@ SETTINGS
 ✅ <strong>Aggregations</strong>: 7 seconds full table scan (640M rows/sec)
 ✅ <strong>Storage</strong>: 88% compression vs source data
 ✅ <strong>Scaling</strong>: 87-94% linear efficiency (8→32 vCPU)</p>
-<h3>Business Impact</h3>
+<h3 id="business-impact">Business Impact</h3>
 <ul>
 <li><strong>Time to Market</strong>: 20-minute ingestion enables near real-time analytics</li>
 <li><strong>Query SLA</strong>: &lt;500ms point lookups meet API requirements</li>
@@ -509,7 +509,7 @@ SETTINGS
 <li><strong>Cost Efficiency</strong>: 88% storage reduction vs raw data</li>
 <li><strong>Scalability</strong>: Proven path to 10x growth (3TB)</li>
 </ul>
-<h3>Next Steps</h3>
+<h3 id="next-steps">Next Steps</h3>
 <ol>
 <li><strong>Deploy to production</strong> with 32 vCPU configuration</li>
 <li><strong>Implement materialized views</strong> for frequent aggregations</li>
@@ -522,495 +522,7 @@ SETTINGS
 <strong>SQL re-checked</strong>: October 7, 2026 on ClickHouse Cloud 26.6.1 — <code>sql/02</code>–<code>03</code> and all 50 statements in <code>queries/</code> over 1M synthetic rows; three queries that no longer parsed were fixed. The same day on local ClickHouse 26.9.6.6: <code>generate_data.py</code> (20k rows) → <code>sql/02</code>–<code>03</code> → all 50 <code>queries/</code> statements, and the query strings of both benchmark scripts against <code>sql/02b</code>. <code>generate_with_persistence.py</code>, S3 ingestion and the benchmark runs themselves were not re-run, and the numbers above are from the December 2025 run.
 <strong>Status</strong>: Production-ready ✅
 <strong>Documentation Version</strong>: 1.0</p>
-<h2>License</h2>
-<p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p></div>
-  <div class="readme ko"><h1>Device360 PoC - ClickHouse Cloud Performance Validation</h1>
-<p>Complete end-to-end validation of Device360 pattern on ClickHouse Cloud with 300GB production-scale dataset.</p>
-<h2>Executive Summary</h2>
-<p>✅ <strong>Production-Ready</strong>: Successfully validated 4.48 billion row dataset (300GB gzipped source)
-✅ <strong>Ingestion Performance</strong>: 20 minutes for 300GB at 32 vCPU (14.73 GB/min)
-✅ <strong>Query Performance</strong>: 215ms point lookups, 47 QPS concurrency, 7s full table scans
-✅ <strong>Storage Efficiency</strong>: 88% compression (300GB → 36.14 GiB)
-✅ <strong>Linear Scaling</strong>: 87-94% efficiency from 8 to 32 vCPU</p>
-<hr />
-<h2>Project Structure</h2>
-<pre><code>usecase/device-360/
-├── README.md                          # This file
-├── setup.sh                           # Automates data generation, upload and ingestion
-├── quick-test.sh                      # Small-scale validation (1 GB of data)
-├── simple_test.py                     # Ingestion + benchmark without scaling
-├── quick_ingest_test.py               # Ingestion + benchmark without scaling (quick variant)
-├── run_scale_test.py                  # Sequential scale test: 8 -&gt; 16 -&gt; 24 vCPU
-├── test_connection.py                 # Connection check
-├── requirements.txt                   # Python dependencies
-├── CHECKLIST.md, USAGE_GUIDE.md, PROJECT_SUMMARY.md  # Checklist, usage guide, summary (Korean)
-├── device360-test-plan.md             # Test plan
-├── scripts/
-│   ├── generate_with_persistence.py   # Benchmark-track generator (500M rows with time persistence, to S3)
-│   ├── generate_data.py               # Query-suite generator (local gzipped JSON)
-│   ├── run_query_benchmark.sh         # Basic query benchmark script
-│   ├── comprehensive_query_benchmark.sh # Concurrency testing script
-│   ├── run_benchmarks.py              # Query benchmark runner
-│   ├── scale_ingestion_test.py        # Ingestion at 8/16/24 vCPU
-│   ├── scale_test_runner.py           # Ingestion + query performance per vCPU configuration
-│   ├── generate_report.py             # Report from scale-test results
-│   ├── ingest_from_s3.py              # Parallel S3 -&gt; ClickHouse ingestion
-│   ├── upload_to_s3.py                # Multipart S3 upload with progress
-│   ├── setup_s3_integration.py        # IAM role and policies for S3 access
-│   ├── ec2_generate_and_upload.py     # Generate on EC2, stream straight to S3
-│   ├── launch_ec2_data_generator.py   # Launch the EC2 generator instance
-│   ├── monitor_generation.py          # Generation progress / ETA
-│   └── terminate_ec2.py               # Terminate the generator instance
-├── sql/
-│   ├── 01_create_database.sql         # Database setup
-│   ├── 02_create_main_table.sql       # Query-suite table (29 columns)
-│   ├── 02b_create_benchmark_table.sql # Benchmark table (12 columns)
-│   └── 03_create_materialized_views.sql # Materialized views (query suite)
-├── queries/
-│   ├── 01_device_journey_queries.sql  # Sample Device360 queries
-│   ├── 02_aggregation_queries.sql     # Aggregation queries
-│   ├── 03_bot_detection_queries.sql   # Bot detection queries
-│   └── 04_materialized_view_queries.sql # Queries against the views
-├── REPORT_KOR.md                      # ⭐ Final results (Korean)
-├── REPORT_ENG.md                      # Final results (English)
-├── REPORT_CHN.md                      # Final results (Chinese)
-└── results/                           # Created by the benchmark scripts at run time
-</code></pre>
-<hr />
-<h2>Quick Start</h2>
-<h3>1. View Results</h3>
-<p><strong>📊 Complete Technical Reports</strong> (Available in 3 Languages):
-- 🇰🇷 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/REPORT_KOR.md">한국어 전체 리포트</a> - <strong>가장 상세한 마스터 문서</strong>
-- 🇺🇸 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/REPORT_ENG.md">English Full Report</a> - Complete technical documentation
-- 🇨🇳 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/REPORT_CHN.md">中文完整报告</a> - 完整的技术文档</p>
-<p><strong>Primary Results</strong>: <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/REPORT_KOR.md">REPORT_KOR.md</a> / <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/REPORT_ENG.md">REPORT_ENG.md</a>
-- Complete performance analysis of 4.48B row dataset
-- Ingestion metrics across 8, 16, 32 vCPU scales
-- Query performance with concurrency testing
-- Production recommendations and cost analysis</p>
-<p><strong>Supporting Documents</strong>:
-- <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/PROJECT_SUMMARY.md">PROJECT_SUMMARY.md</a> - Scope, environment and outcome summary
-- <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/device360-test-plan.md">device360-test-plan.md</a> - Test plan and methodology
-- <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/USAGE_GUIDE.md">USAGE_GUIDE.md</a> - How to re-run the ingestion and query tests</p>
-<h3>2. Key Metrics at a Glance</h3>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Value</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Dataset Size</strong></td>
-<td>300GB gzipped</td>
-<td>4.48B rows</td>
-</tr>
-<tr>
-<td><strong>Ingestion (32 vCPU)</strong></td>
-<td>20.48 min</td>
-<td>14.73 GB/min</td>
-</tr>
-<tr>
-<td><strong>Storage</strong></td>
-<td>36.14 GiB</td>
-<td>88% compression</td>
-</tr>
-<tr>
-<td><strong>Point Lookup</strong></td>
-<td>215ms (warm)</td>
-<td>device_id query</td>
-</tr>
-<tr>
-<td><strong>Concurrency</strong></td>
-<td>47 QPS</td>
-<td>16 concurrent queries</td>
-</tr>
-<tr>
-<td><strong>Full Scan</strong></td>
-<td>7 seconds</td>
-<td>640M rows/sec</td>
-</tr>
-</tbody>
-</table>
-<h3>3. Data Generation &amp; Ingestion</h3>
-<p>See <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/scripts/generate_with_persistence.py">scripts/generate_with_persistence.py</a> for data generation logic.</p>
-<p><strong>Key Features</strong>:
-- 10M unique devices with power-law distribution (1% devices → 50% traffic)
-- Time persistence: chronological event ordering per device
-- Realistic dimensions: apps, locations, device types
-- Bot simulation: 5% bots with abnormal patterns</p>
-<p><strong>Ingestion Performance</strong> (from S3 to ClickHouse):</p>
-<pre><code>8 vCPU:  6.81 min → 300GB in 71.57 min (1.19h)
-16 vCPU: 3.62 min → 300GB in 38.06 min (0.63h)
-32 vCPU: 1.95 min → 300GB in 20.48 min (0.34h)
-
-Scaling efficiency: 87-94%
-</code></pre>
-<hr />
-<h2>Dataset Details</h2>
-<h3>Baseline Generation (28.56 GB)</h3>
-<p><strong>Method</strong>: EC2-based Python generator with streaming S3 upload
-- <strong>Output</strong>: 224 chunks × ~130MB = 28.56 GB gzipped
-- <strong>Rows</strong>: 448,000,000
-- <strong>Duration</strong>: ~6 hours on c6i.4xlarge
-- <strong>Storage</strong>: s3://your-device360-bucket/device360/</p>
-<h3>10x Multiplication (300 GB Equivalent)</h3>
-<p><strong>Method</strong>: In-database INSERT SELECT with device_id suffix</p>
-<pre><code class="language-sql">INSERT INTO device360.ad_requests
-SELECT
-    event_ts,  -- Preserved timestamps
-    event_date,
-    event_hour,
-    concat(device_id, '_r', toString(replica_num)) as device_id,
-    -- ... other columns ...
-FROM device360.ad_requests
-CROSS JOIN (SELECT number as replica_num FROM numbers(9)) AS replicas
-</code></pre>
-<p><strong>Result</strong>:
-- <strong>Rows</strong>: 4,480,000,000 (4.48B)
-- <strong>Unique Devices</strong>: 100,000,000 (100M)
-- <strong>Time Range</strong>: Identical to baseline (2025-11-01 to 2025-12-11)
-- <strong>Execution</strong>: 5 minutes at 32 vCPU
-- <strong>Storage</strong>: 36.14 GiB compressed</p>
-<p><strong>Why This Approach</strong>:
-- Minimal changes (preserves original data characteristics)
-- Preserves time range (same temporal distribution)
-- Fast execution (5 min vs 60+ hours for full regeneration)
-- Maintains data distribution and patterns</p>
-<hr />
-<h2>Table Schema</h2>
-<p>The lab has two shapes of <code>device360.ad_requests</code>. They share the table name, so one database holds one of them:</p>
-<table>
-<thead>
-<tr>
-<th>Track</th>
-<th>Table</th>
-<th>Generator</th>
-<th>Queries</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Benchmark: the 4.48B-row run reported here</td>
-<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/sql/02b_create_benchmark_table.sql"><code>sql/02b_create_benchmark_table.sql</code></a>, 12 columns</td>
-<td><code>scripts/generate_with_persistence.py</code> (to S3)</td>
-<td><code>scripts/run_query_benchmark.sh</code>, <code>scripts/comprehensive_query_benchmark.sh</code></td>
-</tr>
-<tr>
-<td>Query suite: the <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/device360-test-plan.md">test plan</a></td>
-<td><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/sql/02_create_main_table.sql"><code>sql/02_create_main_table.sql</code></a>, 29 columns</td>
-<td><code>scripts/generate_data.py</code> (local files)</td>
-<td><code>sql/03_create_materialized_views.sql</code>, <code>queries/01</code>–<code>04</code></td>
-</tr>
-</tbody>
-</table>
-<p>Loading one track's files into the other track's table does not fail by default: JSONEachRow skips unknown fields and leaves the missing columns empty. Set <code>input_format_skip_unknown_fields = 0</code> to make a mismatch an error (checked both ways on ClickHouse 26.9.6.6). <code>scripts/ec2_generate_and_upload.py</code> writes the 12 benchmark fields plus 21 more, which the benchmark table drops this way.</p>
-<p>The benchmark table, as used for the results below:</p>
-<pre><code class="language-sql">CREATE TABLE device360.ad_requests (
-    event_ts DateTime,
-    event_date Date,
-    event_hour UInt8,
-    device_id String,
-    device_ip String,
-    device_brand LowCardinality(String),
-    device_model LowCardinality(String),
-    app_name LowCardinality(String),
-    country LowCardinality(String),
-    city LowCardinality(String),
-    click UInt8,
-    impression_id String
-)
-ENGINE = MergeTree()
-PARTITION BY toYYYYMM(event_date)
-ORDER BY (device_id, event_date, event_ts)  -- ⭐ Device-first ordering
-SETTINGS index_granularity = 8192
-</code></pre>
-<p><strong>Critical Design Choices</strong>:</p>
-<ol>
-<li>
-<p><strong>ORDER BY (device_id, event_date, event_ts)</strong>:
-   - Co-locates all events for same device
-   - Enables fast point lookups (215ms for 4.48B rows)
-   - Provides 149:1 compression on device_id column</p>
-</li>
-<li>
-<p><strong>Bloom Filter Index on device_id</strong>:
-   <code>sql
-   ALTER TABLE device360.ad_requests
-   ADD INDEX idx_device_id_bloom device_id
-   TYPE bloom_filter GRANULARITY 4;</code>
-   - Skips 99.9% of granules for single device queries
-   - 83x speedup for point lookups (781ms → 12ms on 448M baseline)</p>
-</li>
-<li>
-<p><strong>LowCardinality</strong> for categorical columns:
-   - app_name, country, city, device_brand, device_model
-   - Achieves 43-50:1 compression ratio
-   - Faster aggregations (dictionary-encoded integers)</p>
-</li>
-</ol>
-<hr />
-<h2>Performance Results</h2>
-<h3>Ingestion (S3 → ClickHouse)</h3>
-<p><strong>Linear Scaling Analysis</strong>:</p>
-<pre><code>         Throughput    300GB Est.    Efficiency
-8 vCPU:   4.19 GB/min   71.57 min      baseline
-16 vCPU:  7.89 GB/min   38.06 min      94%
-32 vCPU: 14.73 GB/min   20.48 min      87% (8→32)
-</code></pre>
-<p><strong>Key Finding</strong>: Nearly perfect linear scaling up to 32 vCPU for batch ingestion.</p>
-<hr />
-<h3>Query Performance (32 vCPU, 4.48B rows)</h3>
-<h4>Point Lookup (device_id)</h4>
-<pre><code class="language-sql">SELECT * FROM device360.ad_requests
-WHERE device_id = '37591b99-08a0-4bc1-9cc8-ceb6a7cbd693'
-ORDER BY event_ts DESC LIMIT 1000
-</code></pre>
-<p><strong>Results</strong>:
-- Cold cache: 766ms
-- Warm cache: 215ms
-- <strong>Concurrency (16 queries)</strong>: 47 QPS, 21ms avg latency</p>
-<p><strong>Why Fast</strong>:
-- Bloom filter skips irrelevant data blocks
-- device_id-first ordering creates data locality
-- Warm cache hits for high-frequency devices</p>
-<hr />
-<h4>Aggregation (Full Table Scan)</h4>
-<pre><code class="language-sql">SELECT event_date, count() as events, uniq(device_id) as unique_devices
-FROM device360.ad_requests
-GROUP BY event_date
-ORDER BY event_date
-</code></pre>
-<p><strong>Results</strong>:
-- Cold cache: 7.66s (4.48B rows)
-- Throughput: 585M rows/sec
-- <strong>Concurrency (4 queries)</strong>: 2.14 QPS</p>
-<p><strong>Analysis</strong>: Excellent columnar scan performance with 32 vCPU parallelization.</p>
-<hr />
-<h3>Comparison: 448M vs 4.48B Rows</h3>
-<table>
-<thead>
-<tr>
-<th>Query Type</th>
-<th>448M Rows</th>
-<th>4.48B Rows</th>
-<th>Degradation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Point Lookup (warm)</td>
-<td>12ms</td>
-<td>215ms</td>
-<td>18x</td>
-</tr>
-<tr>
-<td>Full Scan</td>
-<td>1.79s</td>
-<td>7.66s</td>
-<td>4.3x</td>
-</tr>
-<tr>
-<td>Concurrency (16 QPS)</td>
-<td>48.28 QPS</td>
-<td>47.03 QPS</td>
-<td>2.6%</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Key Insight</strong>: Concurrency performance scales linearly - no degradation at 10x data size.</p>
-<hr />
-<h2>Production Recommendations</h2>
-<h3>Optimal Configuration</h3>
-<p>✅ <strong>32 vCPU for production</strong>: Best balance for mixed workload (point lookups + aggregations)
-✅ <strong>device_id-first ordering</strong>: Essential for Device360 use case
-✅ <strong>Bloom filter on device_id</strong>: Required for sub-second point lookups
-✅ <strong>LowCardinality encoding</strong>: Critical for categorical columns</p>
-<h3>Query Optimization</h3>
-<p><strong>Point Lookups</strong> (already optimal):
-- Current: 215ms warm cache
-- Meets production SLA (&lt;500ms)
-- For &lt;100ms: Consider distributed tables or covering projections</p>
-<p><strong>Aggregations</strong> (consider materialized views):
-- Current: 7s full table scan acceptable for analytics
-- For real-time dashboards: Pre-aggregate with MVs
-  - Daily metrics (refresh every 5 min)
-  - Top devices (hourly)
-  - Geographic summaries
-  - App performance</p>
-<p><strong>Bot Detection</strong>:
-- Session analysis: Leverage device_id ordering
-- Temporal patterns: event_ts sorting
-- Consider specialized MV for fraud indicators</p>
-<hr />
-<h2>Cost-Performance Analysis</h2>
-<h3>Ingestion Cost (32 vCPU)</h3>
-<ul>
-<li><strong>300GB batch</strong>: 20.48 minutes</li>
-<li><strong>Estimated cost</strong>: $2-5 per batch (depending on pricing tier)</li>
-<li><strong>Daily ingestion</strong>: Supports up to 70 × 300GB batches per day</li>
-</ul>
-<p><strong>Cost optimization</strong>:
-- Use 16 vCPU for non-urgent batches (50% cost reduction, 1.9x longer)
-- Schedule large batches during off-peak hours</p>
-<hr />
-<h3>Query Cost (32 vCPU)</h3>
-<p><strong>Steady-state workload</strong>:
-- Point lookups: 47 QPS sustainable
-- Aggregations: 2 QPS for full scans
-- Mixed: 30-40 point lookups + 1-2 aggregations concurrently</p>
-<p><strong>Cost optimization</strong>:
-1. Scale down to 16 vCPU during off-peak (50% cost reduction)
-2. Use materialized views for frequent aggregations (10-100x speedup)
-3. Enable query result caching (10-100x speedup for repeated queries)</p>
-<hr />
-<h2>Scaling Roadmap</h2>
-<h3>Current Capacity (32 vCPU, Single Node)</h3>
-<ul>
-<li>✅ 300GB source data</li>
-<li>✅ 4.48B rows</li>
-<li>✅ 36 GiB compressed storage</li>
-<li>✅ 47 QPS point lookups</li>
-<li>✅ 2 QPS full scans</li>
-</ul>
-<h3>10x Growth (3TB source data)</h3>
-<p><strong>Projected Performance</strong>:
-- Ingestion: 204 min (3.4h) at 32 vCPU
-- Storage: ~360 GiB compressed (manageable)
-- Point lookups: Stable with Bloom filter
-- Aggregations: May need materialized views</p>
-<p><strong>Architecture Recommendation</strong>:
-- Consider distributed ClickHouse cluster (3 nodes)
-- Replicated tables for high availability
-- Distributed queries for horizontal scaling
-- Tiered storage (SSD for recent, S3 for historical)</p>
-<hr />
-<h2>Testing Scripts</h2>
-<p>Pick one track from <a href="#table-schema">Table Schema</a> and use its generator, table and queries together.</p>
-<h3>1. Data Generation</h3>
-<pre><code class="language-bash">cd scripts/
-# Benchmark track (12 columns)
-python3 generate_with_persistence.py
-# Output: 500M rows → S3 (streaming upload)
-# Duration: ~6 hours on c6i.4xlarge
-
-# Query-suite track (29 columns): records and devices as arguments, files under DATA_OUTPUT_DIR
-DATA_OUTPUT_DIR=./data python3 generate_data.py 20000 500
-</code></pre>
-<h3>2. Table Setup</h3>
-<pre><code class="language-bash">cd sql/
-clickhouse client &lt; 01_create_database.sql
-
-# Benchmark track
-clickhouse client &lt; 02b_create_benchmark_table.sql
-
-# Query-suite track: table, then the materialized views
-clickhouse client &lt; 02_create_main_table.sql
-clickhouse client &lt; 03_create_materialized_views.sql
-</code></pre>
-<h3>3. Ingestion Benchmark</h3>
-<pre><code class="language-bash"># Scale testing across 8, 16, 32 vCPU
-# (Manual scale adjustments in ClickHouse Cloud console)
-
-# Example ingestion at 32 vCPU:
-clickhouse client --query=&quot;
-INSERT INTO device360.ad_requests
-SELECT * FROM s3(
-    's3://your-device360-bucket/device360/*.gz',
-    'JSONEachRow'
-)
-SETTINGS
-    max_insert_threads=32,
-    max_insert_block_size=1000000,
-    s3_max_connections=64
-&quot;
-</code></pre>
-<h3>4. Query Benchmarks</h3>
-<pre><code class="language-bash">cd scripts/
-
-# Basic benchmark (10 queries, cold/warm cache)
-./run_query_benchmark.sh
-
-# Comprehensive benchmark (concurrency testing)
-./comprehensive_query_benchmark.sh
-
-# Results saved to ../results/
-</code></pre>
-<hr />
-<h2>Key Learnings</h2>
-<h3>1. Device-First Ordering is Critical</h3>
-<p><strong>Impact</strong>: 83x speedup for point lookups (781ms → 12ms)
-<strong>Why</strong>: All events for same device stored in adjacent data blocks
-<strong>Requirement</strong>: Must be combined with Bloom filter for production</p>
-<h3>2. 10x Data Without 10x Storage</h3>
-<p><strong>Compression at scale</strong>: 10x rows → 2.93x storage (due to improved compression)
-<strong>Storage cost</strong>: 300GB gzipped → 36.14 GiB ClickHouse (88% reduction)
-<strong>Economics</strong>: Enables cost-effective storage for multi-TB datasets</p>
-<h3>3. Concurrency Scales Linearly</h3>
-<p><strong>Point lookups</strong>: 1 QPS → 47 QPS with 16 concurrent queries (no degradation)
-<strong>Latency</strong>: 350ms → 21ms per query (pipelining effect)
-<strong>Production impact</strong>: Single 32 vCPU node supports 4M requests/day</p>
-<h3>4. Full Scan Performance is Excellent</h3>
-<p><strong>Throughput</strong>: 585M rows/sec on 32 vCPU (single query)
-<strong>Total capacity</strong>: 2.56B rows/sec with 4 concurrent queries
-<strong>Recommendation</strong>: Full scans acceptable for analytics, MVs for dashboards</p>
-<hr />
-<h2>Files Reference</h2>
-<h3>Scripts</h3>
-<ul>
-<li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/scripts/generate_with_persistence.py">scripts/generate_with_persistence.py</a> - Benchmark-track generator with time persistence</li>
-<li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/scripts/generate_data.py">scripts/generate_data.py</a> - Query-suite generator</li>
-<li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/scripts/run_query_benchmark.sh">scripts/run_query_benchmark.sh</a> - Basic query benchmark</li>
-<li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/scripts/comprehensive_query_benchmark.sh">scripts/comprehensive_query_benchmark.sh</a> - Concurrency testing</li>
-</ul>
-<h3>SQL</h3>
-<ul>
-<li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/sql/01_create_database.sql">sql/01_create_database.sql</a> - Database setup</li>
-<li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/sql/02_create_main_table.sql">sql/02_create_main_table.sql</a> - Query-suite table (29 columns)</li>
-<li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/sql/02b_create_benchmark_table.sql">sql/02b_create_benchmark_table.sql</a> - Benchmark table (12 columns)</li>
-<li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/sql/03_create_materialized_views.sql">sql/03_create_materialized_views.sql</a> - Materialized views (query suite)</li>
-</ul>
-<h3>Results</h3>
-<ul>
-<li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/REPORT_KOR.md">REPORT_KOR.md</a> - <strong>⭐ Main results document (Korean)</strong></li>
-<li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/REPORT_ENG.md">REPORT_ENG.md</a> - Main results document (English)</li>
-<li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/REPORT_CHN.md">REPORT_CHN.md</a> - Main results document (Chinese)</li>
-<li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/device-360/PROJECT_SUMMARY.md">PROJECT_SUMMARY.md</a> - Summary of scope and outcome</li>
-</ul>
-<hr />
-<h2>Conclusion</h2>
-<h3>Production Readiness: ✅ VALIDATED</h3>
-<p>The Device360 PoC successfully demonstrates production-ready performance on ClickHouse Cloud:</p>
-<p>✅ <strong>Scale</strong>: 4.48B rows (300GB gzipped source)
-✅ <strong>Ingestion</strong>: 20 minutes at 32 vCPU (14.73 GB/min)
-✅ <strong>Point Lookups</strong>: 215ms warm cache, 47 QPS concurrency
-✅ <strong>Aggregations</strong>: 7 seconds full table scan (640M rows/sec)
-✅ <strong>Storage</strong>: 88% compression vs source data
-✅ <strong>Scaling</strong>: 87-94% linear efficiency (8→32 vCPU)</p>
-<h3>Business Impact</h3>
-<ul>
-<li><strong>Time to Market</strong>: 20-minute ingestion enables near real-time analytics</li>
-<li><strong>Query SLA</strong>: &lt;500ms point lookups meet API requirements</li>
-<li><strong>Throughput</strong>: 47 QPS supports 4M daily requests</li>
-<li><strong>Cost Efficiency</strong>: 88% storage reduction vs raw data</li>
-<li><strong>Scalability</strong>: Proven path to 10x growth (3TB)</li>
-</ul>
-<h3>Next Steps</h3>
-<ol>
-<li><strong>Deploy to production</strong> with 32 vCPU configuration</li>
-<li><strong>Implement materialized views</strong> for frequent aggregations</li>
-<li><strong>Enable query caching</strong> for dashboard queries</li>
-<li><strong>Set up monitoring</strong> for query performance and resource usage</li>
-<li><strong>Plan distributed architecture</strong> for future 10x scale</li>
-</ol>
-<hr />
-<p><strong>Test Completed</strong>: December 12, 2025
-<strong>SQL re-checked</strong>: October 7, 2026 on ClickHouse Cloud 26.6.1 — <code>sql/02</code>–<code>03</code> and all 50 statements in <code>queries/</code> over 1M synthetic rows; three queries that no longer parsed were fixed. The same day on local ClickHouse 26.9.6.6: <code>generate_data.py</code> (20k rows) → <code>sql/02</code>–<code>03</code> → all 50 <code>queries/</code> statements, and the query strings of both benchmark scripts against <code>sql/02b</code>. <code>generate_with_persistence.py</code>, S3 ingestion and the benchmark runs themselves were not re-run, and the numbers above are from the December 2025 run.
-<strong>Status</strong>: Production-ready ✅
-<strong>Documentation Version</strong>: 1.0</p>
-<h2>License</h2>
+<h2 id="license">License</h2>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p></div>
   <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/usecase/device-360"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
   <nav class="pager"><a class="step prev" href="../../../labs/usecase/customer360/index.html"><span class="dir"><span class="en">← Previous</span><span class="ko">← 이전</span></span><span class="what">Customer 360 Lab with ClickHouse</span></a><a class="step next" href="../../../labs/usecase/fulltext-search/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">Full-Text Search Lab with ClickHouse — Bilingual (ko/en) Support Ticket Search</span></a></nav>

@@ -36,19 +36,19 @@
     <span aria-hidden="true">/</span><code>workload/delete-benchmark</code>
     
   </nav>
-  <div class="readme en"><h1>ClickHouse DELETE Mechanism Benchmark Test Guide</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-delete-mechanism-benchmark-test-guide">ClickHouse DELETE Mechanism Benchmark Test Guide</h1>
 <hr />
 <blockquote>
 <p><strong>Related notes</strong> (Korean): <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-upsert/">ClickHouse Upsert 메커니즘의 발전 과정</a></p>
 </blockquote>
 <p>A comprehensive benchmark test suite comparing three main mechanisms for handling data deletion in ClickHouse.</p>
-<h3>🎯 Purpose</h3>
+<h3 id="-purpose">🎯 Purpose</h3>
 <p>This lab provides practical experience testing and comparing different DELETE mechanisms in ClickHouse:
 - <strong>ALTER TABLE DELETE</strong> - Physical deletion
 - <strong>ReplacingMergeTree</strong> - Logical deletion with is_deleted flag
 - <strong>CollapsingMergeTree</strong> - Logical deletion with sign column</p>
 <p>Whether you're optimizing delete operations or choosing the right deletion strategy, this lab offers structured, step-by-step exercises to measure real-world performance characteristics.</p>
-<h3>📁 File Structure</h3>
+<h3 id="-file-structure">📁 File Structure</h3>
 <pre><code>delete-benchmark/
 ├── README.md                      # This file
 ├── 01-setup_database.sql          # Database and table creation
@@ -57,7 +57,7 @@
 ├── 04-query_performance.sql       # SELECT query performance test
 └── 05-generate_report.sql         # Comprehensive report generation
 </code></pre>
-<h3>🚀 Quick Start</h3>
+<h3 id="-quick-start">🚀 Quick Start</h3>
 <p>Execute all scripts in sequence:</p>
 <pre><code class="language-bash">cd workload/delete-benchmark
 
@@ -79,8 +79,8 @@ clickhouse-client --queries-file 05-generate_report.sql
     echo &quot;&quot;
 done
 </code></pre>
-<h3>📖 Detailed Execution Steps</h3>
-<h4>1. Database Setup</h4>
+<h3 id="-detailed-execution-steps">📖 Detailed Execution Steps</h3>
+<h4 id="1-database-setup">1. Database Setup</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 01-setup_database.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -91,7 +91,7 @@ done
   - <code>collapsing_merge_table</code>: SharedCollapsingMergeTree</p>
 <p><strong>Expected time</strong>: &lt; 1 second</p>
 <hr />
-<h4>2. Insert Test Data</h4>
+<h4 id="2-insert-test-data">2. Insert Test Data</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 02-insert_test_data.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -100,7 +100,7 @@ done
 - Verifies initial state</p>
 <p><strong>Expected time</strong>: 10-30 seconds (environment dependent)</p>
 <hr />
-<h4>3. Execute DELETE Operations</h4>
+<h4 id="3-execute-delete-operations">3. Execute DELETE Operations</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 03-execute_deletes.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -110,7 +110,7 @@ done
 - Compares before/after states</p>
 <p><strong>Expected time</strong>: 1-5 seconds (ALTER DELETE runs in background)</p>
 <hr />
-<h4>4. Query Performance Test</h4>
+<h4 id="4-query-performance-test">4. Query Performance Test</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 04-query_performance.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -121,7 +121,7 @@ done
 - Collects performance metrics</p>
 <p><strong>Expected time</strong>: 30 seconds - 2 minutes</p>
 <hr />
-<h4>5. Generate Comprehensive Report</h4>
+<h4 id="5-generate-comprehensive-report">5. Generate Comprehensive Report</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 05-generate_report.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -132,8 +132,8 @@ done
 - Storage efficiency comparison
 - Final recommendations</p>
 <p><strong>Expected time</strong>: &lt; 5 seconds</p>
-<h3>�� Key Checkpoints</h3>
-<h4>Check Mutation Status (ALTER DELETE)</h4>
+<h3 id="-key-checkpoints">�� Key Checkpoints</h3>
+<h4 id="check-mutation-status-alter-delete">Check Mutation Status (ALTER DELETE)</h4>
 <pre><code class="language-sql">SELECT
     table,
     mutation_id,
@@ -148,7 +148,7 @@ ORDER BY create_time DESC;
 </code></pre>
 <p><strong>is_done = 1</strong> means mutation is complete</p>
 <hr />
-<h4>Check Real-time Query Performance</h4>
+<h4 id="check-real-time-query-performance">Check Real-time Query Performance</h4>
 <pre><code class="language-sql">SELECT
     query_duration_ms,
     read_rows,
@@ -162,7 +162,7 @@ ORDER BY event_time DESC
 LIMIT 10;
 </code></pre>
 <hr />
-<h4>Check Storage Usage</h4>
+<h4 id="check-storage-usage">Check Storage Usage</h4>
 <pre><code class="language-sql">SELECT
     table,
     formatReadableSize(sum(data_compressed_bytes)) as size,
@@ -172,8 +172,8 @@ FROM system.parts
 WHERE database = 'delete_test' AND active
 GROUP BY table;
 </code></pre>
-<h3>📊 Expected Results</h3>
-<h4>Query Performance (Average)</h4>
+<h3 id="-expected-results">📊 Expected Results</h3>
+<h4 id="query-performance-average">Query Performance (Average)</h4>
 <table>
 <thead>
 <tr>
@@ -200,7 +200,7 @@ GROUP BY table;
 </tr>
 </tbody>
 </table>
-<h4>Storage Usage</h4>
+<h4 id="storage-usage">Storage Usage</h4>
 <table>
 <thead>
 <tr>
@@ -227,40 +227,40 @@ GROUP BY table;
 </tr>
 </tbody>
 </table>
-<h3>🎨 Customization</h3>
-<h4>Change Data Volume</h4>
+<h3 id="-customization">🎨 Customization</h3>
+<h4 id="change-data-volume">Change Data Volume</h4>
 <p>Edit <code>02-insert_test_data.sql</code> to change the <code>numbers()</code> function value:</p>
 <pre><code class="language-sql">-- 10 million rows instead of 1 million
 FROM numbers(10000000)
 </code></pre>
-<h4>Change Delete Ratio</h4>
+<h4 id="change-delete-ratio">Change Delete Ratio</h4>
 <p>Edit <code>03-execute_deletes.sql</code> to change the condition:</p>
 <pre><code class="language-sql">-- Delete 20% instead of 10%
 WHERE user_id % 5 = 0  -- (originally user_id % 10 = 0)
 </code></pre>
-<h4>Add Query Patterns</h4>
+<h4 id="add-query-patterns">Add Query Patterns</h4>
 <p>Add your custom queries to <code>04-query_performance.sql</code></p>
-<h3>💡 Performance Tips</h3>
-<h4>For ALTER DELETE</h4>
+<h3 id="-performance-tips">💡 Performance Tips</h3>
+<h4 id="for-alter-delete">For ALTER DELETE</h4>
 <ul>
 <li>Execute during off-peak hours</li>
 <li>Delete by partition when possible</li>
 <li>Adjust max_alter_threads for parallel processing</li>
 </ul>
-<h4>For ReplacingMergeTree</h4>
+<h4 id="for-replacingmergetree">For ReplacingMergeTree</h4>
 <ul>
 <li>Use Materialized Views for pre-aggregation</li>
 <li>Run OPTIMIZE TABLE FINAL periodically</li>
 <li>Avoid FINAL in high-frequency queries</li>
 </ul>
-<h4>For CollapsingMergeTree</h4>
+<h4 id="for-collapsingmergetree">For CollapsingMergeTree</h4>
 <ul>
 <li>Ensure correct INSERT order (sign=-1 after sign=1)</li>
 <li>Use sum(sign) in all aggregation queries</li>
 <li>Consider VersionedCollapsingMergeTree for order independence</li>
 </ul>
-<h3>🔧 Troubleshooting</h3>
-<h4>Mutation Not Completing</h4>
+<h3 id="-troubleshooting">🔧 Troubleshooting</h3>
+<h4 id="mutation-not-completing">Mutation Not Completing</h4>
 <pre><code class="language-sql">-- Check mutation status
 SELECT * FROM system.mutations
 WHERE database = 'delete_test' AND NOT is_done;
@@ -270,7 +270,7 @@ ALTER TABLE delete_test.alter_delete_table
 DELETE WHERE user_id % 10 = 0
 SETTINGS mutations_sync = 2;  -- Synchronous execution
 </code></pre>
-<h4>Query Performance Not Measured</h4>
+<h4 id="query-performance-not-measured">Query Performance Not Measured</h4>
 <pre><code class="language-sql">-- Verify query_log is enabled
 SELECT * FROM system.query_log LIMIT 1;
 
@@ -278,45 +278,45 @@ SELECT * FROM system.query_log LIMIT 1;
 SELECT * FROM system.settings
 WHERE name LIKE '%query_log%';
 </code></pre>
-<h4>Too Many Parts</h4>
+<h4 id="too-many-parts">Too Many Parts</h4>
 <pre><code class="language-sql">-- Force merge
 OPTIMIZE TABLE delete_test.replacing_merge_table FINAL;
 OPTIMIZE TABLE delete_test.collapsing_merge_table FINAL;
 </code></pre>
-<h3>🧹 Clean Up</h3>
+<h3 id="-clean-up">🧹 Clean Up</h3>
 <p>Delete the test database after completion:</p>
 <pre><code class="language-sql">DROP DATABASE IF EXISTS delete_test;
 </code></pre>
-<h3>🛠 Prerequisites</h3>
+<h3 id="-prerequisites">🛠 Prerequisites</h3>
 <ul>
 <li>ClickHouse server (local or cloud)</li>
 <li>ClickHouse client installed</li>
 <li>Basic SQL knowledge</li>
 <li>Sufficient disk space (~100MB)</li>
 </ul>
-<h3>📚 Reference</h3>
+<h3 id="-reference">📚 Reference</h3>
 <ul>
 <li><a href="https://clickhouse.com/docs/en/sql-reference/statements/alter/delete">ClickHouse ALTER DELETE Documentation</a></li>
 <li><a href="https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/replacingmergetree">ReplacingMergeTree Documentation</a></li>
 <li><a href="https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/collapsingmergetree">CollapsingMergeTree Documentation</a></li>
 </ul>
-<h3>📝 License</h3>
+<h3 id="-license">📝 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h3>👤 Author</h3>
+<h3 id="-author">👤 Author</h3>
 <p>Ken (ClickHouse Solution Architect)
 Created: 2025-12-01</p>
 <hr /></div>
-  <div class="readme ko"><blockquote>
+  <div class="readme ko" id="한국어"><blockquote>
 <p><strong>관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-upsert/">ClickHouse Upsert 메커니즘의 발전 과정</a></p>
 </blockquote>
 <p>ClickHouse의 데이터 삭제를 처리하는 세 가지 주요 메커니즘을 비교하는 포괄적인 벤치마크 테스트 스위트입니다.</p>
-<h3>🎯 목적</h3>
+<h3 id="-목적">🎯 목적</h3>
 <p>이 랩은 ClickHouse의 다양한 DELETE 메커니즘을 테스트하고 비교하는 실무 경험을 제공합니다:
 - <strong>ALTER TABLE DELETE</strong> - 물리적 삭제
 - <strong>ReplacingMergeTree</strong> - is_deleted 플래그를 사용한 논리적 삭제
 - <strong>CollapsingMergeTree</strong> - sign 컬럼을 사용한 논리적 삭제</p>
 <p>삭제 작업을 최적화하거나 올바른 삭제 전략을 선택하려는 경우, 이 랩은 실제 성능 특성을 측정할 수 있는 구조화된 단계별 연습을 제공합니다.</p>
-<h3>📁 파일 구성</h3>
+<h3 id="-파일-구성">📁 파일 구성</h3>
 <pre><code>delete-benchmark/
 ├── README.md                      # 이 파일
 ├── 01-setup_database.sql          # 데이터베이스 및 테이블 생성
@@ -325,7 +325,7 @@ Created: 2025-12-01</p>
 ├── 04-query_performance.sql       # SELECT 쿼리 성능 테스트
 └── 05-generate_report.sql         # 종합 리포트 생성
 </code></pre>
-<h3>🚀 빠른 시작</h3>
+<h3 id="-빠른-시작">🚀 빠른 시작</h3>
 <p>모든 스크립트를 순서대로 실행:</p>
 <pre><code class="language-bash">cd workload/delete-benchmark
 
@@ -347,8 +347,8 @@ clickhouse-client --queries-file 05-generate_report.sql
     echo &quot;&quot;
 done
 </code></pre>
-<h3>📖 상세 실행 단계</h3>
-<h4>1. 데이터베이스 설정</h4>
+<h3 id="-상세-실행-단계">📖 상세 실행 단계</h3>
+<h4 id="1-데이터베이스-설정">1. 데이터베이스 설정</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 01-setup_database.sql
 </code></pre>
 <p><strong>수행 작업</strong>:
@@ -359,7 +359,7 @@ done
   - <code>collapsing_merge_table</code>: SharedCollapsingMergeTree</p>
 <p><strong>예상 시간</strong>: 1초 미만</p>
 <hr />
-<h4>2. 테스트 데이터 삽입</h4>
+<h4 id="2-테스트-데이터-삽입">2. 테스트 데이터 삽입</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 02-insert_test_data.sql
 </code></pre>
 <p><strong>수행 작업</strong>:
@@ -368,7 +368,7 @@ done
 - 초기 상태 확인</p>
 <p><strong>예상 시간</strong>: 10-30초 (환경에 따라 다름)</p>
 <hr />
-<h4>3. DELETE 작업 실행</h4>
+<h4 id="3-delete-작업-실행">3. DELETE 작업 실행</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 03-execute_deletes.sql
 </code></pre>
 <p><strong>수행 작업</strong>:
@@ -378,7 +378,7 @@ done
 - 삭제 전후 상태 비교</p>
 <p><strong>예상 시간</strong>: 1-5초 (ALTER DELETE는 백그라운드 처리)</p>
 <hr />
-<h4>4. 쿼리 성능 테스트</h4>
+<h4 id="4-쿼리-성능-테스트">4. 쿼리 성능 테스트</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 04-query_performance.sql
 </code></pre>
 <p><strong>수행 작업</strong>:
@@ -389,7 +389,7 @@ done
 - 성능 메트릭 수집</p>
 <p><strong>예상 시간</strong>: 30초 - 2분</p>
 <hr />
-<h4>5. 종합 리포트 생성</h4>
+<h4 id="5-종합-리포트-생성">5. 종합 리포트 생성</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 05-generate_report.sql
 </code></pre>
 <p><strong>수행 작업</strong>:
@@ -400,8 +400,8 @@ done
 - 스토리지 효율성 비교
 - 최종 권장사항</p>
 <p><strong>예상 시간</strong>: 5초 미만</p>
-<h3>🔍 주요 확인 포인트</h3>
-<h4>Mutation 상태 확인 (ALTER DELETE)</h4>
+<h3 id="-주요-확인-포인트">🔍 주요 확인 포인트</h3>
+<h4 id="mutation-상태-확인-alter-delete">Mutation 상태 확인 (ALTER DELETE)</h4>
 <pre><code class="language-sql">SELECT
     table,
     mutation_id,
@@ -416,7 +416,7 @@ ORDER BY create_time DESC;
 </code></pre>
 <p><strong>is_done = 1</strong>이면 mutation 완료</p>
 <hr />
-<h4>실시간 쿼리 성능 확인</h4>
+<h4 id="실시간-쿼리-성능-확인">실시간 쿼리 성능 확인</h4>
 <pre><code class="language-sql">SELECT
     query_duration_ms,
     read_rows,
@@ -430,7 +430,7 @@ ORDER BY event_time DESC
 LIMIT 10;
 </code></pre>
 <hr />
-<h4>스토리지 사용량 확인</h4>
+<h4 id="스토리지-사용량-확인">스토리지 사용량 확인</h4>
 <pre><code class="language-sql">SELECT
     table,
     formatReadableSize(sum(data_compressed_bytes)) as size,
@@ -440,8 +440,8 @@ FROM system.parts
 WHERE database = 'delete_test' AND active
 GROUP BY table;
 </code></pre>
-<h3>📊 예상 결과</h3>
-<h4>쿼리 성능 (평균)</h4>
+<h3 id="-예상-결과">📊 예상 결과</h3>
+<h4 id="쿼리-성능-평균">쿼리 성능 (평균)</h4>
 <table>
 <thead>
 <tr>
@@ -468,7 +468,7 @@ GROUP BY table;
 </tr>
 </tbody>
 </table>
-<h4>스토리지 사용량</h4>
+<h4 id="스토리지-사용량">스토리지 사용량</h4>
 <table>
 <thead>
 <tr>
@@ -495,40 +495,40 @@ GROUP BY table;
 </tr>
 </tbody>
 </table>
-<h3>🎨 커스터마이징</h3>
-<h4>데이터 볼륨 변경</h4>
+<h3 id="-커스터마이징">🎨 커스터마이징</h3>
+<h4 id="데이터-볼륨-변경">데이터 볼륨 변경</h4>
 <p><code>02-insert_test_data.sql</code>에서 <code>numbers()</code> 함수 값을 변경:</p>
 <pre><code class="language-sql">-- 100만 대신 1000만 rows
 FROM numbers(10000000)
 </code></pre>
-<h4>삭제 비율 변경</h4>
+<h4 id="삭제-비율-변경">삭제 비율 변경</h4>
 <p><code>03-execute_deletes.sql</code>에서 조건 변경:</p>
 <pre><code class="language-sql">-- 10% 대신 20% 삭제
 WHERE user_id % 5 = 0  -- (원래는 user_id % 10 = 0)
 </code></pre>
-<h4>쿼리 패턴 추가</h4>
+<h4 id="쿼리-패턴-추가">쿼리 패턴 추가</h4>
 <p><code>04-query_performance.sql</code>에 원하는 쿼리 추가</p>
-<h3>💡 성능 팁</h3>
-<h4>ALTER DELETE의 경우</h4>
+<h3 id="-성능-팁">💡 성능 팁</h3>
+<h4 id="alter-delete의-경우">ALTER DELETE의 경우</h4>
 <ul>
 <li>Off-peak 시간에 실행</li>
 <li>가능하면 파티션 단위로 삭제</li>
 <li>max_alter_threads로 병렬 처리 조정</li>
 </ul>
-<h4>ReplacingMergeTree의 경우</h4>
+<h4 id="replacingmergetree의-경우">ReplacingMergeTree의 경우</h4>
 <ul>
 <li>Materialized View로 pre-aggregation</li>
 <li>주기적으로 OPTIMIZE TABLE FINAL 실행</li>
 <li>고빈도 쿼리에서 FINAL 피하기</li>
 </ul>
-<h4>CollapsingMergeTree의 경우</h4>
+<h4 id="collapsingmergetree의-경우">CollapsingMergeTree의 경우</h4>
 <ul>
 <li>올바른 INSERT 순서 보장 (sign=-1이 sign=1 이후)</li>
 <li>모든 집계 쿼리에서 sum(sign) 사용</li>
 <li>순서 독립성을 위해 VersionedCollapsingMergeTree 고려</li>
 </ul>
-<h3>🔧 트러블슈팅</h3>
-<h4>Mutation이 완료되지 않음</h4>
+<h3 id="-트러블슈팅">🔧 트러블슈팅</h3>
+<h4 id="mutation이-완료되지-않음">Mutation이 완료되지 않음</h4>
 <pre><code class="language-sql">-- Mutation 상태 확인
 SELECT * FROM system.mutations
 WHERE database = 'delete_test' AND NOT is_done;
@@ -538,7 +538,7 @@ ALTER TABLE delete_test.alter_delete_table
 DELETE WHERE user_id % 10 = 0
 SETTINGS mutations_sync = 2;  -- 동기 실행
 </code></pre>
-<h4>쿼리 성능 측정이 안됨</h4>
+<h4 id="쿼리-성능-측정이-안됨">쿼리 성능 측정이 안됨</h4>
 <pre><code class="language-sql">-- query_log 활성화 확인
 SELECT * FROM system.query_log LIMIT 1;
 
@@ -546,31 +546,31 @@ SELECT * FROM system.query_log LIMIT 1;
 SELECT * FROM system.settings
 WHERE name LIKE '%query_log%';
 </code></pre>
-<h4>Parts가 너무 많음</h4>
+<h4 id="parts가-너무-많음">Parts가 너무 많음</h4>
 <pre><code class="language-sql">-- 강제 merge
 OPTIMIZE TABLE delete_test.replacing_merge_table FINAL;
 OPTIMIZE TABLE delete_test.collapsing_merge_table FINAL;
 </code></pre>
-<h3>🧹 정리</h3>
+<h3 id="-정리">🧹 정리</h3>
 <p>테스트 완료 후 데이터베이스 삭제:</p>
 <pre><code class="language-sql">DROP DATABASE IF EXISTS delete_test;
 </code></pre>
-<h3>🛠 사전 요구사항</h3>
+<h3 id="-사전-요구사항">🛠 사전 요구사항</h3>
 <ul>
 <li>ClickHouse 서버 (로컬 또는 클라우드)</li>
 <li>ClickHouse 클라이언트 설치</li>
 <li>기본 SQL 지식</li>
 <li>충분한 디스크 공간 (~100MB)</li>
 </ul>
-<h3>📚 참고 자료</h3>
+<h3 id="-참고-자료">📚 참고 자료</h3>
 <ul>
 <li><a href="https://clickhouse.com/docs/en/sql-reference/statements/alter/delete">ClickHouse ALTER DELETE Documentation</a></li>
 <li><a href="https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/replacingmergetree">ReplacingMergeTree Documentation</a></li>
 <li><a href="https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/collapsingmergetree">CollapsingMergeTree Documentation</a></li>
 </ul>
-<h3>📝 라이선스</h3>
+<h3 id="-라이선스">📝 라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h3>👤 작성자</h3>
+<h3 id="-작성자">👤 작성자</h3>
 <p>Ken (ClickHouse Solution Architect)
 작성일: 2025-12-01</p></div>
   <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/delete-benchmark"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>

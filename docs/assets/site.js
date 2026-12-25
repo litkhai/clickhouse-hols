@@ -84,6 +84,19 @@
   applyLang(read(LANG) || (browserKo ? 'ko' : 'en'));
   applyTheme(read(THEME) || 'auto');
 
+  // A link can point into the half that is hidden; show that half first.
+  function followHash() {
+    var id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+    var target = id && document.getElementById(id);
+    var half = target && target.closest('.readme.en, .readme.ko');
+    if (!half) return;
+    applyLang(half.classList.contains('ko') ? 'ko' : 'en');
+    target.scrollIntoView();
+  }
+  window.addEventListener('hashchange', followHash);
+  followHash();
+
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-set-lang], [data-set-theme]');
     if (!el) return;

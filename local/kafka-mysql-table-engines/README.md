@@ -14,7 +14,7 @@ An integrated environment that pulls data from Kafka into ClickHouse and automat
 
 ### 📋 Table of Contents
 
-- [Architecture](#-architecture)
+- [Architecture](#%EF%B8%8F-architecture)
 - [Prerequisites](#-prerequisites)
 - [Quick Start](#-quick-start)
 - [Data Flow](#-data-flow)
@@ -432,13 +432,13 @@ Kafka에서 ClickHouse로 데이터를 pull하고, Materialized View를 통해 M
 
 ### 📋 목차
 
-- [아키텍처](#아키텍처)
-- [사전 요구사항](#사전-요구사항)
-- [빠른 시작](#빠른-시작)
-- [데이터 플로우](#데이터-플로우)
-- [Block Size 설정 검증](#block-size-설정-검증)
-- [스크립트 설명](#스크립트-설명)
-- [문제 해결](#문제-해결)
+- [아키텍처](#%EF%B8%8F-아키텍처)
+- [사전 요구사항](#-사전-요구사항)
+- [빠른 시작](#-빠른-시작)
+- [데이터 플로우](#-데이터-플로우)
+- [Block Size 설정 검증](#-block-size-설정-검증)
+- [스크립트 설명](#-스크립트-설명)
+- [문제 해결](#-문제-해결)
 
 ---
 

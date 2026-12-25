@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>workload/upsert-across-versions</code>
     
   </nav>
-  <div class="readme en"><h1>Upsert, UPDATE and DELETE across ClickHouse versions</h1>
+  <div class="readme en" id="english"><h1 id="upsert-update-and-delete-across-clickhouse-versions">Upsert, UPDATE and DELETE across ClickHouse versions</h1>
 <hr />
 <p>The same SQL for every way of changing rows in ClickHouse, run on six builds (the LTS lines 24.8, 25.3,
 25.8, 26.3, 26.8 and the latest stable 26.10). For each way the runner records: does it run on that
@@ -48,7 +48,7 @@ every cell in <a href="https://github.com/litkhai/clickhouse-hols/blob/main/work
 <code>VersionedCollapsingMergeTree</code>, <code>CoalescingMergeTree</code>, classic <code>ALTER TABLE ... UPDATE</code>, the SQL
 <code>UPDATE</code> (patch parts), re-inserting with a higher version, on-the-fly mutations, and three kinds of
 <code>DELETE</code>.</p>
-<h3>Run it</h3>
+<h3 id="run-it">Run it</h3>
 <pre><code class="language-bash">cd workload/upsert-across-versions
 ./run_matrix.py                      # all six versions, about 17 minutes; pulls nothing, images must exist
 ./run_matrix.py --versions 26.10     # one version (prefix of a line in versions.txt)
@@ -62,7 +62,7 @@ here and <code>jav-&lt;tag&gt;</code> there). A statement preceded by <code>-- p
 others are setup; <code>value</code> puts the first result row in the table cell. <code>-- settings: a, b</code> lists
 settings to look up in <code>system.settings</code>, then in <code>system.merge_tree_settings</code> (shown as <code>[table]</code>).
 Each statement runs in its own <code>clickhouse-client</code> call, so there is no bare <code>SET</code>.</p>
-<h3>Probes</h3>
+<h3 id="probes">Probes</h3>
 <table>
 <thead>
 <tr>
@@ -112,7 +112,7 @@ Each statement runs in its own <code>clickhouse-client</code> call, so there is 
 <p>Every probe in the top-level files succeeds on 26.10 (<code>tools/hol run</code> stops at the first exception).
 Failures on older versions are the result, shown as <code>✗ Code N</code> (56 UNKNOWN_STORAGE, 62 SYNTAX_ERROR,
 115 UNKNOWN_SETTING, 344 SUPPORT_IS_DISABLED, 420 CANNOT_UPDATE_COLUMN, 48 NOT_IMPLEMENTED).</p>
-<h3>What changed between versions</h3>
+<h3 id="what-changed-between-versions">What changed between versions</h3>
 <p>Written only from <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/upsert-across-versions/RESULTS.md">RESULTS.md</a> (run on 2026-11-04, 12 CPUs, 15.6 GiB Docker VM). Other
 containers were running during the whole run (RESULTS.md lists their CPU% per version; the 26.10 run
 overlapped with about 300% of other load), and most timed probes take 4 to 30 ms, so differences of a
@@ -163,7 +163,7 @@ few milliseconds are not used below.</p>
   three sparse inserts become one row per key with all three columns set under <code>FINAL</code> and after
   <code>OPTIMIZE</code>, where <code>ReplacingMergeTree</code> keeps only the last insert's column.</li>
 </ul>
-<h3>1 row / 1% / 10% on 2M rows</h3>
+<h3 id="1-row--1--10-on-2m-rows">1 row / 1% / 10% on 2M rows</h3>
 <p>Bytes written come from <code>system.part_log</code> (<code>ProfileEvents['WriteBufferFromFileDescriptorWriteBytes']</code>),
 the update times are single runs, and the <code>SELECT sum(v)</code> columns are median (fastest) of 5 repeats in
 ms. Controls: untouched <code>MergeTree</code> 4 (4) ms on 26.10 and 9 (5) on 24.8; untouched <code>ReplacingMergeTree</code>
@@ -255,7 +255,7 @@ the re-insert on 26.10 and 24.8 differ by more than their difference in work, so
 rank mechanisms by them. Only a 2M-row table and one data layout (the changed rows spread over every
 granule at 1% and 10%) were measured; the 10% threshold the lab was started from is not tested by
 anything beyond these three fractions.</p>
-<h3>Read cost at 20M rows (<code>08-scale.sql</code>)</h3>
+<h3 id="read-cost-at-20m-rows-08-scalesql">Read cost at 20M rows (<code>08-scale.sql</code>)</h3>
 <p>The same three mechanisms at 10x the size, so a scan takes 130 to 480 ms and the 1 ms resolution no
 longer matters. Each table is one part before the change, the patch-part and re-insert tables have
 merges stopped, and the re-insert tables are read with <code>FINAL</code>. The scan is
@@ -338,7 +338,7 @@ re-insert 63 ms and 255 ms, writing 1.8 MB and 9.2 MB.</p>
 <li><strong>Not available.</strong> Patch parts are Code 62 on 24.8 and 25.3, as in file 04; their classic and
   re-insert tables ran.</li>
 </ul>
-<h3>Explained after the run (2026-11-05)</h3>
+<h3 id="explained-after-the-run-2026-11-05">Explained after the run (2026-11-05)</h3>
 <p>Three of the differences above were first recorded without a cause. On 2026-11-05 each one was reproduced
 with a control on throwaway containers of 25.8.33.6, 26.3.62.3, 26.8.36.3 and 26.10.3.7 (other containers
 used about 230% of 1200% CPU at the start and 43% at the end; only bytes, part names and log lines are
@@ -395,7 +395,7 @@ three is a bug. The reproductions are in <a href="https://github.com/litkhai/cli
    mutation writes 20,478,234 bytes on 26.10.3.7 and 79,316,481 to 79,323,443 on 25.8 to 26.8. With
    <code>default_compression_codec = 'LZ4'</code>, 26.10.3.7 writes 79,323,441.</li>
 </ol>
-<h3>Screens</h3>
+<h3 id="screens">Screens</h3>
 <p>Captured 2026-11-04 from ClickHouse's <code>/play</code> UI on local throwaway containers, for the notes article
 <code>core-architecture/clickhouse-upsert</code>:</p>
 <ul>
@@ -404,7 +404,7 @@ three is a bug. The reproductions are in <a href="https://github.com/litkhai/cli
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/upsert-across-versions/images/03-collapsing-cancel-first-26-10.png"><code>images/03-collapsing-cancel-first-26-10.png</code></a> — after <code>OPTIMIZE … FINAL</code>: CollapsingMergeTree (cancel row first) vs VersionedCollapsingMergeTree, 26.10.3.7</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/upsert-across-versions/images/04-update-25-3-syntax-error.png"><code>images/04-update-25-3-syntax-error.png</code></a> — <code>UPDATE</code> on 25.3.14.14: Code 62</li>
 </ul>
-<h3>Not verified here</h3>
+<h3 id="not-verified-here">Not verified here</h3>
 <ul>
 <li>Distributed or replicated tables, <code>SharedMergeTree</code> and ClickHouse Cloud.</li>
 <li>Tables larger than 20M rows, concurrent writers, and changed rows clustered in a few granules.</li>
@@ -412,7 +412,7 @@ three is a bug. The reproductions are in <a href="https://github.com/litkhai/cli
 </ul>
 <p>Verified on 24.8.14.39, 25.3.14.14, 25.8.33.6, 26.3.62.3, 26.8.36.3 and 26.10.3.7, 2026-11-04 (<code>./run_matrix.py</code>, all six; <code>tools/hol run</code> on 26.10.3.7).</p>
 <hr /></div>
-  <div class="readme ko"><p>ClickHouse에서 행을 바꾸는 모든 방법을 같은 SQL로 여섯 빌드(LTS 24.8, 25.3, 25.8, 26.3, 26.8과 최신
+  <div class="readme ko" id="한국어"><p>ClickHouse에서 행을 바꾸는 모든 방법을 같은 SQL로 여섯 빌드(LTS 24.8, 25.3, 25.8, 26.3, 26.8과 최신
 stable 26.10)에서 실행합니다. 방법마다 그 버전에서 실행되는지(안 되면 오류 코드), 걸리는 시간,
 쓰는 양(<code>system.part_log</code>의 바이트), 변경이 보이기까지의 시간, 이후 <code>SELECT</code>에 드는 비용을 기록합니다.
 changelog를 인용한 내용은 없고, <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/upsert-across-versions/RESULTS.md">RESULTS.md</a>의 모든 셀은 실행 결과입니다. 원시 데이터
@@ -420,7 +420,7 @@ changelog를 인용한 내용은 없고, <a href="https://github.com/litkhai/cli
 <p>대상: <code>ReplacingMergeTree</code>(<code>is_deleted</code> 유무), <code>CollapsingMergeTree</code>, <code>VersionedCollapsingMergeTree</code>,
 <code>CoalescingMergeTree</code>, 기존 <code>ALTER TABLE ... UPDATE</code>, SQL <code>UPDATE</code>(패치 파트), 더 높은 버전으로
 재삽입, on-the-fly 뮤테이션, 세 종류의 <code>DELETE</code>.</p>
-<h3>실행</h3>
+<h3 id="실행">실행</h3>
 <pre><code class="language-bash">cd workload/upsert-across-versions
 ./run_matrix.py                      # 여섯 버전 전부, 약 17분. 이미지는 미리 받아 둬야 함
 ./run_matrix.py --versions 26.10     # 한 버전(versions.txt 줄의 접두사)
@@ -434,7 +434,7 @@ tools/hol run workload/upsert-across-versions   # 저장소 루트에서: 26.10�
 나머지는 준비 문장입니다. <code>value</code>는 첫 결과 행을 표 셀에 넣습니다. <code>-- settings: a, b</code>는
 <code>system.settings</code>, 없으면 <code>system.merge_tree_settings</code>(<code>[table]</code>로 표시)에서 찾습니다. 문장마다
 <code>clickhouse-client</code>를 따로 호출하므로 단독 <code>SET</code>은 쓰지 않습니다.</p>
-<h3>Probe</h3>
+<h3 id="probe">Probe</h3>
 <table>
 <thead>
 <tr>
@@ -484,7 +484,7 @@ tools/hol run workload/upsert-across-versions   # 저장소 루트에서: 26.10�
 <p>최상위 파일의 모든 probe는 26.10에서 성공합니다(<code>tools/hol run</code>은 첫 예외에서 멈춥니다). 이전 버전의
 실패는 결과이며 <code>✗ Code N</code>으로 표시됩니다(56 UNKNOWN_STORAGE, 62 SYNTAX_ERROR, 115 UNKNOWN_SETTING,
 344 SUPPORT_IS_DISABLED, 420 CANNOT_UPDATE_COLUMN, 48 NOT_IMPLEMENTED).</p>
-<h3>버전별 변화</h3>
+<h3 id="버전별-변화">버전별 변화</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/upsert-across-versions/RESULTS.md">RESULTS.md</a>에서만 가져온 내용입니다(2026-11-04 실행, CPU 12개, Docker VM 15.6 GiB). 실행
 내내 다른 컨테이너가 돌고 있었고(버전별 CPU%는 RESULTS.md에 있고 26.10 실행은 약 300%의 다른 부하와
 겹쳤습니다), 시간을 잰 대부분의 probe가 4~30 ms라서 몇 ms 차이는 아래에서 근거로 쓰지 않습니다.</p>
@@ -530,7 +530,7 @@ tools/hol run workload/upsert-across-versions   # 저장소 루트에서: 26.10�
   드문드문 넣은 세 INSERT가 <code>FINAL</code>과 <code>OPTIMIZE</code> 뒤에 세 컬럼이 모두 채워진 키당 한 행이 됩니다.
   <code>ReplacingMergeTree</code>는 마지막 INSERT의 컬럼만 남깁니다.</li>
 </ul>
-<h3>200만 행의 1행 / 1% / 10%</h3>
+<h3 id="200만-행의-1행--1--10">200만 행의 1행 / 1% / 10%</h3>
 <p>쓴 바이트는 <code>system.part_log</code>(<code>ProfileEvents['WriteBufferFromFileDescriptorWriteBytes']</code>)에서, 업데이트
 시간은 단일 실행, <code>SELECT sum(v)</code>는 5회 반복의 중앙값(최솟값) ms입니다. 대조군: 건드리지 않은
 <code>MergeTree</code>는 26.10에서 4 (4) ms, 24.8에서 9 (5), 건드리지 않은 <code>ReplacingMergeTree</code>의 <code>FINAL</code>은 26.10에서
@@ -621,7 +621,7 @@ tools/hol run workload/upsert-across-versions   # 저장소 루트에서: 26.10�
 매기는 데 쓰지 마세요. 측정한 것은 200만 행 테이블 하나와 하나의 데이터 배치(1%, 10%에서 바뀐 행이
 모든 granule에 퍼짐)뿐이고, 이 실습의 출발점이던 "10% 미만" 기준은 이 세 비율 밖에서는 검증하지
 않았습니다.</p>
-<h3>2,000만 행에서의 읽기 비용(<code>08-scale.sql</code>)</h3>
+<h3 id="2000만-행에서의-읽기-비용08-scalesql">2,000만 행에서의 읽기 비용(<code>08-scale.sql</code>)</h3>
 <p>같은 세 방법을 10배 크기에서 측정해 스캔이 130~480 ms가 되므로 1 ms 해상도가 더는 문제가 되지
 않습니다. 테이블마다 변경 전에는 파트 하나이고, 패치 파트와 재삽입 테이블은 머지를 멈췄으며, 재삽입
 테이블은 <code>FINAL</code>로 읽습니다. 스캔은 전체 행에 대한 <code>SELECT sum(sipHash64(v, s)), uniq(v)</code>, 범위 읽기는
@@ -702,7 +702,7 @@ tools/hol run workload/upsert-across-versions   # 저장소 루트에서: 26.10�
 <li><strong>불가.</strong> 패치 파트는 파일 04처럼 24.8과 25.3에서 Code 62이고, 그 빌드의 기존 방식과 재삽입
   테이블은 실행됐습니다.</li>
 </ul>
-<h3>실행 뒤 밝힌 원인(2026-11-05)</h3>
+<h3 id="실행-뒤-밝힌-원인2026-11-05">실행 뒤 밝힌 원인(2026-11-05)</h3>
 <p>위 차이 가운데 셋은 처음에 원인 없이 기록했습니다. 2026-11-05에 25.8.33.6, 26.3.62.3, 26.8.36.3,
 26.10.3.7 일회용 컨테이너에서 대조군과 함께 하나씩 재현했습니다(다른 컨테이너의 CPU는 시작 때 1200% 중
 약 230%, 끝날 때 43%였고, 시간은 쓰지 않고 바이트, 파트 이름, 로그 줄만 씁니다). 원인은 ClickHouse
@@ -757,7 +757,7 @@ tools/hol run workload/upsert-across-versions   # 저장소 루트에서: 26.10�
    79,316,481~79,323,443바이트를 씁니다. <code>default_compression_codec = 'LZ4'</code>이면 26.10.3.7도
    79,323,441바이트입니다.</li>
 </ol>
-<h3>화면</h3>
+<h3 id="화면">화면</h3>
 <p>2026-11-04, 로컬 일회용 컨테이너의 ClickHouse <code>/play</code> 화면에서 노트 글 <code>core-architecture/clickhouse-upsert</code>용으로 찍었습니다.</p>
 <ul>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/upsert-across-versions/images/01-patch-parts-26-10.png"><code>images/01-patch-parts-26-10.png</code></a> — 26.10.3.7의 <code>pu_1p</code> <code>system.parts</code>: 원본 파트와 <code>patch-</code> 파트 하나</li>
@@ -765,7 +765,7 @@ tools/hol run workload/upsert-across-versions   # 저장소 루트에서: 26.10�
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/upsert-across-versions/images/03-collapsing-cancel-first-26-10.png"><code>images/03-collapsing-cancel-first-26-10.png</code></a> — <code>OPTIMIZE … FINAL</code> 뒤 CollapsingMergeTree(취소 행 먼저)와 VersionedCollapsingMergeTree, 26.10.3.7</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/upsert-across-versions/images/04-update-25-3-syntax-error.png"><code>images/04-update-25-3-syntax-error.png</code></a> — 25.3.14.14의 <code>UPDATE</code>: Code 62</li>
 </ul>
-<h3>검증하지 않은 것</h3>
+<h3 id="검증하지-않은-것">검증하지 않은 것</h3>
 <ul>
 <li>분산·복제 테이블, <code>SharedMergeTree</code>, ClickHouse Cloud.</li>
 <li>2,000만 행보다 큰 테이블, 동시 쓰기, 바뀐 행이 몇 개 granule에 몰린 경우.</li>

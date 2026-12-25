@@ -36,13 +36,13 @@
     <span aria-hidden="true">/</span><code>workload/json-stress-test</code>
     
   </nav>
-  <div class="readme en"><h1>JSON Type Stress Test</h1>
+  <div class="readme en" id="english"><h1 id="json-type-stress-test">JSON Type Stress Test</h1>
 <hr />
 <p>A stress test of the <code>JSON</code> data type's path limits: what happens as the number of distinct paths per row grows past <code>max_dynamic_paths</code>, where the overflow goes, and what reading from that overflow costs.</p>
-<h3>📋 Overview</h3>
+<h3 id="-overview">📋 Overview</h3>
 <p>Every <code>JSON</code> column has a budget of <em>dynamic paths</em> — paths stored as real subcolumns. Paths beyond <code>max_dynamic_paths</code> are not rejected; they spill into shared data, which still queries correctly but far more expensively. This lab pushes a table to 50,000 fields per row, measures the dynamic/shared split at each setting, and times reads on both sides of the boundary.</p>
 <p><strong>Headline result:</strong> reading a shared path was <strong>5.3× slower</strong> and used <strong>3.4× more memory</strong> than reading a dynamic path on the same table.</p>
-<h3>🎯 Key Features</h3>
+<h3 id="-key-features">🎯 Key Features</h3>
 <ol>
 <li><strong><code>max_dynamic_paths</code> sweep</strong> — 100 / 1,000 / 10,000 and an extreme 50,000-field run</li>
 <li><strong>Dynamic vs shared path distribution</strong> — <code>JSONDynamicPaths()</code> / <code>JSONSharedDataPaths()</code></li>
@@ -51,21 +51,21 @@
 <li><strong><code>max_dynamic_types</code></strong> — the type-count analogue of the path budget</li>
 <li><strong>Read performance across the boundary</strong> — timing, bytes and memory</li>
 </ol>
-<h3>🚀 Quick Start</h3>
-<h4>Prerequisites</h4>
+<h3 id="-quick-start">🚀 Quick Start</h3>
+<h4 id="prerequisites">Prerequisites</h4>
 <ul>
 <li>ClickHouse 25.10 or newer (the tests were run on ClickHouse Cloud 25.10.1.7113)</li>
 <li><code>clickhouse-client</code>, or the web UI</li>
 </ul>
-<h4>Setup and Run</h4>
+<h4 id="setup-and-run">Setup and Run</h4>
 <pre><code class="language-bash">cd workload/json-stress-test
 
 clickhouse-client --queries-file 01_setup.sql
 clickhouse-client --queries-file 02_unique_merge_test.sql
 </code></pre>
 <p><code>03_performance_test.sql</code> is a <strong>recorded result set</strong>, not a runnable script: it holds the measurements from the performance phase as comments. Read it rather than executing it.</p>
-<h3>📚 Test Details</h3>
-<h4>Phase 1 — Path Budget (01_setup.sql)</h4>
+<h3 id="-test-details">📚 Test Details</h3>
+<h4 id="phase-1--path-budget-01_setupsql">Phase 1 — Path Budget (01_setup.sql)</h4>
 <table>
 <thead>
 <tr>
@@ -108,13 +108,13 @@ clickhouse-client --queries-file 02_unique_merge_test.sql
 </tbody>
 </table>
 <p>Nothing fails. The excess simply moves to shared data — which is exactly why this limit is easy to cross without noticing.</p>
-<h4>Phase 2 — Unique Fields and Merges (02_unique_merge_test.sql)</h4>
+<h4 id="phase-2--unique-fields-and-merges-02_unique_merge_testsql">Phase 2 — Unique Fields and Merges (02_unique_merge_test.sql)</h4>
 <ul>
 <li><strong>Test 2-1</strong>: a distinct field name on every row, the pathological case for path budgeting</li>
 <li><strong>Test 2-2</strong>: merge behaviour, i.e. how the dynamic-path set is decided when parts combine</li>
 <li><strong>Test 2-3</strong>: <code>max_dynamic_types</code>, the same budgeting idea applied to type variety</li>
 </ul>
-<h4>Phase 3 — Read Performance (03_performance_test.sql)</h4>
+<h4 id="phase-3--read-performance-03_performance_testsql">Phase 3 — Read Performance (03_performance_test.sql)</h4>
 <p>Measured on <code>perf_test_large</code>, <code>JSON(max_dynamic_paths=5000)</code>, 6,100 rows × 5,000 fields, 2.10 MiB on disk:</p>
 <table>
 <thead>
@@ -147,7 +147,7 @@ clickhouse-client --queries-file 02_unique_merge_test.sql
 </tbody>
 </table>
 <p>Note that the shared-path query read <em>fewer</em> bytes and was still far slower and heavier: the cost is in reconstructing values from shared data, not in I/O volume.</p>
-<h3>🔑 Key Learning Points</h3>
+<h3 id="-key-learning-points">🔑 Key Learning Points</h3>
 <ul>
 <li>Exceeding <code>max_dynamic_paths</code> is silent — paths spill to shared data instead of erroring</li>
 <li>Shared-path reads cost roughly 5× the time and 3× the memory of dynamic-path reads on the same data</li>
@@ -157,7 +157,7 @@ clickhouse-client --queries-file 02_unique_merge_test.sql
 <li>A distinct field name per row defeats path budgeting entirely — treat unbounded key spaces as a schema problem, not a <code>JSON</code>-type setting problem</li>
 <li>10,000 is the documented practical ceiling for <code>max_dynamic_paths</code>; the 50,000-field run stays at 10,000 dynamic and pushes 40,000 to shared</li>
 </ul>
-<h3>📂 File Structure</h3>
+<h3 id="-file-structure">📂 File Structure</h3>
 <pre><code>json-stress-test/
 ├── README.md                   # This document
 ├── 01_setup.sql                # Phase 1: max_dynamic_paths sweep
@@ -166,12 +166,12 @@ clickhouse-client --queries-file 02_unique_merge_test.sql
 ├── 01_previous_tests.sql       # Original combined script, superseded by 01–03
 └── progress_log.md             # Run log with intermediate measurements
 </code></pre>
-<h3>🔍 Related Labs</h3>
+<h3 id="-related-labs">🔍 Related Labs</h3>
 <ul>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.11">local/releases/25.11</a> — Map aggregation, the typed alternative to semi-structured data</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/projection">workload/projection</a> — projections for read patterns a single sort key cannot serve</li>
 </ul>
-<h3>📝 Notes</h3>
+<h3 id="-notes">📝 Notes</h3>
 <ul>
 <li>Measurements come from ClickHouse Cloud 25.10.1.7113 and will differ on other hardware; the <em>ratios</em> are the point</li>
 <li><code>01_previous_tests.sql</code> is kept for provenance — it is the original single-file run that <code>01</code>–<code>03</code> were split out of, and re-running it recreates the same tables</li>
@@ -179,11 +179,11 @@ clickhouse-client --queries-file 02_unique_merge_test.sql
 <li>The tables are left in place for inspection; drop the <code>json_stress_test</code> database when finished</li>
 </ul>
 <hr /></div>
-  <div class="readme ko"><p><code>JSON</code> 데이터 타입의 경로 한계를 밀어붙이는 스트레스 테스트입니다. 행당 고유 경로 수가 <code>max_dynamic_paths</code>를 넘어서면 무슨 일이 일어나는지, 초과분은 어디로 가는지, 그리고 그곳에서 읽는 비용이 얼마인지 측정합니다.</p>
-<h3>📋 개요</h3>
+  <div class="readme ko" id="한국어"><p><code>JSON</code> 데이터 타입의 경로 한계를 밀어붙이는 스트레스 테스트입니다. 행당 고유 경로 수가 <code>max_dynamic_paths</code>를 넘어서면 무슨 일이 일어나는지, 초과분은 어디로 가는지, 그리고 그곳에서 읽는 비용이 얼마인지 측정합니다.</p>
+<h3 id="-개요">📋 개요</h3>
 <p>모든 <code>JSON</code> 컬럼에는 <em>dynamic path</em> 예산이 있습니다 — 실제 서브컬럼으로 저장되는 경로입니다. <code>max_dynamic_paths</code>를 넘는 경로는 거부되지 않고 shared data로 넘어가며, 조회는 정상적으로 되지만 비용이 훨씬 큽니다. 이 실습은 행당 5만 필드까지 밀어 올리며 설정별 dynamic/shared 분포를 확인하고, 경계 양쪽의 읽기 성능을 측정합니다.</p>
 <p><strong>핵심 결과:</strong> 같은 테이블에서 shared path 읽기는 dynamic path 읽기보다 <strong>5.3배 느리고</strong> 메모리를 <strong>3.4배</strong> 더 썼습니다.</p>
-<h3>🎯 주요 기능</h3>
+<h3 id="-주요-기능">🎯 주요 기능</h3>
 <ol>
 <li><strong><code>max_dynamic_paths</code> 스윕</strong> — 100 / 1,000 / 10,000 및 5만 필드 극한 테스트</li>
 <li><strong>dynamic vs shared 경로 분포</strong> — <code>JSONDynamicPaths()</code> / <code>JSONSharedDataPaths()</code></li>
@@ -192,15 +192,15 @@ clickhouse-client --queries-file 02_unique_merge_test.sql
 <li><strong><code>max_dynamic_types</code></strong> — 경로 예산의 타입 개수 버전</li>
 <li><strong>경계 양쪽의 읽기 성능</strong> — 시간, 바이트, 메모리</li>
 </ol>
-<h3>🚀 빠른 시작</h3>
+<h3 id="-빠른-시작">🚀 빠른 시작</h3>
 <pre><code class="language-bash">cd workload/json-stress-test
 
 clickhouse-client --queries-file 01_setup.sql
 clickhouse-client --queries-file 02_unique_merge_test.sql
 </code></pre>
 <p><code>03_performance_test.sql</code>은 실행 스크립트가 아니라 <strong>측정 결과 기록</strong>입니다(주석 형태). 실행하지 말고 읽어보세요.</p>
-<h3>📚 테스트 상세</h3>
-<h4>Phase 1 — 경로 예산 (01_setup.sql)</h4>
+<h3 id="-테스트-상세">📚 테스트 상세</h3>
+<h4 id="phase-1--경로-예산-01_setupsql">Phase 1 — 경로 예산 (01_setup.sql)</h4>
 <table>
 <thead>
 <tr>
@@ -243,13 +243,13 @@ clickhouse-client --queries-file 02_unique_merge_test.sql
 </tbody>
 </table>
 <p>어느 것도 실패하지 않습니다. 초과분은 그냥 shared data로 이동합니다 — 그래서 이 한계를 모르고 넘기기 쉽습니다.</p>
-<h4>Phase 2 — 고유 필드와 머지 (02_unique_merge_test.sql)</h4>
+<h4 id="phase-2--고유-필드와-머지-02_unique_merge_testsql">Phase 2 — 고유 필드와 머지 (02_unique_merge_test.sql)</h4>
 <ul>
 <li><strong>Test 2-1</strong>: 행마다 다른 필드명 — 경로 예산 관점에서 최악의 시나리오</li>
 <li><strong>Test 2-2</strong>: 머지 동작 — 파트가 합쳐질 때 dynamic path 집합이 어떻게 정해지는가</li>
 <li><strong>Test 2-3</strong>: <code>max_dynamic_types</code> — 같은 예산 개념을 타입 다양성에 적용</li>
 </ul>
-<h4>Phase 3 — 읽기 성능 (03_performance_test.sql)</h4>
+<h4 id="phase-3--읽기-성능-03_performance_testsql">Phase 3 — 읽기 성능 (03_performance_test.sql)</h4>
 <p><code>perf_test_large</code>, <code>JSON(max_dynamic_paths=5000)</code>, 6,100행 × 5,000필드, 디스크 2.10 MiB 기준:</p>
 <table>
 <thead>
@@ -282,7 +282,7 @@ clickhouse-client --queries-file 02_unique_merge_test.sql
 </tbody>
 </table>
 <p>shared path 쿼리가 바이트를 <em>더 적게</em> 읽고도 훨씬 느리고 무거웠다는 점에 주목하세요. 비용은 I/O 양이 아니라 shared data에서 값을 재구성하는 데 있습니다.</p>
-<h3>🔑 핵심 학습 포인트</h3>
+<h3 id="-핵심-학습-포인트">🔑 핵심 학습 포인트</h3>
 <ul>
 <li><code>max_dynamic_paths</code> 초과는 조용히 일어납니다 — 오류가 아니라 shared data로의 이동입니다</li>
 <li>같은 데이터에서 shared path 읽기는 dynamic path 대비 시간 약 5배, 메모리 약 3배가 듭니다</li>
@@ -292,7 +292,7 @@ clickhouse-client --queries-file 02_unique_merge_test.sql
 <li>행마다 다른 필드명은 경로 예산 자체를 무력화합니다 — 무한한 키 공간은 <code>JSON</code> 타입 설정 문제가 아니라 스키마 설계 문제로 다루세요</li>
 <li>문서상 실질 상한은 <code>max_dynamic_paths=10000</code>입니다. 5만 필드 테스트도 dynamic은 10,000에 머물고 40,000이 shared로 갑니다</li>
 </ul>
-<h3>📂 파일 구조</h3>
+<h3 id="-파일-구조">📂 파일 구조</h3>
 <pre><code>json-stress-test/
 ├── README.md                   # 이 문서
 ├── 01_setup.sql                # Phase 1: max_dynamic_paths 스윕
@@ -301,12 +301,12 @@ clickhouse-client --queries-file 02_unique_merge_test.sql
 ├── 01_previous_tests.sql       # 01–03으로 분리되기 전의 원본 통합 스크립트
 └── progress_log.md             # 중간 측정치가 담긴 진행 로그
 </code></pre>
-<h3>🔍 관련 실습</h3>
+<h3 id="-관련-실습">🔍 관련 실습</h3>
 <ul>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases/25.11">local/releases/25.11</a> — Map 집계, 준정형 데이터의 타입 지정 대안</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/projection">workload/projection</a> — 단일 정렬 키로 커버되지 않는 읽기 패턴을 위한 프로젝션</li>
 </ul>
-<h3>📝 참고사항</h3>
+<h3 id="-참고사항">📝 참고사항</h3>
 <ul>
 <li>측정값은 ClickHouse Cloud 25.10.1.7113 기준이며 하드웨어에 따라 달라집니다 — 중요한 것은 <em>비율</em>입니다</li>
 <li><code>01_previous_tests.sql</code>은 이력 보존용입니다. <code>01</code>–<code>03</code>으로 분리되기 전의 단일 파일이며, 재실행하면 같은 테이블이 다시 생성됩니다</li>
@@ -315,9 +315,9 @@ clickhouse-client --queries-file 02_unique_merge_test.sql
 </ul>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p>
-<h2>License</h2>
+<h2 id="license">License</h2>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h2>라이선스</h2>
+<h2 id="라이선스">라이선스</h2>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 저장소 전체와 동일합니다.</p></div>
   <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/json-stress-test"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
   <nav class="pager"><a class="step prev" href="../../../labs/workload/async-insert-stress/index.html"><span class="dir"><span class="en">← Previous</span><span class="ko">← 이전</span></span><span class="what">ClickHouse Async Insert Stress Test</span></a><a class="step next" href="../../../labs/workload/kafka-partitioning-ingestion/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">Kafka Partitioning ↔ ClickHouse Sort-Key Alignment — a hands-on lab</span></a></nav>

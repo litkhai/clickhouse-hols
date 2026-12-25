@@ -36,24 +36,24 @@
     <span aria-hidden="true">/</span><code>local/releases/26.7</code>
     <span class="badge ok"><span class="en">verified on</span><span class="ko">검증</span> 26.7.38.18</span>
   </nav>
-  <div class="readme en"><h1>ClickHouse 26.7 New Features Lab</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-267-new-features-lab">ClickHouse 26.7 New Features Lab</h1>
 <hr />
 <p>A hands-on laboratory for learning and testing ClickHouse 26.7 new features. This directory focuses on verified and working features newly added in ClickHouse 26.7 (released 2026-07-22).</p>
-<h3>📋 Overview</h3>
+<h3 id="-overview">📋 Overview</h3>
 <p>ClickHouse 26.7 puts measurement and standard syntax front and centre: <code>EXPLAIN ANALYZE</code> runs a query and annotates every plan node with real rows, bytes, time share and parallelism; the ANSI <code>AT TIME ZONE</code> / <code>AT LOCAL</code> postfix operators land alongside <code>toTimeZone</code>; and aggregation gains <code>groupFormat</code> for serializing a group and the <code>-Tuple</code> combinator for element-wise aggregation over tuples.</p>
-<h3>🎯 Key Features</h3>
+<h3 id="-key-features">🎯 Key Features</h3>
 <ol>
 <li><strong><code>EXPLAIN ANALYZE</code></strong> — execute a query and read measured per-node counters</li>
 <li><strong><code>AT TIME ZONE</code> / <code>AT LOCAL</code></strong> — standard SQL postfix time zone operators</li>
 <li><strong><code>groupFormat</code> + <code>-Tuple</code> combinator</strong> — serialize a group with any output format; aggregate tuples element-wise</li>
 </ol>
-<h3>🚀 Quick Start</h3>
-<h4>Prerequisites</h4>
+<h3 id="-quick-start">🚀 Quick Start</h3>
+<h4 id="prerequisites">Prerequisites</h4>
 <ul>
 <li>macOS (with Docker Desktop)</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/oss-docker">oss-docker</a> environment</li>
 </ul>
-<h4>Setup and Run</h4>
+<h4 id="setup-and-run">Setup and Run</h4>
 <pre><code class="language-bash">cd local/releases/26.7
 ./00-setup.sh
 
@@ -61,8 +61,8 @@
 ./02-at-time-zone.sh
 ./03-groupformat-tuple.sh
 </code></pre>
-<h3>📚 Feature Details</h3>
-<h4>1. <code>EXPLAIN ANALYZE</code> (01-explain-analyze)</h4>
+<h3 id="-feature-details">📚 Feature Details</h3>
+<h4 id="1-explain-analyze-01-explain-analyze">1. <code>EXPLAIN ANALYZE</code> (01-explain-analyze)</h4>
 <p><strong>New Feature:</strong> <code>EXPLAIN ANALYZE &lt;query&gt;</code> executes the query and prints the plan with measured counters on every node: rows in → out with selectivity, bytes, time share, parallelism, join algorithm with separate build/probe timings, and index/granule pruning. A summary header splits total time into planning and execution and reports rows read and peak memory. (<a href="https://github.com/ClickHouse/ClickHouse/pull/106586">#106586</a>, <a href="https://github.com/ClickHouse/ClickHouse/pull/110668">#110668</a>)</p>
 <p><strong>Test Content:</strong>
 - A 2M-row fact table plus a small dimension table
@@ -87,7 +87,7 @@
 - Verifying that an index or ORDER BY key is actually being used
 - Teaching query-plan reading with real numbers attached</p>
 <hr />
-<h4>2. <code>AT TIME ZONE</code> / <code>AT LOCAL</code> (02-at-time-zone)</h4>
+<h4 id="2-at-time-zone--at-local-02-at-time-zone">2. <code>AT TIME ZONE</code> / <code>AT LOCAL</code> (02-at-time-zone)</h4>
 <p><strong>New Feature:</strong> the standard SQL postfix operators <code>&lt;datetime&gt; AT TIME ZONE '&lt;tz&gt;'</code> and <code>&lt;datetime&gt; AT LOCAL</code>. The first re-labels a value with the given time zone, the second uses the session's <code>session_timezone</code>. Both are equivalent to <code>toTimeZone()</code> and preserve <code>DateTime64</code> precision. (<a href="https://github.com/ClickHouse/ClickHouse/pull/106092">#106092</a>)</p>
 <p><strong>Test Content:</strong>
 - One UTC instant rendered in Seoul, Paris and New York
@@ -112,7 +112,7 @@
 - Correcting daily aggregates that silently used UTC day boundaries
 - Keeping storage in UTC while presenting local time</p>
 <hr />
-<h4>3. <code>groupFormat</code> + <code>-Tuple</code> Combinator (03-groupformat-tuple)</h4>
+<h4 id="3-groupformat---tuple-combinator-03-groupformat-tuple">3. <code>groupFormat</code> + <code>-Tuple</code> Combinator (03-groupformat-tuple)</h4>
 <p><strong>New Features:</strong>
 - <code>groupFormat('&lt;format&gt;')(cols...)</code> — an aggregate that serializes the rows of each group using any ClickHouse output format, returning a single value (<a href="https://github.com/ClickHouse/ClickHouse/pull/93201">#93201</a>)
 - <code>-Tuple</code> combinator — applies an aggregate element-wise to a <code>Tuple</code> argument, e.g. <code>sumTuple((a, b))</code> (<a href="https://github.com/ClickHouse/ClickHouse/pull/98190">#98190</a>)</p>
@@ -138,15 +138,15 @@
 - Aggregating coordinate or metric pairs (temp/humidity, lat/lon, min/max) in one pass
 - Compact reports over tuple-shaped measurements</p>
 <hr />
-<h3>🔧 Management</h3>
-<h4>ClickHouse Connection Info</h4>
+<h3 id="-management">🔧 Management</h3>
+<h4 id="clickhouse-connection-info">ClickHouse Connection Info</h4>
 <ul>
 <li><strong>Web UI</strong>: http://localhost:8123/play</li>
 <li><strong>HTTP API</strong>: http://localhost:8123</li>
 <li><strong>TCP</strong>: localhost:9000</li>
 <li><strong>User</strong>: default (no password)</li>
 </ul>
-<h4>Useful Commands</h4>
+<h4 id="useful-commands">Useful Commands</h4>
 <pre><code class="language-bash">cd ../../oss-docker
 ./status.sh
 ./client.sh 8123
@@ -154,7 +154,7 @@ docker logs clickhouse-26-7
 ./stop.sh
 ./stop.sh --cleanup
 </code></pre>
-<h3>📂 File Structure</h3>
+<h3 id="-file-structure">📂 File Structure</h3>
 <pre><code>26.7/
 ├── README.md                          # This document
 ├── 00-setup.sh                        # ClickHouse 26.7 installation script
@@ -165,7 +165,7 @@ docker logs clickhouse-26-7
 ├── 03-groupformat-tuple.sh            # groupFormat + -Tuple runner
 └── 03-groupformat-tuple.sql           # groupFormat + -Tuple SQL
 </code></pre>
-<h3>🆕 What's New in 26.7</h3>
+<h3 id="-whats-new-in-267">🆕 What's New in 26.7</h3>
 <ul>
 <li><strong><code>EXPLAIN ANALYZE</code></strong> for query performance examination (<a href="https://github.com/ClickHouse/ClickHouse/pull/106586">#106586</a>, <a href="https://github.com/ClickHouse/ClickHouse/pull/110668">#110668</a>)</li>
 <li><strong><code>WHERE</code> clauses in projection definitions</strong> (<a href="https://github.com/ClickHouse/ClickHouse/pull/102347">#102347</a>)</li>
@@ -193,14 +193,14 @@ docker logs clickhouse-26-7
 <li><strong>Web UI</strong>: query tabs (<a href="https://github.com/ClickHouse/ClickHouse/pull/107826">#107826</a>), per-column color coding (<a href="https://github.com/ClickHouse/ClickHouse/pull/108873">#108873</a>), built-in documentation search at <code>/docs</code> (<a href="https://github.com/ClickHouse/ClickHouse/pull/108345">#108345</a>)</li>
 <li><strong>Performance</strong>: primary key index analysis 5–26% faster, <code>arrayMin</code>/<code>arrayMax</code> ~1.3–1.5× faster, Delta codec decompression 1.5–5× faster, shared null maps for single-argument <code>Nullable</code> functions</li>
 </ul>
-<h3>🔍 Additional Resources</h3>
+<h3 id="-additional-resources">🔍 Additional Resources</h3>
 <ul>
 <li><strong>Changelog</strong>: <a href="https://clickhouse.com/docs/whats-new/changelog">ClickHouse 26.7</a></li>
 <li><strong>Release Presentation</strong>: <a href="https://presentations.clickhouse.com/2026-release-26.7/">ClickHouse 26.7</a></li>
 <li><strong><code>EXPLAIN</code> Reference</strong>: <a href="https://clickhouse.com/docs/sql-reference/statements/explain">docs.clickhouse.com/sql-reference/statements/explain</a></li>
 <li><strong>ClickHouse Documentation</strong>: <a href="https://clickhouse.com/docs">docs.clickhouse.com</a></li>
 </ul>
-<h3>📝 Notes</h3>
+<h3 id="-notes">📝 Notes</h3>
 <ul>
 <li>All features verified on ClickHouse 26.7.38.18</li>
 <li>Each script can be executed independently</li>
@@ -209,22 +209,22 @@ docker logs clickhouse-26-7
 <li><code>EXPLAIN ANALYZE</code> runs the query it is given; <code>01-explain-analyze.sql</code> therefore executes every example against the 2M-row table</li>
 <li><code>02-at-time-zone.sql</code> changes <code>session_timezone</code> and resets it to <code>UTC</code> at the end of the section</li>
 </ul>
-<h3>📄 License</h3>
+<h3 id="-license">📄 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — free to learn from and modify.</p>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p>
 <p>For questions, see the main <a href="https://github.com/litkhai/clickhouse-hols/blob/main/README.md">clickhouse-hols README</a>.</p>
 <hr /></div>
-  <div class="readme ko"><p>ClickHouse 26.7 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2026년 7월 22일 출시된 ClickHouse 26.7에서 검증된 작동 기능에 집중합니다.</p>
-<h3>📋 개요</h3>
+  <div class="readme ko" id="한국어"><p>ClickHouse 26.7 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2026년 7월 22일 출시된 ClickHouse 26.7에서 검증된 작동 기능에 집중합니다.</p>
+<h3 id="-개요">📋 개요</h3>
 <p>ClickHouse 26.7은 측정과 표준 구문을 앞세웁니다. <code>EXPLAIN ANALYZE</code>는 쿼리를 실제로 실행하고 모든 플랜 노드에 실제 행 수·바이트·시간 비중·병렬도를 붙여 출력합니다. ANSI <code>AT TIME ZONE</code> / <code>AT LOCAL</code> 후위 연산자가 <code>toTimeZone</code>과 함께 제공되고, 집계 쪽에는 그룹을 직렬화하는 <code>groupFormat</code>과 튜플을 원소별로 집계하는 <code>-Tuple</code> 조합자가 추가됩니다.</p>
-<h3>🎯 주요 기능</h3>
+<h3 id="-주요-기능">🎯 주요 기능</h3>
 <ol>
 <li><strong><code>EXPLAIN ANALYZE</code></strong> — 쿼리를 실행하고 노드별 실측 카운터 확인</li>
 <li><strong><code>AT TIME ZONE</code> / <code>AT LOCAL</code></strong> — 표준 SQL 후위 시간대 연산자</li>
 <li><strong><code>groupFormat</code> + <code>-Tuple</code> 조합자</strong> — 임의 출력 포맷으로 그룹 직렬화, 튜플 원소별 집계</li>
 </ol>
-<h3>🚀 빠른 시작</h3>
+<h3 id="-빠른-시작">🚀 빠른 시작</h3>
 <pre><code class="language-bash">cd local/releases/26.7
 ./00-setup.sh
 
@@ -232,8 +232,8 @@ docker logs clickhouse-26-7
 ./02-at-time-zone.sh
 ./03-groupformat-tuple.sh
 </code></pre>
-<h3>📚 기능 상세</h3>
-<h4>1. <code>EXPLAIN ANALYZE</code></h4>
+<h3 id="-기능-상세">📚 기능 상세</h3>
+<h4 id="1-explain-analyze">1. <code>EXPLAIN ANALYZE</code></h4>
 <p><code>EXPLAIN ANALYZE &lt;쿼리&gt;</code>는 쿼리를 실행한 뒤 모든 노드에 실측 카운터를 붙여 플랜을 출력합니다: 선택도가 포함된 입력→출력 행 수, 바이트, 시간 비중, 병렬도, build/probe 시간이 분리된 조인 알고리즘, 인덱스·granule 프루닝 정보입니다. 요약 헤더는 전체 시간을 계획(planning)과 실행(execution)으로 나누고 읽은 행 수와 최대 메모리를 보고합니다. (<a href="https://github.com/ClickHouse/ClickHouse/pull/106586">#106586</a>, <a href="https://github.com/ClickHouse/ClickHouse/pull/110668">#110668</a>)</p>
 <p><strong>테스트 내용:</strong>
 - 200만 행 팩트 테이블과 소형 디멘션 테이블
@@ -252,7 +252,7 @@ docker logs clickhouse-26-7
 - <code>ReadFromMergeTree</code>는 파트·granule·탐색 알고리즘을 보고하므로 키 활용 여부가 드러납니다
 - 조인 노드는 알고리즘(예: <code>SpillingHashJoin(HashJoin)</code>)을 명시하고 build/probe 시간을 분리하므로 잘못된 build 쪽을 즉시 알 수 있습니다
 - 시간 백분율은 실행 시간 기준이며, <code>parallelism</code>은 노드가 실제로 사용한 스레드 수를 보여줍니다</p>
-<h4>2. <code>AT TIME ZONE</code> / <code>AT LOCAL</code></h4>
+<h4 id="2-at-time-zone--at-local">2. <code>AT TIME ZONE</code> / <code>AT LOCAL</code></h4>
 <p>표준 SQL 후위 연산자 <code>&lt;datetime&gt; AT TIME ZONE '&lt;tz&gt;'</code>와 <code>&lt;datetime&gt; AT LOCAL</code>입니다. 전자는 지정한 시간대로 값을 재표기하고, 후자는 세션의 <code>session_timezone</code>을 사용합니다. 둘 다 <code>toTimeZone()</code>과 동등하며 <code>DateTime64</code> 정밀도를 유지합니다. (<a href="https://github.com/ClickHouse/ClickHouse/pull/106092">#106092</a>)</p>
 <p><strong>테스트 내용:</strong>
 - 하나의 UTC 시각을 서울·파리·뉴욕으로 표현
@@ -271,7 +271,7 @@ docker logs clickhouse-26-7
 - 초 미만 정밀도가 유지됩니다: <code>DateTime64(6, 'UTC')</code> → <code>DateTime64(6, 'Asia/Seoul')</code>
 - 원본 UTC 값으로 그룹화하면 늦은 저녁 이벤트가 잘못된 로컬 날짜에 집계됩니다 — <code>toDate()</code> 전에 변환하세요
 - 비교는 시각 기준으로 동작하므로 <code>WHERE ts AT TIME ZONE 'Asia/Seoul' &gt;= '...'</code>는 변환하지 않은 형태와 동일하게 필터링됩니다. 로컬 달력 기준 필터에는 <em>경계값</em>을 변환하세요</p>
-<h4>3. <code>groupFormat</code> + <code>-Tuple</code> 조합자</h4>
+<h4 id="3-groupformat---tuple-조합자">3. <code>groupFormat</code> + <code>-Tuple</code> 조합자</h4>
 <ul>
 <li><code>groupFormat('&lt;포맷&gt;')(컬럼...)</code> — 각 그룹의 행들을 임의의 ClickHouse 출력 포맷으로 직렬화해 하나의 값으로 반환하는 집계 함수 (<a href="https://github.com/ClickHouse/ClickHouse/pull/93201">#93201</a>)</li>
 <li><code>-Tuple</code> 조합자 — 집계를 <code>Tuple</code> 인자에 원소별로 적용, 예: <code>sumTuple((a, b))</code> (<a href="https://github.com/ClickHouse/ClickHouse/pull/98190">#98190</a>)</li>
@@ -292,7 +292,7 @@ docker logs clickhouse-26-7
 - <code>-Tuple</code>은 N개의 반복 집계를 한 번의 호출로 대체하고 같은 길이의 튜플을 반환합니다
 - 명명 튜플의 멤버는 집계 후에도 이름으로 접근할 수 있습니다
 - 조합자는 중첩됩니다 — <code>sumTupleIf</code>는 튜플 동작과 조건 동작을 함께 적용합니다</p>
-<h3>🆕 26.7의 새로운 기능</h3>
+<h3 id="-267의-새로운-기능">🆕 26.7의 새로운 기능</h3>
 <ul>
 <li><strong><code>EXPLAIN ANALYZE</code></strong> — 쿼리 성능 분석 (<a href="https://github.com/ClickHouse/ClickHouse/pull/106586">#106586</a>, <a href="https://github.com/ClickHouse/ClickHouse/pull/110668">#110668</a>)</li>
 <li><strong>프로젝션 정의의 <code>WHERE</code> 절</strong> (<a href="https://github.com/ClickHouse/ClickHouse/pull/102347">#102347</a>)</li>
@@ -320,13 +320,13 @@ docker logs clickhouse-26-7
 <li><strong>Web UI</strong>: 쿼리 탭 (<a href="https://github.com/ClickHouse/ClickHouse/pull/107826">#107826</a>), 컬럼별 색상 코딩 (<a href="https://github.com/ClickHouse/ClickHouse/pull/108873">#108873</a>), <code>/docs</code> 내장 문서 검색 (<a href="https://github.com/ClickHouse/ClickHouse/pull/108345">#108345</a>)</li>
 <li><strong>성능</strong>: 주 키 인덱스 분석 5–26% 향상, <code>arrayMin</code>/<code>arrayMax</code> 약 1.3–1.5배 향상, Delta 코덱 압축 해제 1.5–5배 향상, 단일 인자 <code>Nullable</code> 함수의 null map 공유</li>
 </ul>
-<h3>🔍 추가 자료</h3>
+<h3 id="-추가-자료">🔍 추가 자료</h3>
 <ul>
 <li><strong>Changelog</strong>: <a href="https://clickhouse.com/docs/whats-new/changelog">ClickHouse 26.7</a></li>
 <li><strong>Release Presentation</strong>: <a href="https://presentations.clickhouse.com/2026-release-26.7/">ClickHouse 26.7</a></li>
 <li><strong><code>EXPLAIN</code> 레퍼런스</strong>: <a href="https://clickhouse.com/docs/sql-reference/statements/explain">docs.clickhouse.com/sql-reference/statements/explain</a></li>
 </ul>
-<h3>📝 참고사항</h3>
+<h3 id="-참고사항">📝 참고사항</h3>
 <ul>
 <li>모든 기능은 ClickHouse 26.7.38.18에서 검증</li>
 <li>각 스크립트는 독립적으로 실행 가능</li>
@@ -335,7 +335,7 @@ docker logs clickhouse-26-7
 <li><code>EXPLAIN ANALYZE</code>는 대상 쿼리를 실제로 실행합니다 — <code>01-explain-analyze.sql</code>은 모든 예제를 200만 행 테이블에 대해 실행합니다</li>
 <li><code>02-at-time-zone.sql</code>은 <code>session_timezone</code>을 변경한 뒤 해당 섹션 끝에서 <code>UTC</code>로 되돌립니다</li>
 </ul>
-<h3>📄 라이선스</h3>
+<h3 id="-라이선스">📄 라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 자유롭게 학습하고 수정하세요.</p>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p></div>

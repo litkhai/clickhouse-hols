@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>usecase/file-index-mcp</code>
     
   </nav>
-  <div class="readme en"><h1>File index in ClickHouse, queried read-only by an AI through mcp-clickhouse</h1>
+  <div class="readme en" id="english"><h1 id="file-index-in-clickhouse-queried-read-only-by-an-ai-through-mcp-clickhouse">File index in ClickHouse, queried read-only by an AI through mcp-clickhouse</h1>
 <hr />
 <p>A batch job walks a file tree and writes one row per file (name, size, type, mtime, hash, optional
 text) into ClickHouse. An AI assistant answers questions about that tree through
@@ -53,7 +53,7 @@ Machine: Docker Desktop on macOS, 12 CPUs, 8 GB; the container was capped at 3 G
 containers were running at the same time, so timings are indicative only.
 The file tree is synthetic (<code>gen_tree.py</code>, seed 42): 21,033 files, 892.6 GB logical size in
 sparse files, 360 MB on disk. No real files were indexed.</p>
-<h3>Results</h3>
+<h3 id="results">Results</h3>
 <table>
 <thead>
 <tr>
@@ -144,7 +144,7 @@ one sent a <code>SELECT</code> with no <code>LIMIT</code> that <code>max_result_
 <p><code>images/</code> holds the <code>/play</code> screens taken after the run (admin user except 05): the two <code>ACCESS_DENIED</code>
 rows of step 01, rows read in step 07, the step 08 timeout and concurrency in <code>query_log</code>, the AI's
 queries around the refused <code>SELECT</code>, and <code>/play</code> refusing <code>ai_reader</code>.</p>
-<h3>Run it</h3>
+<h3 id="run-it">Run it</h3>
 <pre><code class="language-bash">./run.sh            # container, schema, users, tree, scans, controls, MCP probe, scale, row policy, cleanup → results/00..11
 ./ai_prompts.sh     # optional: 8 prompts through Claude Code + mcp-clickhouse → results/ai/
 ./run.sh down       # remove the container and work/
@@ -152,7 +152,7 @@ queries around the refused <code>SELECT</code>, and <code>/play</code> refusing 
 <p><code>run.sh</code> needs Docker, Python 3 and <a href="https://docs.astral.sh/uv/">uv</a>. Passwords are random per run and
 stay in <code>work/.lab.env</code> (gitignored). <code>ai_prompts.sh</code> uses your own Claude Code login; each prompt is
 capped with <code>--max-budget-usd</code> (default 0.50).</p>
-<h3>Files</h3>
+<h3 id="files">Files</h3>
 <table>
 <thead>
 <tr>
@@ -215,7 +215,7 @@ capped with <code>--max-budget-usd</code> (default 0.50).</p>
 </tr>
 </tbody>
 </table>
-<h3>Not covered</h3>
+<h3 id="not-covered">Not covered</h3>
 <ul>
 <li>ClickHouse Cloud, TLS, and any MCP client other than Claude Code in print mode.</li>
 <li>Real storage (NAS, SMB, cloud mounts), permissions errors while walking, or text extraction from PDF/Office files.</li>
@@ -225,7 +225,7 @@ capped with <code>--max-budget-usd</code> (default 0.50).</p>
 <li><code>claude mcp add</code> was not run (it writes to the user's Claude Code config); the runs pass the same server through <code>--mcp-config</code>.</li>
 </ul>
 <hr /></div>
-  <div class="readme ko"><p>배치 작업이 파일 트리를 돌며 파일마다 한 행(이름, 크기, 유형, 수정 시각, 해시, 선택적으로 본문)을
+  <div class="readme ko" id="한국어"><p>배치 작업이 파일 트리를 돌며 파일마다 한 행(이름, 크기, 유형, 수정 시각, 해시, 선택적으로 본문)을
 ClickHouse에 씁니다. AI 도우미는 <a href="https://github.com/ClickHouse/mcp-clickhouse">mcp-clickhouse</a>로
 뷰 하나만 읽을 수 있는 사용자로 접속해 그 트리에 대한 질문에 답합니다. 설계는 이 패턴의 흔한
 안내를 따릅니다: <code>(root, path)</code> 키의 <code>ReplacingMergeTree</code>, <code>FINAL</code>로 읽고 삭제 행을 숨기는 뷰, 전체
@@ -238,7 +238,7 @@ ClickHouse에 씁니다. AI 도우미는 <a href="https://github.com/ClickHouse/
 CPU 12개, 8 GB. 컨테이너는 3 GB로 제한했고 다른 실습의 컨테이너가 함께 돌고 있어 시간은 참고용입니다.
 파일 트리는 합성입니다(<code>gen_tree.py</code>, seed 42): 파일 21,033개, sparse 파일로 논리 크기 892.6 GB,
 디스크 사용 360 MB. 실제 파일은 색인하지 않았습니다.</p>
-<h3>결과</h3>
+<h3 id="결과">결과</h3>
 <table>
 <thead>
 <tr>
@@ -328,7 +328,7 @@ CPU 12개, 8 GB. 컨테이너는 3 GB로 제한했고 다른 실습의 컨테이
 <p><code>images/</code>에는 실행 뒤 찍은 <code>/play</code> 화면이 있습니다(05 말고는 관리자): 01단계의 <code>ACCESS_DENIED</code> 두 행,
 07단계의 읽은 행 수, 08단계 시간 제한·동시 실행의 <code>query_log</code>, 거부된 <code>SELECT</code> 앞뒤의 AI 쿼리,
 <code>ai_reader</code>를 거부하는 <code>/play</code>.</p>
-<h3>실행</h3>
+<h3 id="실행">실행</h3>
 <pre><code class="language-bash">./run.sh            # 컨테이너, 스키마, 사용자, 트리, 스캔, 대조, MCP 프로브, 규모, 행 정책, 정리 → results/00..11
 ./ai_prompts.sh     # 선택: Claude Code + mcp-clickhouse로 프롬프트 8개 → results/ai/
 ./run.sh down       # 컨테이너와 work/ 삭제
@@ -336,7 +336,7 @@ CPU 12개, 8 GB. 컨테이너는 3 GB로 제한했고 다른 실습의 컨테이
 <p><code>run.sh</code>에는 Docker, Python 3, <a href="https://docs.astral.sh/uv/">uv</a>가 필요합니다. 비밀번호는 실행마다 무작위로
 만들어 <code>work/.lab.env</code>(gitignore)에만 둡니다. <code>ai_prompts.sh</code>는 각자의 Claude Code 로그인을 쓰고, 프롬프트마다
 <code>--max-budget-usd</code>(기본 0.50)로 상한을 둡니다.</p>
-<h3>파일</h3>
+<h3 id="파일">파일</h3>
 <table>
 <thead>
 <tr>
@@ -399,7 +399,7 @@ CPU 12개, 8 GB. 컨테이너는 3 GB로 제한했고 다른 실습의 컨테이
 </tr>
 </tbody>
 </table>
-<h3>다루지 않은 것</h3>
+<h3 id="다루지-않은-것">다루지 않은 것</h3>
 <ul>
 <li>ClickHouse Cloud, TLS, Claude Code print 모드 외의 MCP 클라이언트.</li>
 <li>실제 스토리지(NAS, SMB, 클라우드 마운트), 순회 중 권한 오류, PDF·Office 본문 추출.</li>

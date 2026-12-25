@@ -36,24 +36,24 @@
     <span aria-hidden="true">/</span><code>local/releases/25.2</code>
     <span class="badge ok"><span class="en">verified on</span><span class="ko">검증</span> 25.2.2.39</span>
   </nav>
-  <div class="readme en"><h1>ClickHouse 25.2 New Features Lab</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-252-new-features-lab">ClickHouse 25.2 New Features Lab</h1>
 <hr />
 <p>A hands-on laboratory for learning and testing ClickHouse 25.2 new features. This directory focuses on verified and working features newly added in ClickHouse 25.2 (released 2025-02-27, with 12 new features, 15 performance optimizations and 72 bug fixes).</p>
-<h3>📋 Overview</h3>
+<h3 id="-overview">📋 Overview</h3>
 <p>ClickHouse 25.2 is a release about getting at data faster. Parquet files gain Bloom filters so an equality lookup can skip whole row groups. A backup no longer has to be restored before it can be read — the <code>Backup</code> database engine mounts it read-only. And two new formats interleave progress events with rows, which is what the web UI's live progress bar is built on.</p>
-<h3>🎯 Key Features</h3>
+<h3 id="-key-features">🎯 Key Features</h3>
 <ol>
 <li><strong>Parquet Bloom Filters</strong> — written by default, pushed down on read</li>
 <li><strong><code>Backup</code> Database Engine</strong> — query a backup without restoring it</li>
 <li><strong><code>stringCompare</code>, <code>initialQueryStartTime</code> and the Progress Formats</strong></li>
 </ol>
-<h3>🚀 Quick Start</h3>
-<h4>Prerequisites</h4>
+<h3 id="-quick-start">🚀 Quick Start</h3>
+<h4 id="prerequisites">Prerequisites</h4>
 <ul>
 <li>macOS (with Docker Desktop)</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/oss-docker">oss-docker</a> environment</li>
 </ul>
-<h4>Setup and Run</h4>
+<h4 id="setup-and-run">Setup and Run</h4>
 <pre><code class="language-bash">cd local/releases/25.2
 ./00-setup.sh
 
@@ -61,8 +61,8 @@
 ./02-backup-database-engine.sh
 ./03-functions-and-progress-formats.sh
 </code></pre>
-<h3>📚 Feature Details</h3>
-<h4>1. Parquet Bloom Filters (01-parquet-bloom-filters)</h4>
+<h3 id="-feature-details">📚 Feature Details</h3>
+<h4 id="1-parquet-bloom-filters-01-parquet-bloom-filters">1. Parquet Bloom Filters (01-parquet-bloom-filters)</h4>
 <p><strong>New Feature:</strong> ClickHouse writes Bloom filters into the Parquet files it produces (<code>output_format_parquet_write_bloom_filter</code>, on by default), and can consult them on read to skip row groups that cannot contain a value (<code>input_format_parquet_bloom_filter_push_down</code>, off by default).</p>
 <p><strong>Test Content:</strong>
 - A 1M-row source table with a unique key column
@@ -87,7 +87,7 @@
 - Data lake tables queried by a high-cardinality key
 - Deciding whether the filter overhead is worth it for a given column's cardinality</p>
 <hr />
-<h4>2. <code>Backup</code> Database Engine (02-backup-database-engine)</h4>
+<h4 id="2-backup-database-engine-02-backup-database-engine">2. <code>Backup</code> Database Engine (02-backup-database-engine)</h4>
 <p><strong>New Feature:</strong> <code>CREATE DATABASE &lt;name&gt; ENGINE = Backup('&lt;source_db&gt;', File('&lt;backup&gt;'))</code> attaches the tables inside a backup as a read-only database, instantly, with no restore step.</p>
 <p><strong>Test Content:</strong>
 - Two live tables, backed up with <code>BACKUP TABLE ... TO File(...)</code>
@@ -110,7 +110,7 @@
 - Auditing what a table looked like before an incident
 - Extracting a few rows from a backup instead of restoring all of it</p>
 <hr />
-<h4>3. <code>stringCompare</code>, <code>initialQueryStartTime</code> and the Progress Formats (03-functions-and-progress-formats)</h4>
+<h4 id="3-stringcompare-initialquerystarttime-and-the-progress-formats-03-functions-and-progress-formats">3. <code>stringCompare</code>, <code>initialQueryStartTime</code> and the Progress Formats (03-functions-and-progress-formats)</h4>
 <p><strong>New Features:</strong>
 - <code>stringCompare(a, b)</code> — three-way comparison returning <code>-1</code>, <code>0</code> or <code>1</code>
 - <code>initialQueryStartTime()</code> / <code>initial_query_start_time()</code> — start time of the initiating query
@@ -136,15 +136,15 @@
 - Correlating shards of one distributed request by start time
 - Sorting or diffing logic that needs a three-way comparator</p>
 <hr />
-<h3>🔧 Management</h3>
-<h4>ClickHouse Connection Info</h4>
+<h3 id="-management">🔧 Management</h3>
+<h4 id="clickhouse-connection-info">ClickHouse Connection Info</h4>
 <ul>
 <li><strong>Web UI</strong>: http://localhost:8123/play</li>
 <li><strong>HTTP API</strong>: http://localhost:8123</li>
 <li><strong>TCP</strong>: localhost:9000</li>
 <li><strong>User</strong>: default (no password)</li>
 </ul>
-<h4>Useful Commands</h4>
+<h4 id="useful-commands">Useful Commands</h4>
 <pre><code class="language-bash">cd ../../oss-docker
 ./status.sh
 ./client.sh 8123
@@ -152,7 +152,7 @@ docker logs clickhouse-25-2
 ./stop.sh
 ./stop.sh --cleanup
 </code></pre>
-<h3>📂 File Structure</h3>
+<h3 id="-file-structure">📂 File Structure</h3>
 <pre><code>25.2/
 ├── README.md                              # This document
 ├── 00-setup.sh                            # ClickHouse 25.2 installation script
@@ -163,7 +163,7 @@ docker logs clickhouse-25-2
 ├── 03-functions-and-progress-formats.sh   # Functions + progress formats runner
 └── 03-functions-and-progress-formats.sql  # Functions + progress formats SQL
 </code></pre>
-<h3>🆕 What's New in 25.2</h3>
+<h3 id="-whats-new-in-252">🆕 What's New in 25.2</h3>
 <ul>
 <li><strong>Parquet Bloom filters</strong> — written on output, pushed down on input</li>
 <li><strong><code>Backup</code> database engine</strong> — read-only attach of a backup</li>
@@ -176,13 +176,13 @@ docker logs clickhouse-25-2
 <li><strong>Enhanced Web UI</strong> — live progress bar and dynamic result table, built on the new formats</li>
 <li><strong>Faster parallel hash join</strong> — less thread contention in the build phase</li>
 </ul>
-<h3>🔍 Additional Resources</h3>
+<h3 id="-additional-resources">🔍 Additional Resources</h3>
 <ul>
 <li><strong>Release Blog</strong>: <a href="https://clickhouse.com/blog/clickhouse-release-25-02">ClickHouse Release 25.2</a></li>
 <li><strong>Changelog</strong>: <a href="https://clickhouse.com/docs/whats-new/changelog">docs.clickhouse.com/whats-new/changelog</a></li>
 <li><strong>ClickHouse Documentation</strong>: <a href="https://clickhouse.com/docs">docs.clickhouse.com</a></li>
 </ul>
-<h3>📝 Notes</h3>
+<h3 id="-notes">📝 Notes</h3>
 <ul>
 <li>All features verified on ClickHouse 25.2.2.39</li>
 <li>Each script can be executed independently</li>
@@ -191,22 +191,22 @@ docker logs clickhouse-25-2
 <li><code>01</code> leaves Parquet files in <code>user_files</code>; remove with <code>docker exec clickhouse-25-2 rm /var/lib/clickhouse/user_files/bloom_*.parquet</code></li>
 <li><code>02</code> writes a backup to <code>/var/lib/clickhouse/backups/snapshot_v1</code>, which its runner clears before each run</li>
 </ul>
-<h3>📄 License</h3>
+<h3 id="-license">📄 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — free to learn from and modify.</p>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p>
 <p>For questions, see the main <a href="https://github.com/litkhai/clickhouse-hols/blob/main/README.md">clickhouse-hols README</a>.</p>
 <hr /></div>
-  <div class="readme ko"><p>ClickHouse 25.2 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 2월 27일 출시된 ClickHouse 25.2에서 검증된 작동 기능에 집중합니다. 신기능 12건, 성능 최적화 15건, 버그 수정 72건을 포함합니다.</p>
-<h3>📋 개요</h3>
+  <div class="readme ko" id="한국어"><p>ClickHouse 25.2 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 2월 27일 출시된 ClickHouse 25.2에서 검증된 작동 기능에 집중합니다. 신기능 12건, 성능 최적화 15건, 버그 수정 72건을 포함합니다.</p>
+<h3 id="-개요">📋 개요</h3>
 <p>ClickHouse 25.2는 데이터에 더 빨리 닿는 것에 관한 릴리스입니다. Parquet 파일에 Bloom 필터가 실려 동등 조회가 행 그룹 전체를 건너뛸 수 있고, 백업은 복원 없이도 읽을 수 있습니다(<code>Backup</code> 데이터베이스 엔진이 읽기 전용으로 마운트). 그리고 행과 진행 이벤트를 섞어 내보내는 두 포맷이 추가됐는데, 웹 UI의 실시간 진행 표시줄이 이 위에 만들어졌습니다.</p>
-<h3>🎯 주요 기능</h3>
+<h3 id="-주요-기능">🎯 주요 기능</h3>
 <ol>
 <li><strong>Parquet Bloom 필터</strong> — 쓰기는 기본 활성, 읽기는 푸시다운</li>
 <li><strong><code>Backup</code> 데이터베이스 엔진</strong> — 복원 없이 백업 조회</li>
 <li><strong><code>stringCompare</code>, <code>initialQueryStartTime</code>, 진행 포맷</strong></li>
 </ol>
-<h3>🚀 빠른 시작</h3>
+<h3 id="-빠른-시작">🚀 빠른 시작</h3>
 <pre><code class="language-bash">cd local/releases/25.2
 ./00-setup.sh
 
@@ -214,8 +214,8 @@ docker logs clickhouse-25-2
 ./02-backup-database-engine.sh
 ./03-functions-and-progress-formats.sh
 </code></pre>
-<h3>📚 기능 상세</h3>
-<h4>1. Parquet Bloom 필터</h4>
+<h3 id="-기능-상세">📚 기능 상세</h3>
+<h4 id="1-parquet-bloom-필터">1. Parquet Bloom 필터</h4>
 <p>ClickHouse가 생성하는 Parquet 파일에 Bloom 필터를 기록하고(<code>output_format_parquet_write_bloom_filter</code>, 기본 켜짐), 읽을 때 이를 참조해 값이 있을 수 없는 행 그룹을 건너뜁니다(<code>input_format_parquet_bloom_filter_push_down</code>, 기본 꺼짐).</p>
 <p><strong>테스트 내용:</strong>
 - 고유 키 컬럼을 가진 100만 행 소스 테이블
@@ -235,7 +235,7 @@ docker logs clickhouse-25-2
 - Bloom 필터는 "이 정확한 값이 없는가?"만 답하므로 범위 조건과 <code>GROUP BY</code>에는 이득이 없습니다
 - 필터가 없는 파일에 푸시다운을 켜도 무해합니다 — 스캔으로 되돌아갑니다
 - 결과는 어느 쪽이든 동일합니다. 순수한 I/O 최적화입니다</p>
-<h4>2. <code>Backup</code> 데이터베이스 엔진</h4>
+<h4 id="2-backup-데이터베이스-엔진">2. <code>Backup</code> 데이터베이스 엔진</h4>
 <p><code>CREATE DATABASE &lt;이름&gt; ENGINE = Backup('&lt;원본DB&gt;', File('&lt;백업&gt;'))</code>은 백업 안의 테이블을 복원 단계 없이 즉시 읽기 전용 데이터베이스로 붙입니다.</p>
 <p><strong>테스트 내용:</strong>
 - 라이브 테이블 2개를 <code>BACKUP TABLE ... TO File(...)</code>로 백업
@@ -253,7 +253,7 @@ docker logs clickhouse-25-2
 - 붙인 데이터베이스는 일반 쿼리 대상이라 라이브 테이블과 조인됩니다 — "백업 이후 무엇이 바뀌었나"가 쿼리 한 번이 됩니다
 - 데이터베이스를 드롭해도 백업 파일은 그대로이며 다시 붙일 수 있습니다
 - 엔진은 구조상 읽기 전용입니다 — 스냅샷을 읽기 위한 것이지 스냅샷이 되기 위한 것이 아닙니다</p>
-<h4>3. <code>stringCompare</code>, <code>initialQueryStartTime</code>, 진행 포맷</h4>
+<h4 id="3-stringcompare-initialquerystarttime-진행-포맷">3. <code>stringCompare</code>, <code>initialQueryStartTime</code>, 진행 포맷</h4>
 <ul>
 <li><code>stringCompare(a, b)</code> — <code>-1</code>, <code>0</code>, <code>1</code>을 반환하는 3방향 비교</li>
 <li><code>initialQueryStartTime()</code> / <code>initial_query_start_time()</code> — 최초 쿼리의 시작 시각</li>
@@ -275,7 +275,7 @@ docker logs clickhouse-25-2
 - 진행 포맷은 <code>{"meta":...}</code> → <code>{"row":[...]}</code> → <code>{"progress":{...}}</code> 순으로 내보내며, 진행 이벤트에는 <code>read_rows</code>·<code>total_rows_to_read</code>·<code>elapsed_ns</code>가 담깁니다
 - 결과가 작으면 진행 이벤트가 마지막에 오고, 긴 스캔에서는 중간중간 도착합니다 — 이것이 포맷의 목적입니다
 - Strings 변형은 모든 값을 문자열로 렌더링해, 정밀도를 잃을 수 있는 JSON 소비자에게도 큰 정수를 정확히 전달합니다</p>
-<h3>🆕 25.2의 새로운 기능</h3>
+<h3 id="-252의-새로운-기능">🆕 25.2의 새로운 기능</h3>
 <ul>
 <li><strong>Parquet Bloom 필터</strong> — 출력 시 기록, 입력 시 푸시다운</li>
 <li><strong><code>Backup</code> 데이터베이스 엔진</strong> — 백업의 읽기 전용 연결</li>
@@ -288,12 +288,12 @@ docker logs clickhouse-25-2
 <li><strong>웹 UI 개선</strong> — 신규 포맷 기반 실시간 진행 표시줄과 동적 결과 테이블</li>
 <li><strong>병렬 해시 조인 속도 개선</strong> — build 단계의 스레드 경합 감소</li>
 </ul>
-<h3>🔍 추가 자료</h3>
+<h3 id="-추가-자료">🔍 추가 자료</h3>
 <ul>
 <li><strong>Release Blog</strong>: <a href="https://clickhouse.com/blog/clickhouse-release-25-02">ClickHouse Release 25.2</a></li>
 <li><strong>Changelog</strong>: <a href="https://clickhouse.com/docs/whats-new/changelog">docs.clickhouse.com/whats-new/changelog</a></li>
 </ul>
-<h3>📝 참고사항</h3>
+<h3 id="-참고사항">📝 참고사항</h3>
 <ul>
 <li>모든 기능은 ClickHouse 25.2.2.39에서 검증</li>
 <li>각 스크립트는 독립적으로 실행 가능</li>
@@ -302,7 +302,7 @@ docker logs clickhouse-25-2
 <li><code>01</code>은 <code>user_files</code>에 Parquet 파일을 남깁니다 — 정리: <code>docker exec clickhouse-25-2 rm /var/lib/clickhouse/user_files/bloom_*.parquet</code></li>
 <li><code>02</code>는 <code>/var/lib/clickhouse/backups/snapshot_v1</code>에 백업을 만들며, 실행 스크립트가 매번 먼저 지웁니다</li>
 </ul>
-<h3>📄 라이선스</h3>
+<h3 id="-라이선스">📄 라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 자유롭게 학습하고 수정하세요.</p>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p></div>

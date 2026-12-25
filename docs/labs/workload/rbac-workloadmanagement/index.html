@@ -36,14 +36,14 @@
     <span aria-hidden="true">/</span><code>workload/rbac-workloadmanagement</code>
     
   </nav>
-  <div class="readme en"><h1>ClickHouse RBAC &amp; Workload Management Lab</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-rbac--workload-management-lab">ClickHouse RBAC &amp; Workload Management Lab</h1>
 <hr />
 <blockquote>
 <p><strong>Related notes</strong> (Korean): <a href="https://clickhouse.litkhai.dev/articles/core-architecture/basic-tuning/">Basic Tuning 의 이해</a></p>
 </blockquote>
 <p><em>English translation of the Korean original, LLM-assisted (2026-10-06).</em></p>
 <p>A hands-on environment for practicing ClickHouse RBAC (Role-Based Access Control) and workload management.</p>
-<h3>📋 Lab Overview</h3>
+<h3 id="-lab-overview">📋 Lab Overview</h3>
 <p>In this lab you will learn:</p>
 <ol>
 <li>
@@ -60,7 +60,7 @@
    - Workload Scheduling (v25+)</p>
 </li>
 </ol>
-<h3>🗂️ File Structure</h3>
+<h3 id="️-file-structure">🗂️ File Structure</h3>
 <pre><code>rbac-workloadmanagement/
 ├── README.md                      # This file
 ├── rbac-blog-plan.md              # Detailed plan
@@ -85,14 +85,14 @@
 ├── connect-as.sh                  # Helper script to connect as a user
 └── test-as.sh                     # Privilege test script
 </code></pre>
-<h3>🚀 Getting Started</h3>
-<h4>Prerequisites</h4>
+<h3 id="-getting-started">🚀 Getting Started</h3>
+<h4 id="prerequisites">Prerequisites</h4>
 <ol>
 <li>A ClickHouse server (local or cloud)</li>
 <li>The <code>clickhouse-client</code> CLI tool</li>
 <li>An account with administrator privileges</li>
 </ol>
-<h4>Environment Variables (optional)</h4>
+<h4 id="environment-variables-optional">Environment Variables (optional)</h4>
 <pre><code class="language-bash"># When using ClickHouse Cloud
 export CH_HOST=&quot;your-host.clickhouse.cloud&quot;
 export CH_PORT=&quot;9440&quot;
@@ -103,8 +103,8 @@ export CH_HOST=&quot;localhost&quot;
 export CH_PORT=&quot;9000&quot;
 export CH_SECURE=&quot;&quot;
 </code></pre>
-<h3>📚 Lab Steps</h3>
-<h4>Step 1: Create the test environment</h4>
+<h3 id="-lab-steps">📚 Lab Steps</h3>
+<h4 id="step-1-create-the-test-environment">Step 1: Create the test environment</h4>
 <p>Connect with the administrator account and create the test database and tables.</p>
 <pre><code class="language-bash">clickhouse-client &lt; 01-setup.sql
 </code></pre>
@@ -112,7 +112,7 @@ export CH_SECURE=&quot;&quot;
 - The <code>rbac_demo</code> database
 - The <code>sales</code> table (sales data)
 - The <code>customers</code> table (customer data, including sensitive information)</p>
-<h4>Step 2: Create roles</h4>
+<h4 id="step-2-create-roles">Step 2: Create roles</h4>
 <p>Create four roles and grant each the appropriate privileges.</p>
 <pre><code class="language-bash">clickhouse-client &lt; 02-create-roles.sql
 </code></pre>
@@ -121,7 +121,7 @@ export CH_SECURE=&quot;&quot;
 - <code>rbac_demo_analyst</code> - Analyst (read + temporary tables)
 - <code>rbac_demo_engineer</code> - Data engineer (full privileges)
 - <code>rbac_demo_partner</code> - External partner (restricted read)</p>
-<h4>Step 3: Create users</h4>
+<h4 id="step-3-create-users">Step 3: Create users</h4>
 <p>Create a user for each role.</p>
 <pre><code class="language-bash">clickhouse-client &lt; 03-create-users.sql
 </code></pre>
@@ -130,15 +130,15 @@ export CH_SECURE=&quot;&quot;
 - <code>demo_analyst</code> (password: <code>AnalystPass456!</code>)
 - <code>demo_engineer</code> (password: <code>EngineerPass789!</code>)
 - <code>demo_partner</code> (password: <code>PartnerPass000!</code>)</p>
-<h4>Step 4: Set up the Row Policy</h4>
+<h4 id="step-4-set-up-the-row-policy">Step 4: Set up the Row Policy</h4>
 <p>Set up row-level security. The partner is restricted to seeing only APAC region data.</p>
 <pre><code class="language-bash">clickhouse-client &lt; 04-row-policies.sql
 </code></pre>
-<h4>Step 5: Set up column-level security</h4>
+<h4 id="step-5-set-up-column-level-security">Step 5: Set up column-level security</h4>
 <p>Restrict access to sensitive information (email, phone).</p>
 <pre><code class="language-bash">clickhouse-client &lt; 05-column-security.sql
 </code></pre>
-<h4>Step 6: Create Settings Profiles</h4>
+<h4 id="step-6-create-settings-profiles">Step 6: Create Settings Profiles</h4>
 <p>Set query resource limits.</p>
 <pre><code class="language-bash">clickhouse-client &lt; 06-settings-profiles.sql
 </code></pre>
@@ -147,20 +147,20 @@ export CH_SECURE=&quot;&quot;
 - Analyst: 10GB memory, 5 minutes execution, 4 threads
 - Engineer: 50GB memory, 1 hour execution, 16 threads
 - Partner: 2GB memory, 30 seconds execution, 2 threads</p>
-<h4>Step 7: Create Quotas</h4>
+<h4 id="step-7-create-quotas">Step 7: Create Quotas</h4>
 <p>Set time-based usage limits.</p>
 <pre><code class="language-bash">clickhouse-client &lt; 07-quotas.sql
 </code></pre>
-<h4>Step 8: Workload Scheduling (ClickHouse 25+)</h4>
+<h4 id="step-8-workload-scheduling-clickhouse-25">Step 8: Workload Scheduling (ClickHouse 25+)</h4>
 <p>Set up workload scheduling. (Requires ClickHouse 25.4 or later)</p>
 <pre><code class="language-bash">clickhouse-client &lt; 08-workload-scheduling.sql
 </code></pre>
-<h4>Step 9: Monitoring</h4>
+<h4 id="step-9-monitoring">Step 9: Monitoring</h4>
 <p>Review and monitor what has been configured.</p>
 <pre><code class="language-bash">clickhouse-client &lt; 09-monitoring.sql
 </code></pre>
-<h3>🔧 User Connection Tools</h3>
-<h4>connect-as.sh - Interactive connection</h4>
+<h3 id="-user-connection-tools">🔧 User Connection Tools</h3>
+<h4 id="connect-assh---interactive-connection">connect-as.sh - Interactive connection</h4>
 <p>Connect to ClickHouse as a specific user.</p>
 <pre><code class="language-bash"># Connect as analyst
 ./connect-as.sh analyst
@@ -174,19 +174,19 @@ export CH_SECURE=&quot;&quot;
 # Connect as partner
 ./connect-as.sh partner
 </code></pre>
-<h4>Running queries directly</h4>
+<h4 id="running-queries-directly">Running queries directly</h4>
 <pre><code class="language-bash"># Run a single query
 ./connect-as.sh analyst &quot;SELECT count() FROM rbac_demo.sales&quot;
 
 # Check a setting
 ./connect-as.sh analyst &quot;SELECT getSetting('max_memory_usage')&quot;
 </code></pre>
-<h4>test-as.sh - Privilege test</h4>
+<h4 id="test-assh---privilege-test">test-as.sh - Privilege test</h4>
 <p>Automatically tests the privileges of every user.</p>
 <pre><code class="language-bash">./test-as.sh
 </code></pre>
-<h3>🧪 Test Scenarios</h3>
-<h4>1. Row Policy test</h4>
+<h3 id="-test-scenarios">🧪 Test Scenarios</h3>
+<h4 id="1-row-policy-test">1. Row Policy test</h4>
 <p><strong>Connect as demo_partner:</strong></p>
 <pre><code class="language-sql">-- Only APAC data is visible (3 rows)
 SELECT region, count() FROM rbac_demo.sales GROUP BY region;
@@ -195,7 +195,7 @@ SELECT region, count() FROM rbac_demo.sales GROUP BY region;
 <pre><code class="language-sql">-- Data for all regions is visible (8 rows)
 SELECT region, count() FROM rbac_demo.sales GROUP BY region;
 </code></pre>
-<h4>2. Column Security test</h4>
+<h4 id="2-column-security-test">2. Column Security test</h4>
 <p><strong>Connect as demo_analyst:</strong></p>
 <pre><code class="language-sql">-- ✗ Error (no privilege on email, phone)
 SELECT * FROM rbac_demo.customers;
@@ -210,7 +210,7 @@ SELECT email FROM rbac_demo.customers;
 <pre><code class="language-sql">-- ✓ Succeeds (all columns accessible)
 SELECT * FROM rbac_demo.customers;
 </code></pre>
-<h4>3. Settings Profile test</h4>
+<h4 id="3-settings-profile-test">3. Settings Profile test</h4>
 <p><strong>Connect as demo_analyst:</strong></p>
 <pre><code class="language-sql">-- Check current settings
 SELECT getSetting('max_memory_usage');  -- 10000000000 (10GB)
@@ -222,7 +222,7 @@ SELECT sleep(1) FROM numbers(400);
 -- readonly test (error)
 INSERT INTO rbac_demo.sales VALUES (999, 'TEST', 'Test', 0, today(), 0);
 </code></pre>
-<h4>4. Quota test</h4>
+<h4 id="4-quota-test">4. Quota test</h4>
 <p><strong>Connect as demo_analyst:</strong></p>
 <pre><code class="language-sql">-- Check current Quota usage
 SELECT * FROM system.quota_usage;
@@ -231,7 +231,7 @@ SELECT * FROM system.quota_usage;
 SELECT count() FROM rbac_demo.sales;  -- Run several times
 SELECT * FROM system.quota_usage;  -- Confirm the queries count increases
 </code></pre>
-<h4>5. Workload Scheduling test</h4>
+<h4 id="5-workload-scheduling-test">5. Workload Scheduling test</h4>
 <p><strong>Run queries with different workloads:</strong></p>
 <pre><code class="language-sql">-- High priority (analytics)
 SELECT count() FROM rbac_demo.sales
@@ -244,8 +244,8 @@ SETTINGS workload = 'demo_adhoc';
 -- Check scheduler state
 SELECT * FROM system.scheduler ORDER BY path;
 </code></pre>
-<h3>📊 Monitoring Queries</h3>
-<h4>Per-user query statistics (last hour)</h4>
+<h3 id="-monitoring-queries">📊 Monitoring Queries</h3>
+<h4 id="per-user-query-statistics-last-hour">Per-user query statistics (last hour)</h4>
 <pre><code class="language-sql">SELECT
     user,
     count() as query_count,
@@ -257,7 +257,7 @@ WHERE event_time &gt; now() - INTERVAL 1 HOUR
   AND user LIKE 'demo_%'
 GROUP BY user;
 </code></pre>
-<h4>Currently running queries</h4>
+<h4 id="currently-running-queries">Currently running queries</h4>
 <pre><code class="language-sql">SELECT
     query_id,
     user,
@@ -267,7 +267,7 @@ GROUP BY user;
 FROM system.processes
 WHERE user LIKE 'demo_%';
 </code></pre>
-<h4>Check Quota usage</h4>
+<h4 id="check-quota-usage">Check Quota usage</h4>
 <pre><code class="language-sql">SELECT
     quota_name,
     queries,
@@ -279,7 +279,7 @@ WHERE user LIKE 'demo_%';
 FROM system.quota_usage
 WHERE quota_name LIKE 'demo_%';
 </code></pre>
-<h3>🧹 Cleanup</h3>
+<h3 id="-cleanup">🧹 Cleanup</h3>
 <p>When the lab is over, clean up all resources.</p>
 <pre><code class="language-bash">clickhouse-client &lt; 99-cleanup.sql
 </code></pre>
@@ -292,15 +292,15 @@ WHERE quota_name LIKE 'demo_%';
 - Workloads
 - Resources
 - Database (rbac_demo)</p>
-<h3>📖 References</h3>
-<h4>Official Documentation</h4>
+<h3 id="-references">📖 References</h3>
+<h4 id="official-documentation">Official Documentation</h4>
 <ul>
 <li><a href="https://clickhouse.com/docs/operations/access-rights">ClickHouse Access Rights</a></li>
 <li><a href="https://clickhouse.com/docs/operations/settings/settings-profiles">Settings Profiles</a></li>
 <li><a href="https://clickhouse.com/docs/operations/quotas">Quotas</a></li>
 <li><a href="https://clickhouse.com/docs/operations/workload-scheduling">Workload Scheduling</a></li>
 </ul>
-<h4>System Tables</h4>
+<h4 id="system-tables">System Tables</h4>
 <ul>
 <li><code>system.users</code> - User list</li>
 <li><code>system.roles</code> - Role list</li>
@@ -313,8 +313,8 @@ WHERE quota_name LIKE 'demo_%';
 <li><code>system.scheduler</code> - Scheduler state</li>
 <li><code>system.query_log</code> - Query log</li>
 </ul>
-<h3>💡 Best Practices</h3>
-<h4>RBAC</h4>
+<h3 id="-best-practices">💡 Best Practices</h3>
+<h4 id="rbac">RBAC</h4>
 <ol>
 <li><strong>Principle of least privilege</strong>: Grant only the minimum privileges needed</li>
 <li><strong>Role-based management</strong>: Use Roles instead of granting privileges directly to users</li>
@@ -322,43 +322,43 @@ WHERE quota_name LIKE 'demo_%';
 <li><strong>Regular audits</strong>: Review privileges quarterly and remove unnecessary ones</li>
 <li><strong>Use Row Policy</strong>: Apply row-level security to sensitive data</li>
 </ol>
-<h4>Workload Management</h4>
+<h4 id="workload-management">Workload Management</h4>
 <ol>
 <li><strong>Tiered profiles</strong>: Design profiles to fit real-time / interactive / batch jobs</li>
 <li><strong>Dual limits</strong>: Apply hourly and daily Quotas together</li>
 <li><strong>Workload separation</strong>: Separate jobs with different priorities into separate workloads</li>
 <li><strong>Monitoring</strong>: Check resource usage periodically</li>
 </ol>
-<h3>❗ Cautions</h3>
+<h3 id="-cautions">❗ Cautions</h3>
 <ol>
 <li><strong>Password security</strong>: Do not use the lab passwords in production</li>
 <li><strong>HOST restriction</strong>: In production, always restrict to specific IPs</li>
 <li><strong>Workload Scheduling</strong>: Available only on ClickHouse 25.4 or later</li>
 <li><strong>Cleanup script</strong>: 99-cleanup.sql deletes all data, so be careful</li>
 </ol>
-<h3>🆘 Troubleshooting</h3>
-<h4>"Access Denied" error</h4>
+<h3 id="-troubleshooting">🆘 Troubleshooting</h3>
+<h4 id="access-denied-error">"Access Denied" error</h4>
 <pre><code class="language-sql">-- Check privileges
 SHOW GRANTS FOR demo_analyst;
 SELECT * FROM system.grants WHERE user_name = 'demo_analyst';
 </code></pre>
-<h4>Queries are slow (Profile/Quota limits)</h4>
+<h4 id="queries-are-slow-profilequota-limits">Queries are slow (Profile/Quota limits)</h4>
 <pre><code class="language-sql">-- Check current settings
 SELECT name, value FROM system.settings WHERE changed = 1;
 SELECT * FROM system.quota_usage;
 </code></pre>
-<h4>Row Policy is not applied</h4>
+<h4 id="row-policy-is-not-applied">Row Policy is not applied</h4>
 <pre><code class="language-sql">-- Check Row Policy
 SELECT * FROM system.row_policies WHERE table = 'sales';
 </code></pre>
-<h3>📝 License</h3>
+<h3 id="-license">📝 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
 <hr /></div>
-  <div class="readme ko"><blockquote>
+  <div class="readme ko" id="한국어"><blockquote>
 <p><strong>관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/core-architecture/basic-tuning/">Basic Tuning 의 이해</a></p>
 </blockquote>
 <p>ClickHouse의 RBAC(Role-Based Access Control)와 워크로드 매니지먼트를 실습하는 환경입니다.</p>
-<h3>📋 실습 개요</h3>
+<h3 id="-실습-개요">📋 실습 개요</h3>
 <p>이 실습에서는 다음을 배울 수 있습니다:</p>
 <ol>
 <li>
@@ -375,7 +375,7 @@ SELECT * FROM system.row_policies WHERE table = 'sales';
    - Workload Scheduling (워크로드 스케줄링, v25+)</p>
 </li>
 </ol>
-<h3>🗂️ 파일 구조</h3>
+<h3 id="️-파일-구조">🗂️ 파일 구조</h3>
 <pre><code>rbac-workloadmanagement/
 ├── README.md                      # 이 파일
 ├── rbac-blog-plan.md              # 상세 계획서
@@ -400,14 +400,14 @@ SELECT * FROM system.row_policies WHERE table = 'sales';
 ├── connect-as.sh                  # 사용자 접속 헬퍼 스크립트
 └── test-as.sh                     # 권한 테스트 스크립트
 </code></pre>
-<h3>🚀 시작하기</h3>
-<h4>사전 준비</h4>
+<h3 id="-시작하기">🚀 시작하기</h3>
+<h4 id="사전-준비">사전 준비</h4>
 <ol>
 <li>ClickHouse 서버 (로컬 또는 클라우드)</li>
 <li><code>clickhouse-client</code> CLI 도구</li>
 <li>관리자 권한을 가진 계정</li>
 </ol>
-<h4>환경 변수 설정 (선택사항)</h4>
+<h4 id="환경-변수-설정-선택사항">환경 변수 설정 (선택사항)</h4>
 <pre><code class="language-bash"># ClickHouse Cloud를 사용하는 경우
 export CH_HOST=&quot;your-host.clickhouse.cloud&quot;
 export CH_PORT=&quot;9440&quot;
@@ -418,8 +418,8 @@ export CH_HOST=&quot;localhost&quot;
 export CH_PORT=&quot;9000&quot;
 export CH_SECURE=&quot;&quot;
 </code></pre>
-<h3>📚 실습 단계</h3>
-<h4>Step 1: 테스트 환경 생성</h4>
+<h3 id="-실습-단계">📚 실습 단계</h3>
+<h4 id="step-1-테스트-환경-생성">Step 1: 테스트 환경 생성</h4>
 <p>관리자 계정으로 접속하여 테스트 데이터베이스와 테이블을 생성합니다.</p>
 <pre><code class="language-bash">clickhouse-client &lt; 01-setup.sql
 </code></pre>
@@ -427,7 +427,7 @@ export CH_SECURE=&quot;&quot;
 - <code>rbac_demo</code> 데이터베이스
 - <code>sales</code> 테이블 (판매 데이터)
 - <code>customers</code> 테이블 (고객 데이터, 민감 정보 포함)</p>
-<h4>Step 2: 역할(Role) 생성</h4>
+<h4 id="step-2-역할role-생성">Step 2: 역할(Role) 생성</h4>
 <p>4가지 역할을 생성하고 각각에 적절한 권한을 부여합니다.</p>
 <pre><code class="language-bash">clickhouse-client &lt; 02-create-roles.sql
 </code></pre>
@@ -436,7 +436,7 @@ export CH_SECURE=&quot;&quot;
 - <code>rbac_demo_analyst</code> - 분석가 (읽기 + 임시 테이블)
 - <code>rbac_demo_engineer</code> - 데이터 엔지니어 (전체 권한)
 - <code>rbac_demo_partner</code> - 외부 파트너 (제한된 읽기)</p>
-<h4>Step 3: 사용자(User) 생성</h4>
+<h4 id="step-3-사용자user-생성">Step 3: 사용자(User) 생성</h4>
 <p>각 역할에 맞는 사용자를 생성합니다.</p>
 <pre><code class="language-bash">clickhouse-client &lt; 03-create-users.sql
 </code></pre>
@@ -445,15 +445,15 @@ export CH_SECURE=&quot;&quot;
 - <code>demo_analyst</code> (비밀번호: <code>AnalystPass456!</code>)
 - <code>demo_engineer</code> (비밀번호: <code>EngineerPass789!</code>)
 - <code>demo_partner</code> (비밀번호: <code>PartnerPass000!</code>)</p>
-<h4>Step 4: Row Policy 설정</h4>
+<h4 id="step-4-row-policy-설정">Step 4: Row Policy 설정</h4>
 <p>행 수준 보안을 설정합니다. 파트너는 APAC 지역 데이터만 볼 수 있도록 제한됩니다.</p>
 <pre><code class="language-bash">clickhouse-client &lt; 04-row-policies.sql
 </code></pre>
-<h4>Step 5: 컬럼 수준 보안 설정</h4>
+<h4 id="step-5-컬럼-수준-보안-설정">Step 5: 컬럼 수준 보안 설정</h4>
 <p>민감한 정보(email, phone)에 대한 접근을 제한합니다.</p>
 <pre><code class="language-bash">clickhouse-client &lt; 05-column-security.sql
 </code></pre>
-<h4>Step 6: Settings Profile 생성</h4>
+<h4 id="step-6-settings-profile-생성">Step 6: Settings Profile 생성</h4>
 <p>쿼리 리소스 제한을 설정합니다.</p>
 <pre><code class="language-bash">clickhouse-client &lt; 06-settings-profiles.sql
 </code></pre>
@@ -462,20 +462,20 @@ export CH_SECURE=&quot;&quot;
 - Analyst: 10GB 메모리, 5분 실행, 4 스레드
 - Engineer: 50GB 메모리, 1시간 실행, 16 스레드
 - Partner: 2GB 메모리, 30초 실행, 2 스레드</p>
-<h4>Step 7: Quota 생성</h4>
+<h4 id="step-7-quota-생성">Step 7: Quota 생성</h4>
 <p>시간 기반 사용량 제한을 설정합니다.</p>
 <pre><code class="language-bash">clickhouse-client &lt; 07-quotas.sql
 </code></pre>
-<h4>Step 8: Workload Scheduling (ClickHouse 25+)</h4>
+<h4 id="step-8-workload-scheduling-clickhouse-25-1">Step 8: Workload Scheduling (ClickHouse 25+)</h4>
 <p>워크로드 스케줄링을 설정합니다. (ClickHouse 25.4 이상 필요)</p>
 <pre><code class="language-bash">clickhouse-client &lt; 08-workload-scheduling.sql
 </code></pre>
-<h4>Step 9: 모니터링</h4>
+<h4 id="step-9-모니터링">Step 9: 모니터링</h4>
 <p>설정된 내용을 확인하고 모니터링합니다.</p>
 <pre><code class="language-bash">clickhouse-client &lt; 09-monitoring.sql
 </code></pre>
-<h3>🔧 사용자 접속 도구</h3>
-<h4>connect-as.sh - 대화형 접속</h4>
+<h3 id="-사용자-접속-도구">🔧 사용자 접속 도구</h3>
+<h4 id="connect-assh---대화형-접속">connect-as.sh - 대화형 접속</h4>
 <p>특정 사용자로 ClickHouse에 접속합니다.</p>
 <pre><code class="language-bash"># 분석가로 접속
 ./connect-as.sh analyst
@@ -489,19 +489,19 @@ export CH_SECURE=&quot;&quot;
 # 파트너로 접속
 ./connect-as.sh partner
 </code></pre>
-<h4>쿼리 직접 실행</h4>
+<h4 id="쿼리-직접-실행">쿼리 직접 실행</h4>
 <pre><code class="language-bash"># 단일 쿼리 실행
 ./connect-as.sh analyst &quot;SELECT count() FROM rbac_demo.sales&quot;
 
 # 설정 확인
 ./connect-as.sh analyst &quot;SELECT getSetting('max_memory_usage')&quot;
 </code></pre>
-<h4>test-as.sh - 권한 테스트</h4>
+<h4 id="test-assh---권한-테스트">test-as.sh - 권한 테스트</h4>
 <p>모든 사용자의 권한을 자동으로 테스트합니다.</p>
 <pre><code class="language-bash">./test-as.sh
 </code></pre>
-<h3>🧪 테스트 시나리오</h3>
-<h4>1. Row Policy 테스트</h4>
+<h3 id="-테스트-시나리오">🧪 테스트 시나리오</h3>
+<h4 id="1-row-policy-테스트">1. Row Policy 테스트</h4>
 <p><strong>demo_partner로 접속:</strong></p>
 <pre><code class="language-sql">-- APAC 데이터만 보임 (3개 행)
 SELECT region, count() FROM rbac_demo.sales GROUP BY region;
@@ -510,7 +510,7 @@ SELECT region, count() FROM rbac_demo.sales GROUP BY region;
 <pre><code class="language-sql">-- 모든 지역 데이터 보임 (8개 행)
 SELECT region, count() FROM rbac_demo.sales GROUP BY region;
 </code></pre>
-<h4>2. Column Security 테스트</h4>
+<h4 id="2-column-security-테스트">2. Column Security 테스트</h4>
 <p><strong>demo_analyst로 접속:</strong></p>
 <pre><code class="language-sql">-- ✗ 에러 발생 (email, phone 권한 없음)
 SELECT * FROM rbac_demo.customers;
@@ -525,7 +525,7 @@ SELECT email FROM rbac_demo.customers;
 <pre><code class="language-sql">-- ✓ 성공 (모든 컬럼 접근 가능)
 SELECT * FROM rbac_demo.customers;
 </code></pre>
-<h4>3. Settings Profile 테스트</h4>
+<h4 id="3-settings-profile-테스트">3. Settings Profile 테스트</h4>
 <p><strong>demo_analyst로 접속:</strong></p>
 <pre><code class="language-sql">-- 현재 설정 확인
 SELECT getSetting('max_memory_usage');  -- 10000000000 (10GB)
@@ -537,7 +537,7 @@ SELECT sleep(1) FROM numbers(400);
 -- readonly 테스트 (에러 발생)
 INSERT INTO rbac_demo.sales VALUES (999, 'TEST', 'Test', 0, today(), 0);
 </code></pre>
-<h4>4. Quota 테스트</h4>
+<h4 id="4-quota-테스트">4. Quota 테스트</h4>
 <p><strong>demo_analyst로 접속:</strong></p>
 <pre><code class="language-sql">-- 현재 Quota 사용량 확인
 SELECT * FROM system.quota_usage;
@@ -546,7 +546,7 @@ SELECT * FROM system.quota_usage;
 SELECT count() FROM rbac_demo.sales;  -- 여러 번 실행
 SELECT * FROM system.quota_usage;  -- queries 카운트 증가 확인
 </code></pre>
-<h4>5. Workload Scheduling 테스트</h4>
+<h4 id="5-workload-scheduling-테스트">5. Workload Scheduling 테스트</h4>
 <p><strong>서로 다른 워크로드로 쿼리 실행:</strong></p>
 <pre><code class="language-sql">-- 높은 우선순위 (analytics)
 SELECT count() FROM rbac_demo.sales
@@ -559,8 +559,8 @@ SETTINGS workload = 'demo_adhoc';
 -- 스케줄러 상태 확인
 SELECT * FROM system.scheduler ORDER BY path;
 </code></pre>
-<h3>📊 모니터링 쿼리</h3>
-<h4>사용자별 쿼리 통계 (최근 1시간)</h4>
+<h3 id="-모니터링-쿼리">📊 모니터링 쿼리</h3>
+<h4 id="사용자별-쿼리-통계-최근-1시간">사용자별 쿼리 통계 (최근 1시간)</h4>
 <pre><code class="language-sql">SELECT
     user,
     count() as query_count,
@@ -572,7 +572,7 @@ WHERE event_time &gt; now() - INTERVAL 1 HOUR
   AND user LIKE 'demo_%'
 GROUP BY user;
 </code></pre>
-<h4>현재 실행 중인 쿼리</h4>
+<h4 id="현재-실행-중인-쿼리">현재 실행 중인 쿼리</h4>
 <pre><code class="language-sql">SELECT
     query_id,
     user,
@@ -582,7 +582,7 @@ GROUP BY user;
 FROM system.processes
 WHERE user LIKE 'demo_%';
 </code></pre>
-<h4>Quota 사용량 확인</h4>
+<h4 id="quota-사용량-확인">Quota 사용량 확인</h4>
 <pre><code class="language-sql">SELECT
     quota_name,
     queries,
@@ -594,7 +594,7 @@ WHERE user LIKE 'demo_%';
 FROM system.quota_usage
 WHERE quota_name LIKE 'demo_%';
 </code></pre>
-<h3>🧹 정리</h3>
+<h3 id="-정리">🧹 정리</h3>
 <p>실습이 끝나면 모든 리소스를 정리합니다.</p>
 <pre><code class="language-bash">clickhouse-client &lt; 99-cleanup.sql
 </code></pre>
@@ -607,15 +607,15 @@ WHERE quota_name LIKE 'demo_%';
 - Workloads
 - Resources
 - Database (rbac_demo)</p>
-<h3>📖 참고 자료</h3>
-<h4>공식 문서</h4>
+<h3 id="-참고-자료">📖 참고 자료</h3>
+<h4 id="공식-문서">공식 문서</h4>
 <ul>
 <li><a href="https://clickhouse.com/docs/operations/access-rights">ClickHouse Access Rights</a></li>
 <li><a href="https://clickhouse.com/docs/operations/settings/settings-profiles">Settings Profiles</a></li>
 <li><a href="https://clickhouse.com/docs/operations/quotas">Quotas</a></li>
 <li><a href="https://clickhouse.com/docs/operations/workload-scheduling">Workload Scheduling</a></li>
 </ul>
-<h4>시스템 테이블</h4>
+<h4 id="시스템-테이블">시스템 테이블</h4>
 <ul>
 <li><code>system.users</code> - 사용자 목록</li>
 <li><code>system.roles</code> - 역할 목록</li>
@@ -628,8 +628,8 @@ WHERE quota_name LIKE 'demo_%';
 <li><code>system.scheduler</code> - 스케줄러 상태</li>
 <li><code>system.query_log</code> - 쿼리 로그</li>
 </ul>
-<h3>💡 Best Practices</h3>
-<h4>RBAC</h4>
+<h3 id="-best-practices-1">💡 Best Practices</h3>
+<h4 id="rbac-1">RBAC</h4>
 <ol>
 <li><strong>최소 권한 원칙</strong>: 필요한 최소한의 권한만 부여</li>
 <li><strong>Role 기반 관리</strong>: 사용자에게 직접 권한 부여 대신 Role 사용</li>
@@ -637,36 +637,36 @@ WHERE quota_name LIKE 'demo_%';
 <li><strong>정기 감사</strong>: 분기별 권한 리뷰 및 불필요한 권한 제거</li>
 <li><strong>Row Policy 활용</strong>: 민감 데이터는 행 수준 보안 적용</li>
 </ol>
-<h4>Workload Management</h4>
+<h4 id="workload-management-1">Workload Management</h4>
 <ol>
 <li><strong>티어별 프로필</strong>: 실시간/대화형/배치 작업에 맞는 프로필 설계</li>
 <li><strong>이중 제한</strong>: 시간당 + 일당 Quota 동시 적용</li>
 <li><strong>워크로드 분리</strong>: 우선순위가 다른 작업은 별도 워크로드로 분리</li>
 <li><strong>모니터링</strong>: 주기적으로 리소스 사용량 확인</li>
 </ol>
-<h3>❗ 주의사항</h3>
+<h3 id="-주의사항">❗ 주의사항</h3>
 <ol>
 <li><strong>비밀번호 보안</strong>: 실습용 비밀번호를 프로덕션에 사용하지 마세요</li>
 <li><strong>HOST 제한</strong>: 프로덕션 환경에서는 반드시 특정 IP로 제한</li>
 <li><strong>Workload Scheduling</strong>: ClickHouse 25.4 이상에서만 사용 가능</li>
 <li><strong>정리 스크립트</strong>: 99-cleanup.sql은 모든 데이터를 삭제하므로 주의</li>
 </ol>
-<h3>🆘 트러블슈팅</h3>
-<h4>"Access Denied" 에러</h4>
+<h3 id="-트러블슈팅">🆘 트러블슈팅</h3>
+<h4 id="access-denied-에러">"Access Denied" 에러</h4>
 <pre><code class="language-sql">-- 권한 확인
 SHOW GRANTS FOR demo_analyst;
 SELECT * FROM system.grants WHERE user_name = 'demo_analyst';
 </code></pre>
-<h4>쿼리가 느림 (Profile/Quota 제한)</h4>
+<h4 id="쿼리가-느림-profilequota-제한">쿼리가 느림 (Profile/Quota 제한)</h4>
 <pre><code class="language-sql">-- 현재 설정 확인
 SELECT name, value FROM system.settings WHERE changed = 1;
 SELECT * FROM system.quota_usage;
 </code></pre>
-<h4>Row Policy가 적용 안 됨</h4>
+<h4 id="row-policy가-적용-안-됨">Row Policy가 적용 안 됨</h4>
 <pre><code class="language-sql">-- Row Policy 확인
 SELECT * FROM system.row_policies WHERE table = 'sales';
 </code></pre>
-<h3>📝 라이선스</h3>
+<h3 id="-라이선스">📝 라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 저장소 전체와 동일합니다.</p></div>
   <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/rbac-workloadmanagement"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
   <nav class="pager"><a class="step prev" href="../../../labs/workload/kafka-partitioning-ingestion/index.html"><span class="dir"><span class="en">← Previous</span><span class="ko">← 이전</span></span><span class="what">Kafka Partitioning ↔ ClickHouse Sort-Key Alignment — a hands-on lab</span></a><a class="step next" href="../../../labs/workload/bi-memory-guardrails/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">BI memory guardrails on one replica</span></a></nav>

@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>local/releases/26.8</code>
     <span class="badge ok"><span class="en">verified on</span><span class="ko">검증</span> 26.8.2.7</span>
   </nav>
-  <div class="readme en"><h1>ClickHouse 26.8 LTS</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-268-lts">ClickHouse 26.8 LTS</h1>
 <hr />
 <p><strong>Released 2026-08-27 · LTS · verified here against 26.8.2.7</strong></p>
 <p>26.8 is an LTS release and a large one — the changelog runs to 21 backward
@@ -75,7 +75,7 @@ that also need an Anthropic API key (not run by <code>tools/hol</code>).</p>
 </tr>
 </tbody>
 </table>
-<h3>Quick start</h3>
+<h3 id="quick-start">Quick start</h3>
 <pre><code class="language-bash">./00-setup.sh              # brings up ClickHouse 26.8 via local/oss-docker
 ./01-pipe-operators.sh
 ./02-groups-window-frame.sh
@@ -85,7 +85,7 @@ that also need an Anthropic API key (not run by <code>tools/hol</code>).</p>
 <p>Each <code>NN-*.sh</code> pipes the matching <code>.sql</code> into <code>clickhouse-client</code>. Read the SQL
 — the comments are the lab.</p>
 <hr />
-<h3>01 · Pipe operators</h3>
+<h3 id="01--pipe-operators">01 · Pipe operators</h3>
 <pre><code class="language-sql">FROM trips
 |&gt; WHERE n &gt; 2
 |&gt; AGGREGATE sum(n) AS total GROUP BY city
@@ -148,7 +148,7 @@ worth saying out loud before someone rewrites a codebase.</p>
     record</strong> with embedded newlines instead of one record per line. If you had
     something parsing its output, that is a breaking change.</p>
 <hr />
-<h3>02 · <code>GROUPS</code> window frame mode</h3>
+<h3 id="02--groups-window-frame-mode">02 · <code>GROUPS</code> window frame mode</h3>
 <p>SQL defines three ways to size a window frame. ClickHouse had two.</p>
 <table>
 <thead>
@@ -233,7 +233,7 @@ count() OVER (ORDER BY n ROWS   BETWEEN CURRENT ROW AND CURRENT ROW)  -- 1
 <p><strong>On evenly spaced data <code>RANGE</code> and <code>GROUPS</code> are the same function</strong>, which is
 why the distinction is easy to miss until it produces a wrong number.</p>
 <hr />
-<h3>03 · <code>japanese</code>, <code>chinese</code> and <code>icu</code> tokenizers</h3>
+<h3 id="03--japanese-chinese-and-icu-tokenizers">03 · <code>japanese</code>, <code>chinese</code> and <code>icu</code> tokenizers</h3>
 <p>For anyone indexing Korean, Japanese or Chinese, this is the release that makes
 text indexes usable.</p>
 <p><strong>What used to happen to Korean:</strong></p>
@@ -257,7 +257,7 @@ locale argument"</em>. And it must be a <strong>constant</strong>; passing a col
 <p>And then it does not change the Korean result. <code>ko</code>, <code>ko_KR</code>, <code>en</code>, <code>ja</code> and
 <code>zh</code> all return identical tokens, because ICU's Korean word-break comes from a
 built-in dictionary rather than from the locale tag.</p>
-<h4>The limitation to plan around</h4>
+<h4 id="the-limitation-to-plan-around">The limitation to plan around</h4>
 <pre><code class="language-sql">SELECT count() FROM docs WHERE hasToken(body, '검색');   -- 0
 SELECT id    FROM docs WHERE hasToken(body, '검색은');   -- 1
 </code></pre>
@@ -275,7 +275,7 @@ Options, in the order most people should consider them:</p>
 </ol>
 <p>What you should not do is assume <code>icu('ko')</code> behaves like a Korean analyser. It
 is a large improvement over per-syllable splitting, and it is not that.</p>
-<h4>The other two</h4>
+<h4 id="the-other-two">The other two</h4>
 <p>For Chinese the dedicated tokenizer is better than ICU:</p>
 <pre><code class="language-text">chinese  ['点击','之家','向量','搜索','很快']
 icu(zh)  ['点','击','之家','向量','搜索','很快']
@@ -290,7 +290,7 @@ the server configuration:</p>
 <p>so it does not work out of the box in this container. <code>icu</code> handles Japanese
 without extra configuration, which is the pragmatic choice for a mixed corpus.</p>
 <hr />
-<h3>AI functions: <code>aiFilter</code> and <code>aiRedact</code> (outside <code>tools/hol</code>)</h3>
+<h3 id="ai-functions-aifilter-and-airedact-outside-toolshol">AI functions: <code>aiFilter</code> and <code>aiRedact</code> (outside <code>tools/hol</code>)</h3>
 <pre><code class="language-sql">SELECT id, body FROM tickets
 WHERE aiFilter(body, 'the customer asks for a refund or for their money back',
                map('temperature', '1'))
@@ -424,7 +424,7 @@ needed; the lab does not use one.</p>
 <p><strong>Provider hosts.</strong> The docs suggest <code>remote_url_allow_hosts</code> to limit which
 hosts the functions may call; this container does not set it.</p>
 <hr />
-<h3>Also in 26.8, not covered by these labs</h3>
+<h3 id="also-in-268-not-covered-by-these-labs">Also in 26.8, not covered by these labs</h3>
 <p>Worth knowing about, in rough order of how likely they are to affect you:</p>
 <table>
 <thead>
@@ -480,7 +480,7 @@ hosts the functions may call; this container does not set it.</p>
 </tr>
 </tbody>
 </table>
-<h3>Verified</h3>
+<h3 id="verified">Verified</h3>
 <p>Every query in the three <code>.sql</code> files was run against <strong>26.8.2.7</strong> in the
 container this lab sets up, and the outputs quoted above are from those runs.
 Two of them needed fixing along the way, and both are noted in the SQL:
@@ -490,7 +490,7 @@ Two of them needed fixing along the way, and both are noted in the SQL:
 2026-11-04), with the Anthropic API; labs 01–03 were not re-run on that build,
 so the version at the top of this page is unchanged.</p>
 <hr /></div>
-  <div class="readme ko"><p><strong>2026-08-27 릴리스 · LTS · 여기서는 26.8.2.7로 검증</strong></p>
+  <div class="readme ko" id="한국어"><p><strong>2026-08-27 릴리스 · LTS · 여기서는 26.8.2.7로 검증</strong></p>
 <p>26.8은 LTS이고 규모가 큽니다 — changelog에 하위 호환성 변경 21개, 신기능 46개,
 성능 개선 89개가 있습니다. 이 랩은 그중 <strong>컨테이너 하나에서 눈으로 확인할 수
 있고</strong>, 속도가 아니라 쿼리를 쓰는 방식을 바꾸는 세 가지를 다루고, Anthropic API 키가
@@ -526,7 +526,7 @@ so the version at the top of this page is unchanged.</p>
 </tr>
 </tbody>
 </table>
-<h3>빠른 시작</h3>
+<h3 id="빠른-시작">빠른 시작</h3>
 <pre><code class="language-bash">./00-setup.sh              # local/oss-docker으로 26.8 기동
 ./01-pipe-operators.sh
 ./02-groups-window-frame.sh
@@ -536,7 +536,7 @@ so the version at the top of this page is unchanged.</p>
 <p>각 <code>NN-*.sh</code>는 같은 이름의 <code>.sql</code>을 <code>clickhouse-client</code>에 넘깁니다. SQL을
 읽으세요 — 주석이 곧 랩입니다.</p>
 <hr />
-<h3>01 · 파이프 연산자</h3>
+<h3 id="01--파이프-연산자">01 · 파이프 연산자</h3>
 <pre><code class="language-sql">FROM trips
 |&gt; WHERE n &gt; 2
 |&gt; AGGREGATE sum(n) AS total GROUP BY city
@@ -597,7 +597,7 @@ WHERE greater(n, 2)) GROUP BY city
     개행이 포함된 <strong><code>String</code> 레코드 하나</strong>를 반환합니다. 출력을 파싱하던 게
     있다면 깨지는 변경입니다.</p>
 <hr />
-<h3>02 · <code>GROUPS</code> 윈도우 프레임 모드</h3>
+<h3 id="02--groups-윈도우-프레임-모드">02 · <code>GROUPS</code> 윈도우 프레임 모드</h3>
 <p>SQL은 윈도우 프레임 크기를 정하는 방법을 셋 정의합니다. ClickHouse엔 둘이
 있었습니다.</p>
 <table>
@@ -683,7 +683,7 @@ count() OVER (ORDER BY n ROWS   BETWEEN CURRENT ROW AND CURRENT ROW)  -- 1
 <p><strong>값이 고르게 분포하면 <code>RANGE</code>와 <code>GROUPS</code>는 같은 함수입니다.</strong> 그래서 이 구분은
 틀린 숫자가 나오기 전까지 놓치기 쉽습니다.</p>
 <hr />
-<h3>03 · <code>japanese</code>·<code>chinese</code>·<code>icu</code> 토크나이저</h3>
+<h3 id="03--japanesechineseicu-토크나이저">03 · <code>japanese</code>·<code>chinese</code>·<code>icu</code> 토크나이저</h3>
 <p>한국어·일본어·중국어를 색인하는 사람에게 이 릴리스는 텍스트 인덱스를 쓸 수 있게
 만든 릴리스입니다.</p>
 <p><strong>기존에 한국어에 벌어지던 일:</strong></p>
@@ -707,7 +707,7 @@ argument"</em>로 실패합니다. 그리고 <strong>상수</strong>여야 합�
 <p>그런데 한국어 결과는 로케일에 따라 바뀌지 않습니다. <code>ko</code>, <code>ko_KR</code>, <code>en</code>, <code>ja</code>,
 <code>zh</code> 전부 동일한 토큰을 냅니다. ICU의 한국어 단어 분리가 로케일 태그가 아니라
 내장 사전에서 오기 때문입니다.</p>
-<h4>반드시 감안해야 할 한계</h4>
+<h4 id="반드시-감안해야-할-한계">반드시 감안해야 할 한계</h4>
 <pre><code class="language-sql">SELECT count() FROM docs WHERE hasToken(body, '검색');   -- 0
 SELECT id    FROM docs WHERE hasToken(body, '검색은');   -- 1
 </code></pre>
@@ -724,7 +724,7 @@ SELECT id    FROM docs WHERE hasToken(body, '검색은');   -- 1
 </ol>
 <p>하지 말아야 할 것은 <code>icu('ko')</code>가 한국어 분석기처럼 동작하리라 가정하는
 것입니다. 음절 분할보다 크게 나아진 것이지, 그것은 아닙니다.</p>
-<h4>나머지 둘</h4>
+<h4 id="나머지-둘">나머지 둘</h4>
 <p>중국어에서는 전용 토크나이저가 ICU보다 낫습니다.</p>
 <pre><code class="language-text">chinese  ['点击','之家','向量','搜索','很快']
 icu(zh)  ['点','击','之家','向量','搜索','很快']
@@ -738,7 +738,7 @@ icu(zh)  ['点','击','之家','向量','搜索','很快']
 <p>그래서 이 컨테이너에서는 바로 안 됩니다. <code>icu</code>는 추가 설정 없이 일본어를
 처리하므로, 혼합 코퍼스에는 그쪽이 현실적입니다.</p>
 <hr />
-<h3>AI 함수: <code>aiFilter</code>와 <code>aiRedact</code> (<code>tools/hol</code> 밖)</h3>
+<h3 id="ai-함수-aifilter와-airedact-toolshol-밖">AI 함수: <code>aiFilter</code>와 <code>aiRedact</code> (<code>tools/hol</code> 밖)</h3>
 <pre><code class="language-sql">SELECT id, body FROM tickets
 WHERE aiFilter(body, 'the customer asks for a refund or for their money back',
                map('temperature', '1'))
@@ -869,7 +869,7 @@ Anthropic은 채팅 함수만 지원합니다. OpenAI 키가 있어야 하며 �
 <p><strong>제공자 호스트.</strong> 문서는 함수가 호출할 호스트를 <code>remote_url_allow_hosts</code>로
 제한하라고 합니다. 이 컨테이너는 설정하지 않았습니다.</p>
 <hr />
-<h3>26.8의 다른 변화 (이 랩에서 다루지 않음)</h3>
+<h3 id="268의-다른-변화-이-랩에서-다루지-않음">26.8의 다른 변화 (이 랩에서 다루지 않음)</h3>
 <p>영향을 받을 가능성이 큰 순서로:</p>
 <table>
 <thead>
@@ -925,7 +925,7 @@ Anthropic은 채팅 함수만 지원합니다. OpenAI 키가 있어야 하며 �
 </tr>
 </tbody>
 </table>
-<h3>검증</h3>
+<h3 id="검증">검증</h3>
 <p>세 <code>.sql</code> 파일의 모든 쿼리를 이 랩이 띄우는 컨테이너의 <strong>26.8.2.7</strong>에서
 실행했고, 위에 인용한 출력은 그 실행 결과입니다. 그 과정에서 두 가지를 고쳐야
 했고 둘 다 SQL에 적어뒀습니다. <code>UNION ALL</code>은 컬럼 별칭을 뒤따르는 <code>ORDER BY</code>에

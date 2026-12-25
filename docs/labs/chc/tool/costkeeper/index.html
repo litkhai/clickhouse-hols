@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>chc/tool/costkeeper</code>
     
   </nav>
-  <div class="readme en"><h1>CostKeeper</h1>
+  <div class="readme en" id="english"><h1 id="costkeeper">CostKeeper</h1>
 <hr />
 <blockquote>
 <p><strong>Related notes</strong> (Korean): <a href="https://clickhouse.litkhai.dev/articles/cloud/clickhouse-cloud-api/">ClickHouse Cloud API 기반 메트릭 가이드</a></p>
@@ -45,7 +45,7 @@
 <p><strong>ClickHouse Cloud Cost Monitoring &amp; Alerting System</strong></p>
 <p>Version 2.0 | Last Updated: 2025-12-06</p>
 <hr />
-<h3>📋 Table of Contents</h3>
+<h3 id="-table-of-contents">📋 Table of Contents</h3>
 <ul>
 <li><a href="#introduction">Introduction</a></li>
 <li><a href="#key-features">Key Features</a></li>
@@ -62,9 +62,9 @@
 <li><a href="#faq">FAQ</a></li>
 </ul>
 <hr />
-<h3>Introduction</h3>
+<h3 id="introduction">Introduction</h3>
 <p><strong>CostKeeper</strong> is a system that monitors ClickHouse Cloud cost and resource usage in real time and automatically generates alerts when anomalies occur.</p>
-<h4>Key Highlights</h4>
+<h4 id="key-highlights">Key Highlights</h4>
 <p>✅ <strong>100% ClickHouse Cloud native</strong>
 - Automatic refresh based on Refreshable Materialized Views (RMV)
 - No external scheduler or cronjob required
@@ -82,14 +82,14 @@
 - Threshold-based automatic alert generation
 - Provides an API for integration with external systems</p>
 <hr />
-<h3>Key Features</h3>
-<h4>1. 15-minute metric collection</h4>
+<h3 id="key-features">Key Features</h3>
+<h4 id="1-15-minute-metric-collection">1. 15-minute metric collection</h4>
 <ul>
 <li><strong>Problem</strong>: CHC's system.asynchronous_metric_log retains only about 33 minutes</li>
 <li><strong>Solution</strong>: Collect metrics every 15 minutes and store them in a separate table</li>
 <li><strong>Effect</strong>: Long-term analysis is possible without data loss</li>
 </ul>
-<h4>2. Automated cost analysis</h4>
+<h4 id="2-automated-cost-analysis">2. Automated cost analysis</h4>
 <ul>
 <li><strong>15-minute raw data collection</strong>: Collects CPU/memory usage from system.asynchronous_metric_log</li>
 <li><strong>Hourly aggregation</strong>: Consolidates four 15-minute data points into one hour</li>
@@ -98,7 +98,7 @@
 <li><strong>Efficiency metrics</strong>: Analyzes actual utilization against the currently allocated resources</li>
 <li><strong>Waste identification</strong>: Calculates the cost of unused resources</li>
 </ul>
-<h4>2. Real-time alert generation</h4>
+<h4 id="2-real-time-alert-generation">2. Real-time alert generation</h4>
 <ul>
 <li><strong>Multiple comparison baselines</strong>: Detects changes versus 1h, 3h, and 24h earlier</li>
 <li><strong>Automatic severity classification</strong>:</li>
@@ -107,14 +107,14 @@
 <li>CRITICAL: 50% or more change</li>
 <li><strong>Detailed alert message</strong>: Includes the rate of change and the estimated cost impact</li>
 </ul>
-<h4>3. Dashboards and reporting</h4>
+<h4 id="3-dashboards-and-reporting">3. Dashboards and reporting</h4>
 <ul>
 <li><strong>Real-time dashboard</strong>: View cost, efficiency, and alert status</li>
 <li><strong>History analysis</strong>: Trend analysis based on past data</li>
 <li><strong>Custom views</strong>: Query the data from various perspectives</li>
 </ul>
 <hr />
-<h3>System Architecture</h3>
+<h3 id="system-architecture">System Architecture</h3>
 <pre><code>┌─────────────────────────────────────────────────────────────────────────┐
 │                              CostKeeper v2.0                            │
 │           ClickHouse Cloud Native Cost Monitoring System                │
@@ -213,9 +213,9 @@
 └─────────────────────────────────────────────────────────────────────────┘
 </code></pre>
 <hr />
-<h3>Data Flow</h3>
-<h4>Layer 0: External data sources</h4>
-<h5>1. CHC API (Billing Data)</h5>
+<h3 id="data-flow">Data Flow</h3>
+<h4 id="layer-0-external-data-sources">Layer 0: External data sources</h4>
+<h5 id="1-chc-api-billing-data">1. CHC API (Billing Data)</h5>
 <pre><code>Source: https://api.clickhouse.cloud/v1/organizations/{ORG_ID}/usageCost
 ├─ Collection range: last 7 days of data
 ├─ Included information:
@@ -226,7 +226,7 @@
 │  └─ networkCHC (network cost)
 └─ Refresh cycle: RMV 1 (daily at 01:00)
 </code></pre>
-<h5>2. system.asynchronous_metric_log (System Metrics)</h5>
+<h5 id="2-systemasynchronous_metric_log-system-metrics">2. system.asynchronous_metric_log (System Metrics)</h5>
 <pre><code>Source: ClickHouse internal system table
 ├─ Retention: ~33 minutes (CHC limit)
 ├─ Included information:
@@ -242,8 +242,8 @@
 │  └─ LoadAverage1/5 (system load)
 └─ Collection cycle: RMV 2 (every 15 minutes)
 </code></pre>
-<h4>Layer 1: Raw data collection</h4>
-<h5>daily_billing (daily billing data)</h5>
+<h4 id="layer-1-raw-data-collection">Layer 1: Raw data collection</h4>
+<h5 id="daily_billing-daily-billing-data">daily_billing (daily billing data)</h5>
 <pre><code>RMV 1: rmv_daily_billing
 ├─ Schedule: REFRESH EVERY 1 DAY OFFSET 1 HOUR
 ├─ Run time: daily at 01:00 (UTC)
@@ -253,7 +253,7 @@
 ├─ Data range: last 7 days
 └─ Reason: each daily run inserts the same dates again, so ReplacingMergeTree is needed
 </code></pre>
-<h5>metrics_15min (15-minute metrics)</h5>
+<h5 id="metrics_15min-15-minute-metrics">metrics_15min (15-minute metrics)</h5>
 <pre><code>RMV 2: rmv_metrics_15min
 ├─ Schedule: REFRESH EVERY 15 MINUTE
 ├─ Run time: 00:00, 00:15, 00:30, 00:45, ...
@@ -276,8 +276,8 @@
 2025-12-06 14:30:00      10.0          2.4              8.6
 2025-12-06 14:45:00      10.0          2.6              8.9
 </code></pre>
-<h4>Layer 2: Hourly aggregation</h4>
-<h5>hourly_metrics (hourly metrics)</h5>
+<h4 id="layer-2-hourly-aggregation">Layer 2: Hourly aggregation</h4>
+<h5 id="hourly_metrics-hourly-metrics">hourly_metrics (hourly metrics)</h5>
 <pre><code>RMV 3: rmv_hourly_metrics
 ├─ Schedule: REFRESH EVERY 1 HOUR OFFSET 2 MINUTE
 ├─ Run time: 01:02, 02:02, 03:02, ... (2 minutes past each hour)
@@ -298,8 +298,8 @@
 2025-12-06 14:00:00      10.0          2.45            8.675
   ↑ Average of four 15-min values: (2.3+2.5+2.4+2.6)/4 = 2.45
 </code></pre>
-<h4>Layer 3: Cost analysis and alerts</h4>
-<h5>hourly_analysis (hourly analysis)</h5>
+<h4 id="layer-3-cost-analysis-and-alerts">Layer 3: Cost analysis and alerts</h4>
+<h5 id="hourly_analysis-hourly-analysis">hourly_analysis (hourly analysis)</h5>
 <pre><code>RMV 4: rmv_hourly_analysis
 ├─ Schedule: REFRESH EVERY 1 HOUR OFFSET 5 MINUTE
 ├─ Run time: 01:05, 02:05, 03:05, ... (5 minutes past each hour)
@@ -337,8 +337,8 @@
 2025-12-06 15:00:00    63.2        0.42              1               1
   ↑ CPU usage up 158% (24.5% → 63.2%) → Alert fired
 </code></pre>
-<h4>Layer 4: Alert generation</h4>
-<h5>alerts (alerts table)</h5>
+<h4 id="layer-4-alert-generation">Layer 4: Alert generation</h4>
+<h5 id="alerts-alerts-table">alerts (alerts table)</h5>
 <pre><code>MV: mv_alerts (Standard Materialized View)
 ├─ Trigger: when an INSERT into hourly_analysis occurs
 ├─ Filter: WHERE alert_any = 1
@@ -352,7 +352,7 @@
 │  └─ INSERTs into the alerts table
 └─ Result: when an alert occurs, a record is created in the alerts table immediately
 </code></pre>
-<h4>Timing diagram</h4>
+<h4 id="timing-diagram">Timing diagram</h4>
 <pre><code>Time          RMV run                     Data processing
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 14:00:00  ─┐
@@ -371,7 +371,7 @@
 15:05:01     mv_alerts (immediate)     inserted into alerts table immediately
                                         - severity, message generated automatically
 </code></pre>
-<h4>APPEND vs REPLACE mode</h4>
+<h4 id="append-vs-replace-mode">APPEND vs REPLACE mode</h4>
 <table>
 <thead>
 <tr>
@@ -407,8 +407,8 @@
 - ✅ <strong>Time-series data</strong> (new time every run): APPEND + SharedMergeTree
 - ✅ <strong>Data that may duplicate</strong> (same date repeated): APPEND + ReplacingMergeTree</p>
 <hr />
-<h3>Table Schemas</h3>
-<h4>1. daily_billing (daily billing data)</h4>
+<h3 id="table-schemas">Table Schemas</h3>
+<h4 id="1-daily_billing-daily-billing-data">1. daily_billing (daily billing data)</h4>
 <p><strong>Purpose:</strong> Stores daily cost data collected from the CHC API</p>
 <p><strong>Engine:</strong> <code>ReplacingMergeTree(api_fetched_at)</code>
 - <strong>Reason:</strong> The last 7 days of data are fetched every day, so the same (date, service_id) is duplicated
@@ -484,7 +484,7 @@
 </tr>
 </tbody>
 </table>
-<h4>2. metrics_15min (15-minute metrics)</h4>
+<h4 id="2-metrics_15min-15-minute-metrics">2. metrics_15min (15-minute metrics)</h4>
 <p><strong>Purpose:</strong> Stores raw metrics collected every 15 minutes from system.asynchronous_metric_log</p>
 <p><strong>Engine:</strong> <code>SharedMergeTree()</code></p>
 <p><strong>ORDER BY:</strong> <code>(collected_at, service_name)</code></p>
@@ -719,7 +719,7 @@
 </tr>
 </tbody>
 </table>
-<h4>3. hourly_metrics (hourly metrics)</h4>
+<h4 id="3-hourly_metrics-hourly-metrics">3. hourly_metrics (hourly metrics)</h4>
 <p><strong>Purpose:</strong> Aggregates four 15-minute metric rows into one hour</p>
 <p><strong>Engine:</strong> <code>SharedMergeTree()</code></p>
 <p><strong>ORDER BY:</strong> <code>(hour, service_name)</code></p>
@@ -954,12 +954,12 @@
 </tr>
 </tbody>
 </table>
-<h4>4. hourly_analysis (hourly analysis)</h4>
+<h4 id="4-hourly_analysis-hourly-analysis">4. hourly_analysis (hourly analysis)</h4>
 <p><strong>Purpose:</strong> Cost analysis, efficiency calculation, and alert flag generation</p>
 <p><strong>Engine:</strong> <code>SharedMergeTree()</code></p>
 <p><strong>ORDER BY:</strong> <code>(hour, service_name)</code></p>
 <p><strong>TTL:</strong> <code>hour + INTERVAL ${DATA_RETENTION_DAYS} DAY</code></p>
-<h5>Basic information</h5>
+<h5 id="basic-information">Basic information</h5>
 <table>
 <thead>
 <tr>
@@ -990,7 +990,7 @@
 </tr>
 </tbody>
 </table>
-<h5>Resource allocation and usage</h5>
+<h5 id="resource-allocation-and-usage">Resource allocation and usage</h5>
 <table>
 <thead>
 <tr>
@@ -1061,7 +1061,7 @@
 </tr>
 </tbody>
 </table>
-<h5>Efficiency metrics</h5>
+<h5 id="efficiency-metrics">Efficiency metrics</h5>
 <table>
 <thead>
 <tr>
@@ -1108,7 +1108,7 @@
 </tr>
 </tbody>
 </table>
-<h5>Cost information</h5>
+<h5 id="cost-information">Cost information</h5>
 <table>
 <thead>
 <tr>
@@ -1163,7 +1163,7 @@
 </tr>
 </tbody>
 </table>
-<h5>Wasted cost calculation</h5>
+<h5 id="wasted-cost-calculation">Wasted cost calculation</h5>
 <table>
 <thead>
 <tr>
@@ -1202,7 +1202,7 @@
 </tr>
 </tbody>
 </table>
-<h5>Previous-hour data (lagInFrame)</h5>
+<h5 id="previous-hour-data-laginframe">Previous-hour data (lagInFrame)</h5>
 <table>
 <thead>
 <tr>
@@ -1265,7 +1265,7 @@
 </tr>
 </tbody>
 </table>
-<h5>Change rate calculation</h5>
+<h5 id="change-rate-calculation">Change rate calculation</h5>
 <table>
 <thead>
 <tr>
@@ -1328,7 +1328,7 @@
 </tr>
 </tbody>
 </table>
-<h5>Alert flags</h5>
+<h5 id="alert-flags">Alert flags</h5>
 <table>
 <thead>
 <tr>
@@ -1399,7 +1399,7 @@
 </tr>
 </tbody>
 </table>
-<h4>5. alerts (alert storage)</h4>
+<h4 id="5-alerts-alert-storage">5. alerts (alert storage)</h4>
 <p><strong>Purpose:</strong> Stores and manages generated alerts</p>
 <p><strong>Engine:</strong> <code>SharedMergeTree()</code></p>
 <p><strong>ORDER BY:</strong> <code>(alert_time, hour, alert_type, comparison_period)</code></p>
@@ -1539,8 +1539,8 @@
 </tbody>
 </table>
 <hr />
-<h3>RMV Details</h3>
-<h4>RMV 1: rmv_daily_billing (daily billing data collection)</h4>
+<h3 id="rmv-details">RMV Details</h3>
+<h4 id="rmv-1-rmv_daily_billing-daily-billing-data-collection">RMV 1: rmv_daily_billing (daily billing data collection)</h4>
 <pre><code class="language-sql">CREATE MATERIALIZED VIEW costkeeper.rmv_daily_billing
 REFRESH EVERY 1 DAY OFFSET 1 HOUR APPEND
 TO costkeeper.daily_billing
@@ -1557,7 +1557,7 @@ TO costkeeper.daily_billing
 - The last 7 days are fetched every day, so existing dates are inserted again
 - With REPLACE mode only 7 days would be kept and earlier data would disappear
 - APPEND + ReplacingMergeTree preserves long-term history and deduplicates automatically</p>
-<h4>RMV 2: rmv_metrics_15min (15-minute metric collection)</h4>
+<h4 id="rmv-2-rmv_metrics_15min-15-minute-metric-collection">RMV 2: rmv_metrics_15min (15-minute metric collection)</h4>
 <pre><code class="language-sql">CREATE MATERIALIZED VIEW costkeeper.rmv_metrics_15min
 REFRESH EVERY 15 MINUTE APPEND
 TO costkeeper.metrics_15min
@@ -1582,7 +1582,7 @@ TO costkeeper.metrics_15min
 - A new timestamped row is inserted every 15 minutes
 - Example: 14:00, 14:15, 14:30, 14:45 (all different times)
 - No duplicates occur, so rows can accumulate</p>
-<h4>RMV 3: rmv_hourly_metrics (hourly metric aggregation)</h4>
+<h4 id="rmv-3-rmv_hourly_metrics-hourly-metric-aggregation">RMV 3: rmv_hourly_metrics (hourly metric aggregation)</h4>
 <pre><code class="language-sql">CREATE MATERIALIZED VIEW costkeeper.rmv_hourly_metrics
 REFRESH EVERY 1 HOUR OFFSET 2 MINUTE APPEND
 TO costkeeper.hourly_metrics
@@ -1607,7 +1607,7 @@ TO costkeeper.hourly_metrics
 - A row with a new hour value is inserted every hour
 - Example: 13:00, 14:00, 15:00 (all different times)
 - No duplicates occur, so rows can accumulate</p>
-<h4>RMV 4: rmv_hourly_analysis (hourly analysis)</h4>
+<h4 id="rmv-4-rmv_hourly_analysis-hourly-analysis">RMV 4: rmv_hourly_analysis (hourly analysis)</h4>
 <pre><code class="language-sql">CREATE MATERIALIZED VIEW costkeeper.rmv_hourly_analysis
 REFRESH EVERY 1 HOUR OFFSET 5 MINUTE APPEND
 TO costkeeper.hourly_analysis
@@ -1646,7 +1646,7 @@ TO costkeeper.hourly_analysis
 <p><strong>Why APPEND mode?</strong>
 - An analysis result with a new hour value is inserted every hour
 - No duplicates occur, so rows can accumulate</p>
-<h4>MV: mv_alerts (alert generation)</h4>
+<h4 id="mv-mv_alerts-alert-generation">MV: mv_alerts (alert generation)</h4>
 <pre><code class="language-sql">CREATE MATERIALIZED VIEW costkeeper.mv_alerts
 TO costkeeper.alerts
 AS SELECT ... FROM costkeeper.hourly_analysis WHERE alert_any = 1
@@ -1665,21 +1665,21 @@ AS SELECT ... FROM costkeeper.hourly_analysis WHERE alert_any = 1
 - An RMV is schedule-based (periodic)
 - Alerts need real-time detection, so a Standard MV is used</p>
 <hr />
-<h3>Quick Start</h3>
-<h4>Prerequisites</h4>
+<h3 id="quick-start">Quick Start</h3>
+<h4 id="prerequisites">Prerequisites</h4>
 <ul>
 <li><strong>ClickHouse Cloud instance</strong> (CHC only)</li>
 <li><strong>ClickHouse Cloud API Key</strong> (for collecting billing data)</li>
 <li><code>clickhouse-client</code> CLI tool installed</li>
 <li>Permission to create databases and manage tables</li>
 </ul>
-<h4>⚠️ Current limitations</h4>
+<h4 id="️-current-limitations">⚠️ Current limitations</h4>
 <p><strong>Monitoring scope:</strong>
 - ✅ <strong>Billing data</strong>: Collected for all services in the organization (via the CHC API)
 - ⚠️ <strong>Metrics data</strong>: Collected only for the single service selected during setup (system metrics limitation)</p>
 <p><strong>Reason</strong>: <code>system.asynchronous_metric_log</code> contains only the metrics of the service you are currently connected to.
 To collect another service's metrics, you must connect to that service separately.</p>
-<h4>Installation (takes 3 minutes)</h4>
+<h4 id="installation-takes-3-minutes">Installation (takes 3 minutes)</h4>
 <pre><code class="language-bash">cd /path/to/clickhouse-hols/chc/tool/costkeeper
 ./setup-costkeeper.sh
 </code></pre>
@@ -1710,7 +1710,7 @@ To collect another service's metrics, you must connect to that service separatel
    - Alert data retention (days) - default: 90 days</p>
 </li>
 </ol>
-<h4>Verification</h4>
+<h4 id="verification">Verification</h4>
 <pre><code class="language-sql">-- Check the dashboard
 SELECT * FROM costkeeper.v_dashboard LIMIT 10;
 
@@ -1721,8 +1721,8 @@ SELECT * FROM costkeeper.v_alerts LIMIT 10;
 SELECT * FROM system.view_refreshes WHERE database = 'costkeeper';
 </code></pre>
 <hr />
-<h3>Installation Guide</h3>
-<h4>Interactive installation (recommended)</h4>
+<h3 id="installation-guide">Installation Guide</h3>
+<h4 id="interactive-installation-recommended">Interactive installation (recommended)</h4>
 <pre><code class="language-bash">./setup-costkeeper.sh
 </code></pre>
 <p>The installation script automatically does the following:
@@ -1733,7 +1733,7 @@ SELECT * FROM system.view_refreshes WHERE database = 'costkeeper';
 5. Generates the SQL script (<code>costkeeper-setup.sql</code>)
 6. Creates the database and tables
 7. Creates the RMVs and views</p>
-<h4>Security</h4>
+<h4 id="security">Security</h4>
 <p><strong>Generated files:</strong></p>
 <table>
 <thead>
@@ -1771,8 +1771,8 @@ SELECT * FROM system.view_refreshes WHERE database = 'costkeeper';
 - ✅ The password and API Key Secret are not displayed in the terminal
 - ⚠️ Never share the <code>.credentials</code> file</p>
 <hr />
-<h3>Usage Guide</h3>
-<h4>Viewing the dashboard</h4>
+<h3 id="usage-guide">Usage Guide</h3>
+<h4 id="viewing-the-dashboard">Viewing the dashboard</h4>
 <pre><code class="language-sql">-- Cost and efficiency status for the last 20 hours
 SELECT
     hour,
@@ -1791,7 +1791,7 @@ SELECT
 FROM costkeeper.v_dashboard
 LIMIT 20;
 </code></pre>
-<h4>Viewing alerts</h4>
+<h4 id="viewing-alerts">Viewing alerts</h4>
 <pre><code class="language-sql">-- View unacknowledged alerts
 SELECT
     alert_time,
@@ -1805,7 +1805,7 @@ FROM costkeeper.v_alerts
 WHERE acknowledged = 0
 ORDER BY alert_time DESC;
 </code></pre>
-<h4>Cost trend analysis</h4>
+<h4 id="cost-trend-analysis">Cost trend analysis</h4>
 <pre><code class="language-sql">-- Daily cost and efficiency for the last 7 days
 SELECT
     toDate(hour) as date,
@@ -1818,7 +1818,7 @@ WHERE hour &gt;= now() - INTERVAL 7 DAY
 GROUP BY date
 ORDER BY date DESC;
 </code></pre>
-<h4>15-minute detailed analysis</h4>
+<h4 id="15-minute-detailed-analysis">15-minute detailed analysis</h4>
 <pre><code class="language-sql">-- View 15-minute metrics for the last hour
 SELECT
     collected_at,
@@ -1832,7 +1832,7 @@ FROM costkeeper.metrics_15min
 WHERE collected_at &gt;= now() - INTERVAL 1 HOUR
 ORDER BY collected_at DESC;
 </code></pre>
-<h4>Checking RMV status</h4>
+<h4 id="checking-rmv-status">Checking RMV status</h4>
 <pre><code class="language-sql">-- Refreshable Materialized View status
 SELECT
     view,
@@ -1845,9 +1845,9 @@ WHERE database = 'costkeeper'
 ORDER BY view;
 </code></pre>
 <hr />
-<h3>Integration with External Systems</h3>
+<h3 id="integration-with-external-systems">Integration with External Systems</h3>
 <p>For integration with external systems, CostKeeper recommends a polling approach.</p>
-<h4>Slack integration example</h4>
+<h4 id="slack-integration-example">Slack integration example</h4>
 <pre><code class="language-bash">#!/bin/bash
 # check-alerts.sh
 
@@ -1876,8 +1876,8 @@ echo &quot;$ALERTS&quot; | while read -r alert; do
 done
 </code></pre>
 <hr />
-<h3>Advanced Configuration</h3>
-<h4>Adjusting alert thresholds</h4>
+<h3 id="advanced-configuration">Advanced Configuration</h3>
+<h4 id="adjusting-alert-thresholds">Adjusting alert thresholds</h4>
 <p>To change the thresholds after installation:</p>
 <ol>
 <li>Edit the <code>costkeeper.conf</code> file:</li>
@@ -1891,7 +1891,7 @@ CRITICAL_THRESHOLD_PCT=60.0
 </ol>
 <pre><code class="language-bash">./setup-costkeeper.sh
 </code></pre>
-<h4>Changing the TTL policy</h4>
+<h4 id="changing-the-ttl-policy">Changing the TTL policy</h4>
 <pre><code class="language-sql">-- Change the 15-minute metrics retention (90 days)
 ALTER TABLE costkeeper.metrics_15min
 MODIFY TTL collected_at + INTERVAL 90 DAY;
@@ -1900,7 +1900,7 @@ MODIFY TTL collected_at + INTERVAL 90 DAY;
 ALTER TABLE costkeeper.hourly_analysis
 MODIFY TTL hour + INTERVAL 180 DAY;
 </code></pre>
-<h4>Changing the RMV collection interval</h4>
+<h4 id="changing-the-rmv-collection-interval">Changing the RMV collection interval</h4>
 <pre><code class="language-sql">-- Change from 15 minutes to 10 minutes
 DROP VIEW costkeeper.rmv_metrics_15min;
 
@@ -1911,8 +1911,8 @@ AS
 -- ... (same SELECT query)
 </code></pre>
 <hr />
-<h3>Troubleshooting</h3>
-<h4>RMV is not running</h4>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<h4 id="rmv-is-not-running">RMV is not running</h4>
 <pre><code class="language-sql">-- Check RMV status
 SELECT view, status, exception, last_success_time
 FROM system.view_refreshes
@@ -1923,7 +1923,7 @@ SYSTEM REFRESH VIEW costkeeper.rmv_metrics_15min;
 SYSTEM REFRESH VIEW costkeeper.rmv_hourly_metrics;
 SYSTEM REFRESH VIEW costkeeper.rmv_hourly_analysis;
 </code></pre>
-<h4>metrics_15min data disappears</h4>
+<h4 id="metrics_15min-data-disappears">metrics_15min data disappears</h4>
 <p><strong>Symptom:</strong> Earlier 15-minute data is not visible</p>
 <p><strong>Cause:</strong> The RMV is running in REPLACE mode instead of APPEND mode</p>
 <p><strong>Fix:</strong></p>
@@ -1934,7 +1934,7 @@ SHOW CREATE TABLE costkeeper.rmv_metrics_15min;
 DROP VIEW costkeeper.rmv_metrics_15min;
 -- re-run setup-costkeeper.sh
 </code></pre>
-<h4>hourly_metrics is empty</h4>
+<h4 id="hourly_metrics-is-empty">hourly_metrics is empty</h4>
 <p><strong>Symptom:</strong> The hourly_metrics table has no data</p>
 <p><strong>Cause:</strong> metrics_15min does not yet have four 15-minute data points</p>
 <p><strong>Check:</strong></p>
@@ -1946,7 +1946,7 @@ WHERE collected_at &gt;= toStartOfHour(now() - INTERVAL 1 HOUR)
 
 -- The result should be 4 (00, 15, 30, 45)
 </code></pre>
-<h4>Alerts are not generated</h4>
+<h4 id="alerts-are-not-generated">Alerts are not generated</h4>
 <pre><code class="language-sql">-- Check the alert flags
 SELECT
     hour,
@@ -1965,32 +1965,32 @@ SELECT count(*) FROM costkeeper.alerts
 WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 </code></pre>
 <hr />
-<h3>FAQ</h3>
-<h4>Q: Why collect every 15 minutes?</h4>
+<h3 id="faq">FAQ</h3>
+<h4 id="q-why-collect-every-15-minutes">Q: Why collect every 15 minutes?</h4>
 <p><strong>A:</strong> ClickHouse Cloud's system.asynchronous_metric_log retains only about 33 minutes. If you collect hourly, collection is attempted after the data has already been deleted, causing data loss. Collecting every 15 minutes always stays within the valid data range.</p>
-<h4>Q: What is the difference between APPEND mode and REPLACE mode?</h4>
+<h4 id="q-what-is-the-difference-between-append-mode-and-replace-mode">Q: What is the difference between APPEND mode and REPLACE mode?</h4>
 <p><strong>A:</strong>
 - <strong>APPEND mode</strong>: Adds new data to the existing table (accumulates)
 - <strong>REPLACE mode</strong>: Completely overwrites the existing table (replaces)</p>
 <p>CostKeeper holds time-series data, so all RMVs use APPEND mode.</p>
-<h4>Q: When is ReplacingMergeTree used?</h4>
+<h4 id="q-when-is-replacingmergetree-used">Q: When is ReplacingMergeTree used?</h4>
 <p><strong>A:</strong> Only the daily_billing table uses ReplacingMergeTree. The reason is that the last 7 days of data are fetched from the API every day, so the same dates are inserted in duplicate. ReplacingMergeTree keeps only the row with the latest api_fetched_at per (date, service_id), removing duplicates automatically.</p>
-<h4>Q: What is lagInFrame?</h4>
+<h4 id="q-what-is-laginframe">Q: What is lagInFrame?</h4>
 <p><strong>A:</strong> A ClickHouse window function that fetches the value of the row N positions earlier in the rows ordered by ORDER BY. For example, <code>lagInFrame(cpu_usage_avg, 24) OVER (ORDER BY hour)</code> returns the cpu_usage_avg value from 24 hours earlier.</p>
-<h4>Q: How do I set the alert thresholds?</h4>
+<h4 id="q-how-do-i-set-the-alert-thresholds">Q: How do I set the alert thresholds?</h4>
 <p><strong>A:</strong> Set them during installation, or edit the <code>costkeeper.conf</code> file and re-run <code>setup-costkeeper.sh</code>. The defaults are 20% (info), 30% (warning), and 50% (critical).</p>
-<h4>Q: I am worried about data retention cost.</h4>
+<h4 id="q-i-am-worried-about-data-retention-cost">Q: I am worried about data retention cost.</h4>
 <p><strong>A:</strong> The TTL policy automatically deletes old data. By default:
 - metrics_15min: 365 days
 - hourly_metrics: 365 days
 - hourly_analysis: 365 days
 - alerts: 90 days</p>
-<h4>Q: How is the CPU allocation obtained?</h4>
+<h4 id="q-how-is-the-cpu-allocation-obtained">Q: How is the CPU allocation obtained?</h4>
 <p><strong>A:</strong> It is taken directly from the <code>CGroupMaxCPU</code> metric in system.asynchronous_metric_log. This value is the actual number of CPU cores that ClickHouse Cloud allocated to the container. It changes automatically on auto-scaling.</p>
-<h4>Q: How does it run automatically without a cronjob?</h4>
+<h4 id="q-how-does-it-run-automatically-without-a-cronjob">Q: How does it run automatically without a cronjob?</h4>
 <p><strong>A:</strong> It uses ClickHouse's Refreshable Materialized View (RMV) feature. RMVs are executed automatically by ClickHouse's internal scheduler, so no external scheduler is needed.</p>
 <hr />
-<h3>Tech Stack</h3>
+<h3 id="tech-stack">Tech Stack</h3>
 <ul>
 <li><strong>Database</strong>: ClickHouse Cloud (23.2+)</li>
 <li><strong>Table Engines</strong>:</li>
@@ -2001,7 +2001,7 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 <li><strong>Window Functions</strong>: lagInFrame (comparison with earlier hours)</li>
 </ul>
 <hr />
-<h3>Project Structure</h3>
+<h3 id="project-structure">Project Structure</h3>
 <pre><code>costkeeper/
 ├── README.md                    # this file
 ├── setup-costkeeper.sh          # interactive setup script
@@ -2011,24 +2011,24 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 └── costkeeper-setup.sql         # SQL to run (generated, excluded from Git)
 </code></pre>
 <hr />
-<h3>Licensing</h3>
+<h3 id="licensing">Licensing</h3>
 <p>This project is provided for ClickHouse Cloud users.</p>
 <hr />
-<h3>Support and Contributing</h3>
+<h3 id="support-and-contributing">Support and Contributing</h3>
 <p>For questions or bug reports, please file an issue in the issue tracker.</p>
 <hr />
 <p><strong>CostKeeper v2.0</strong> - Keep your ClickHouse Cloud costs under control! 💰</p>
 <p>Last Updated: 2025-12-06</p>
-<h3>License</h3>
+<h3 id="license">License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
 <hr /></div>
-  <div class="readme ko"><blockquote>
+  <div class="readme ko" id="한국어"><blockquote>
 <p><strong>관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/cloud/clickhouse-cloud-api/">ClickHouse Cloud API 기반 메트릭 가이드</a></p>
 </blockquote>
 <p><strong>ClickHouse Cloud Cost Monitoring &amp; Alerting System</strong></p>
 <p>Version 2.0 | Last Updated: 2025-12-06</p>
 <hr />
-<h3>📋 목차</h3>
+<h3 id="-목차">📋 목차</h3>
 <ul>
 <li><a href="#소개">소개</a></li>
 <li><a href="#주요-기능">주요 기능</a></li>
@@ -2045,9 +2045,9 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 <li><a href="#faq-1">FAQ</a></li>
 </ul>
 <hr />
-<h3>소개</h3>
+<h3 id="소개">소개</h3>
 <p><strong>CostKeeper</strong>는 ClickHouse Cloud의 비용과 리소스 사용량을 실시간으로 모니터링하고, 이상 징후 발생 시 자동으로 Alert를 생성하는 시스템입니다.</p>
-<h4>핵심 특징</h4>
+<h4 id="핵심-특징">핵심 특징</h4>
 <p>✅ <strong>100% ClickHouse Cloud 네이티브</strong>
 - Refreshable Materialized View (RMV) 기반 자동 갱신
 - 외부 스케줄러나 cronjob 불필요
@@ -2065,14 +2065,14 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 - 임계값 기반 자동 Alert 생성
 - 외부 시스템 연동을 위한 API 제공</p>
 <hr />
-<h3>주요 기능</h3>
-<h4>1. 15분 단위 메트릭 수집</h4>
+<h3 id="주요-기능">주요 기능</h3>
+<h4 id="1-15분-단위-메트릭-수집">1. 15분 단위 메트릭 수집</h4>
 <ul>
 <li><strong>문제</strong>: CHC의 system.asynchronous_metric_log는 약 33분만 보관</li>
 <li><strong>해결</strong>: 15분마다 메트릭 수집하여 별도 테이블에 저장</li>
 <li><strong>효과</strong>: 데이터 손실 없이 장기 분석 가능</li>
 </ul>
-<h4>2. 자동화된 비용 분석</h4>
+<h4 id="2-자동화된-비용-분석">2. 자동화된 비용 분석</h4>
 <ul>
 <li><strong>15분 단위 원시 데이터 수집</strong>: system.asynchronous_metric_log에서 CPU/메모리 사용량 수집</li>
 <li><strong>시간별 집계</strong>: 4개의 15분 데이터를 1시간 단위로 통합</li>
@@ -2081,7 +2081,7 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 <li><strong>효율성 지표</strong>: 실시간 할당 리소스 대비 실제 사용률 분석</li>
 <li><strong>낭비 비용 식별</strong>: 미사용 리소스에 대한 비용 계산</li>
 </ul>
-<h4>2. 실시간 Alert 생성</h4>
+<h4 id="2-실시간-alert-생성">2. 실시간 Alert 생성</h4>
 <ul>
 <li><strong>다중 비교 기준</strong>: 1h, 3h, 24h 전 대비 변화 감지</li>
 <li><strong>자동 심각도 분류</strong>:</li>
@@ -2090,14 +2090,14 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 <li>CRITICAL: 50% 이상 변화</li>
 <li><strong>상세 Alert 메시지</strong>: 변화율, 예상 비용 영향 포함</li>
 </ul>
-<h4>3. 대시보드 및 리포팅</h4>
+<h4 id="3-대시보드-및-리포팅">3. 대시보드 및 리포팅</h4>
 <ul>
 <li><strong>실시간 대시보드</strong>: 비용, 효율성, Alert 현황 조회</li>
 <li><strong>히스토리 분석</strong>: 과거 데이터 기반 트렌드 분석</li>
 <li><strong>커스텀 View</strong>: 다양한 관점의 데이터 조회</li>
 </ul>
 <hr />
-<h3>시스템 아키텍처</h3>
+<h3 id="시스템-아키텍처">시스템 아키텍처</h3>
 <pre><code>┌─────────────────────────────────────────────────────────────────────────┐
 │                              CostKeeper v2.0                            │
 │           ClickHouse Cloud Native Cost Monitoring System                │
@@ -2195,9 +2195,9 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 └─────────────────────────────────────────────────────────────────────────┘
 </code></pre>
 <hr />
-<h3>데이터 흐름</h3>
-<h4>Layer 0: 외부 데이터 소스</h4>
-<h5>1. CHC API (Billing Data)</h5>
+<h3 id="데이터-흐름">데이터 흐름</h3>
+<h4 id="layer-0-외부-데이터-소스">Layer 0: 외부 데이터 소스</h4>
+<h5 id="1-chc-api-billing-data-1">1. CHC API (Billing Data)</h5>
 <pre><code>Source: https://api.clickhouse.cloud/v1/organizations/{ORG_ID}/usageCost
 ├─ 수집 범위: 최근 7일 데이터
 ├─ 포함 정보:
@@ -2208,7 +2208,7 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 │  └─ networkCHC (네트워크 비용)
 └─ 갱신 주기: RMV 1 (매일 01:00)
 </code></pre>
-<h5>2. system.asynchronous_metric_log (System Metrics)</h5>
+<h5 id="2-systemasynchronous_metric_log-system-metrics-1">2. system.asynchronous_metric_log (System Metrics)</h5>
 <pre><code>Source: ClickHouse 내부 시스템 테이블
 ├─ 보관 기간: ~33분 (CHC 제한)
 ├─ 포함 정보:
@@ -2224,8 +2224,8 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 │  └─ LoadAverage1/5 (시스템 부하)
 └─ 수집 주기: RMV 2 (매 15분)
 </code></pre>
-<h4>Layer 1: 원시 데이터 수집</h4>
-<h5>daily_billing (일별 청구 데이터)</h5>
+<h4 id="layer-1-원시-데이터-수집">Layer 1: 원시 데이터 수집</h4>
+<h5 id="daily_billing-일별-청구-데이터">daily_billing (일별 청구 데이터)</h5>
 <pre><code>RMV 1: rmv_daily_billing
 ├─ 실행 주기: REFRESH EVERY 1 DAY OFFSET 1 HOUR
 ├─ 실행 시각: 매일 01:00 (UTC 기준)
@@ -2235,7 +2235,7 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 ├─ 데이터 범위: 최근 7일
 └─ 이유: 매일 실행 시 동일 날짜 데이터가 중복 삽입되므로 ReplacingMergeTree 필요
 </code></pre>
-<h5>metrics_15min (15분 단위 메트릭)</h5>
+<h5 id="metrics_15min-15분-단위-메트릭">metrics_15min (15분 단위 메트릭)</h5>
 <pre><code>RMV 2: rmv_metrics_15min
 ├─ 실행 주기: REFRESH EVERY 15 MINUTE
 ├─ 실행 시각: 00:00, 00:15, 00:30, 00:45, ...
@@ -2258,8 +2258,8 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 2025-12-06 14:30:00      10.0          2.4              8.6
 2025-12-06 14:45:00      10.0          2.6              8.9
 </code></pre>
-<h4>Layer 2: 시간별 집계</h4>
-<h5>hourly_metrics (시간별 메트릭)</h5>
+<h4 id="layer-2-시간별-집계">Layer 2: 시간별 집계</h4>
+<h5 id="hourly_metrics-시간별-메트릭">hourly_metrics (시간별 메트릭)</h5>
 <pre><code>RMV 3: rmv_hourly_metrics
 ├─ 실행 주기: REFRESH EVERY 1 HOUR OFFSET 2 MINUTE
 ├─ 실행 시각: 01:02, 02:02, 03:02, ... (매시 2분)
@@ -2280,8 +2280,8 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 2025-12-06 14:00:00      10.0          2.45            8.675
   ↑ 4개 15분 데이터의 평균: (2.3+2.5+2.4+2.6)/4 = 2.45
 </code></pre>
-<h4>Layer 3: 비용 분석 및 Alert</h4>
-<h5>hourly_analysis (시간별 분석)</h5>
+<h4 id="layer-3-비용-분석-및-alert">Layer 3: 비용 분석 및 Alert</h4>
+<h5 id="hourly_analysis-시간별-분석">hourly_analysis (시간별 분석)</h5>
 <pre><code>RMV 4: rmv_hourly_analysis
 ├─ 실행 주기: REFRESH EVERY 1 HOUR OFFSET 5 MINUTE
 ├─ 실행 시각: 01:05, 02:05, 03:05, ... (매시 5분)
@@ -2319,8 +2319,8 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 2025-12-06 15:00:00    63.2        0.42              1               1
   ↑ CPU 사용률 158% 증가 (24.5% → 63.2%) → Alert 발생
 </code></pre>
-<h4>Layer 4: Alert 생성</h4>
-<h5>alerts (Alert 테이블)</h5>
+<h4 id="layer-4-alert-생성">Layer 4: Alert 생성</h4>
+<h5 id="alerts-alert-테이블">alerts (Alert 테이블)</h5>
 <pre><code>MV: mv_alerts (Standard Materialized View)
 ├─ 트리거: hourly_analysis에 INSERT 발생 시
 ├─ 필터: WHERE alert_any = 1
@@ -2334,7 +2334,7 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 │  └─ alerts 테이블에 INSERT
 └─ 결과: Alert 발생 시 즉시 alerts 테이블에 레코드 생성
 </code></pre>
-<h4>타이밍 다이어그램</h4>
+<h4 id="타이밍-다이어그램">타이밍 다이어그램</h4>
 <pre><code>시각          RMV 실행                    데이터 처리
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 14:00:00  ─┐
@@ -2353,7 +2353,7 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 15:05:01     mv_alerts (즉시)          alerts 테이블에 즉시 삽입
                                         - severity, message 자동 생성
 </code></pre>
-<h4>APPEND vs REPLACE 모드</h4>
+<h4 id="append-vs-replace-모드">APPEND vs REPLACE 모드</h4>
 <table>
 <thead>
 <tr>
@@ -2389,8 +2389,8 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 - ✅ <strong>시계열 데이터</strong> (매번 새로운 시간): APPEND + SharedMergeTree
 - ✅ <strong>중복 가능 데이터</strong> (같은 날짜 반복): APPEND + ReplacingMergeTree</p>
 <hr />
-<h3>테이블 스키마</h3>
-<h4>1. daily_billing (일별 청구 데이터)</h4>
+<h3 id="테이블-스키마">테이블 스키마</h3>
+<h4 id="1-daily_billing-일별-청구-데이터">1. daily_billing (일별 청구 데이터)</h4>
 <p><strong>용도:</strong> CHC API에서 수집한 일별 비용 데이터 저장</p>
 <p><strong>엔진:</strong> <code>ReplacingMergeTree(api_fetched_at)</code>
 - <strong>이유:</strong> 매일 최근 7일 데이터를 가져오므로 동일 (date, service_id) 중복 발생
@@ -2466,7 +2466,7 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 </tr>
 </tbody>
 </table>
-<h4>2. metrics_15min (15분 단위 메트릭)</h4>
+<h4 id="2-metrics_15min-15분-단위-메트릭">2. metrics_15min (15분 단위 메트릭)</h4>
 <p><strong>용도:</strong> system.asynchronous_metric_log에서 15분마다 수집한 원시 메트릭 저장</p>
 <p><strong>엔진:</strong> <code>SharedMergeTree()</code></p>
 <p><strong>ORDER BY:</strong> <code>(collected_at, service_name)</code></p>
@@ -2701,7 +2701,7 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 </tr>
 </tbody>
 </table>
-<h4>3. hourly_metrics (시간별 메트릭)</h4>
+<h4 id="3-hourly_metrics-시간별-메트릭">3. hourly_metrics (시간별 메트릭)</h4>
 <p><strong>용도:</strong> 4개의 15분 메트릭을 1시간 단위로 집계</p>
 <p><strong>엔진:</strong> <code>SharedMergeTree()</code></p>
 <p><strong>ORDER BY:</strong> <code>(hour, service_name)</code></p>
@@ -2936,12 +2936,12 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 </tr>
 </tbody>
 </table>
-<h4>4. hourly_analysis (시간별 분석)</h4>
+<h4 id="4-hourly_analysis-시간별-분석">4. hourly_analysis (시간별 분석)</h4>
 <p><strong>용도:</strong> 비용 분석, 효율성 계산, Alert 플래그 생성</p>
 <p><strong>엔진:</strong> <code>SharedMergeTree()</code></p>
 <p><strong>ORDER BY:</strong> <code>(hour, service_name)</code></p>
 <p><strong>TTL:</strong> <code>hour + INTERVAL ${DATA_RETENTION_DAYS} DAY</code></p>
-<h5>기본 정보</h5>
+<h5 id="기본-정보">기본 정보</h5>
 <table>
 <thead>
 <tr>
@@ -2972,7 +2972,7 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 </tr>
 </tbody>
 </table>
-<h5>리소스 할당 및 사용량</h5>
+<h5 id="리소스-할당-및-사용량">리소스 할당 및 사용량</h5>
 <table>
 <thead>
 <tr>
@@ -3043,7 +3043,7 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 </tr>
 </tbody>
 </table>
-<h5>효율성 지표</h5>
+<h5 id="효율성-지표">효율성 지표</h5>
 <table>
 <thead>
 <tr>
@@ -3090,7 +3090,7 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 </tr>
 </tbody>
 </table>
-<h5>비용 정보</h5>
+<h5 id="비용-정보">비용 정보</h5>
 <table>
 <thead>
 <tr>
@@ -3145,7 +3145,7 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 </tr>
 </tbody>
 </table>
-<h5>낭비 비용 계산</h5>
+<h5 id="낭비-비용-계산">낭비 비용 계산</h5>
 <table>
 <thead>
 <tr>
@@ -3184,7 +3184,7 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 </tr>
 </tbody>
 </table>
-<h5>이전 시간 데이터 (lagInFrame)</h5>
+<h5 id="이전-시간-데이터-laginframe">이전 시간 데이터 (lagInFrame)</h5>
 <table>
 <thead>
 <tr>
@@ -3247,7 +3247,7 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 </tr>
 </tbody>
 </table>
-<h5>변화율 계산</h5>
+<h5 id="변화율-계산">변화율 계산</h5>
 <table>
 <thead>
 <tr>
@@ -3310,7 +3310,7 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 </tr>
 </tbody>
 </table>
-<h5>Alert 플래그</h5>
+<h5 id="alert-플래그">Alert 플래그</h5>
 <table>
 <thead>
 <tr>
@@ -3381,7 +3381,7 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 </tr>
 </tbody>
 </table>
-<h4>5. alerts (Alert 저장)</h4>
+<h4 id="5-alerts-alert-저장">5. alerts (Alert 저장)</h4>
 <p><strong>용도:</strong> 생성된 Alert 저장 및 관리</p>
 <p><strong>엔진:</strong> <code>SharedMergeTree()</code></p>
 <p><strong>ORDER BY:</strong> <code>(alert_time, hour, alert_type, comparison_period)</code></p>
@@ -3521,8 +3521,8 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 </tbody>
 </table>
 <hr />
-<h3>RMV 상세 설명</h3>
-<h4>RMV 1: rmv_daily_billing (일별 청구 데이터 수집)</h4>
+<h3 id="rmv-상세-설명">RMV 상세 설명</h3>
+<h4 id="rmv-1-rmv_daily_billing-일별-청구-데이터-수집">RMV 1: rmv_daily_billing (일별 청구 데이터 수집)</h4>
 <pre><code class="language-sql">CREATE MATERIALIZED VIEW costkeeper.rmv_daily_billing
 REFRESH EVERY 1 DAY OFFSET 1 HOUR APPEND
 TO costkeeper.daily_billing
@@ -3539,7 +3539,7 @@ TO costkeeper.daily_billing
 - 매일 최근 7일 데이터를 가져오므로 기존 날짜 데이터가 중복 삽입됨
 - REPLACE 모드를 사용하면 7일만 보관되고 그 이전 데이터는 사라짐
 - APPEND + ReplacingMergeTree로 장기 히스토리 보존 + 자동 중복 제거</p>
-<h4>RMV 2: rmv_metrics_15min (15분 메트릭 수집)</h4>
+<h4 id="rmv-2-rmv_metrics_15min-15분-메트릭-수집">RMV 2: rmv_metrics_15min (15분 메트릭 수집)</h4>
 <pre><code class="language-sql">CREATE MATERIALIZED VIEW costkeeper.rmv_metrics_15min
 REFRESH EVERY 15 MINUTE APPEND
 TO costkeeper.metrics_15min
@@ -3564,7 +3564,7 @@ TO costkeeper.metrics_15min
 - 매 15분마다 새로운 타임스탬프 데이터 삽입
 - 예: 14:00, 14:15, 14:30, 14:45 (모두 다른 시간)
 - 중복이 발생하지 않으므로 누적 저장 가능</p>
-<h4>RMV 3: rmv_hourly_metrics (시간별 메트릭 집계)</h4>
+<h4 id="rmv-3-rmv_hourly_metrics-시간별-메트릭-집계">RMV 3: rmv_hourly_metrics (시간별 메트릭 집계)</h4>
 <pre><code class="language-sql">CREATE MATERIALIZED VIEW costkeeper.rmv_hourly_metrics
 REFRESH EVERY 1 HOUR OFFSET 2 MINUTE APPEND
 TO costkeeper.hourly_metrics
@@ -3589,7 +3589,7 @@ TO costkeeper.hourly_metrics
 - 매 시간마다 새로운 hour 값으로 삽입
 - 예: 13:00, 14:00, 15:00 (모두 다른 시간)
 - 중복이 발생하지 않으므로 누적 저장 가능</p>
-<h4>RMV 4: rmv_hourly_analysis (시간별 분석)</h4>
+<h4 id="rmv-4-rmv_hourly_analysis-시간별-분석">RMV 4: rmv_hourly_analysis (시간별 분석)</h4>
 <pre><code class="language-sql">CREATE MATERIALIZED VIEW costkeeper.rmv_hourly_analysis
 REFRESH EVERY 1 HOUR OFFSET 5 MINUTE APPEND
 TO costkeeper.hourly_analysis
@@ -3628,7 +3628,7 @@ TO costkeeper.hourly_analysis
 <p><strong>왜 APPEND 모드?</strong>
 - 매 시간마다 새로운 hour 값으로 분석 결과 삽입
 - 중복이 발생하지 않으므로 누적 저장 가능</p>
-<h4>MV: mv_alerts (Alert 생성)</h4>
+<h4 id="mv-mv_alerts-alert-생성">MV: mv_alerts (Alert 생성)</h4>
 <pre><code class="language-sql">CREATE MATERIALIZED VIEW costkeeper.mv_alerts
 TO costkeeper.alerts
 AS SELECT ... FROM costkeeper.hourly_analysis WHERE alert_any = 1
@@ -3647,21 +3647,21 @@ AS SELECT ... FROM costkeeper.hourly_analysis WHERE alert_any = 1
 - RMV는 스케줄 기반 (주기적)
 - Alert는 실시간 감지가 필요하므로 Standard MV 사용</p>
 <hr />
-<h3>빠른 시작</h3>
-<h4>전제 조건</h4>
+<h3 id="빠른-시작">빠른 시작</h3>
+<h4 id="전제-조건">전제 조건</h4>
 <ul>
 <li><strong>ClickHouse Cloud 인스턴스</strong> (CHC 전용)</li>
 <li><strong>ClickHouse Cloud API Key</strong> (Billing 데이터 수집용)</li>
 <li><code>clickhouse-client</code> CLI 도구 설치</li>
 <li>Database 생성 및 테이블 관리 권한</li>
 </ul>
-<h4>⚠️ 현재 제한사항</h4>
+<h4 id="️-현재-제한사항">⚠️ 현재 제한사항</h4>
 <p><strong>모니터링 범위:</strong>
 - ✅ <strong>Billing 데이터</strong>: Organization의 모든 서비스 수집 (CHC API 사용)
 - ⚠️ <strong>Metrics 데이터</strong>: 설정 시 선택한 단일 서비스만 수집 (시스템 메트릭 제한)</p>
 <p><strong>이유</strong>: <code>system.asynchronous_metric_log</code>는 현재 접속한 서비스의 메트릭만 포함합니다.
 다른 서비스의 메트릭을 수집하려면 해당 서비스에 별도로 접속해야 합니다.</p>
-<h4>설치 (3분 소요)</h4>
+<h4 id="설치-3분-소요">설치 (3분 소요)</h4>
 <pre><code class="language-bash">cd /path/to/clickhouse-hols/chc/tool/costkeeper
 ./setup-costkeeper.sh
 </code></pre>
@@ -3692,7 +3692,7 @@ AS SELECT ... FROM costkeeper.hourly_analysis WHERE alert_any = 1
    - Alert 데이터 보관 기간 (일) - 기본값: 90일</p>
 </li>
 </ol>
-<h4>확인</h4>
+<h4 id="확인">확인</h4>
 <pre><code class="language-sql">-- Dashboard 확인
 SELECT * FROM costkeeper.v_dashboard LIMIT 10;
 
@@ -3703,8 +3703,8 @@ SELECT * FROM costkeeper.v_alerts LIMIT 10;
 SELECT * FROM system.view_refreshes WHERE database = 'costkeeper';
 </code></pre>
 <hr />
-<h3>설치 가이드</h3>
-<h4>대화형 설치 (권장)</h4>
+<h3 id="설치-가이드">설치 가이드</h3>
+<h4 id="대화형-설치-권장">대화형 설치 (권장)</h4>
 <pre><code class="language-bash">./setup-costkeeper.sh
 </code></pre>
 <p>설치 스크립트는 다음을 자동으로 수행합니다:
@@ -3715,7 +3715,7 @@ SELECT * FROM system.view_refreshes WHERE database = 'costkeeper';
 5. SQL 스크립트 생성 (<code>costkeeper-setup.sql</code>)
 6. 데이터베이스 및 테이블 생성
 7. RMV 및 View 생성</p>
-<h4>보안 관련</h4>
+<h4 id="보안-관련">보안 관련</h4>
 <p><strong>생성되는 파일:</strong></p>
 <table>
 <thead>
@@ -3753,8 +3753,8 @@ SELECT * FROM system.view_refreshes WHERE database = 'costkeeper';
 - ✅ 비밀번호와 API Key Secret은 터미널에 표시되지 않음
 - ⚠️ <code>.credentials</code> 파일을 절대 공유하지 마세요</p>
 <hr />
-<h3>사용 가이드</h3>
-<h4>Dashboard 조회</h4>
+<h3 id="사용-가이드">사용 가이드</h3>
+<h4 id="dashboard-조회">Dashboard 조회</h4>
 <pre><code class="language-sql">-- 최근 20시간 비용 및 효율성 현황
 SELECT
     hour,
@@ -3773,7 +3773,7 @@ SELECT
 FROM costkeeper.v_dashboard
 LIMIT 20;
 </code></pre>
-<h4>Alert 조회</h4>
+<h4 id="alert-조회">Alert 조회</h4>
 <pre><code class="language-sql">-- 미확인 Alert 조회
 SELECT
     alert_time,
@@ -3787,7 +3787,7 @@ FROM costkeeper.v_alerts
 WHERE acknowledged = 0
 ORDER BY alert_time DESC;
 </code></pre>
-<h4>비용 트렌드 분석</h4>
+<h4 id="비용-트렌드-분석">비용 트렌드 분석</h4>
 <pre><code class="language-sql">-- 최근 7일간 일별 비용 및 효율성
 SELECT
     toDate(hour) as date,
@@ -3800,7 +3800,7 @@ WHERE hour &gt;= now() - INTERVAL 7 DAY
 GROUP BY date
 ORDER BY date DESC;
 </code></pre>
-<h4>15분 단위 상세 분석</h4>
+<h4 id="15분-단위-상세-분석">15분 단위 상세 분석</h4>
 <pre><code class="language-sql">-- 최근 1시간 15분 단위 메트릭 조회
 SELECT
     collected_at,
@@ -3814,7 +3814,7 @@ FROM costkeeper.metrics_15min
 WHERE collected_at &gt;= now() - INTERVAL 1 HOUR
 ORDER BY collected_at DESC;
 </code></pre>
-<h4>RMV 상태 확인</h4>
+<h4 id="rmv-상태-확인">RMV 상태 확인</h4>
 <pre><code class="language-sql">-- Refreshable Materialized View 상태
 SELECT
     view,
@@ -3827,9 +3827,9 @@ WHERE database = 'costkeeper'
 ORDER BY view;
 </code></pre>
 <hr />
-<h3>외부 시스템 연동</h3>
+<h3 id="외부-시스템-연동">외부 시스템 연동</h3>
 <p>CostKeeper는 외부 시스템과의 연동을 위해 polling 방식을 권장합니다.</p>
-<h4>Slack 연동 예시</h4>
+<h4 id="slack-연동-예시">Slack 연동 예시</h4>
 <pre><code class="language-bash">#!/bin/bash
 # check-alerts.sh
 
@@ -3858,8 +3858,8 @@ echo &quot;$ALERTS&quot; | while read -r alert; do
 done
 </code></pre>
 <hr />
-<h3>고급 설정</h3>
-<h4>Alert 임계값 조정</h4>
+<h3 id="고급-설정">고급 설정</h3>
+<h4 id="alert-임계값-조정">Alert 임계값 조정</h4>
 <p>설치 후 임계값을 변경하려면:</p>
 <ol>
 <li><code>costkeeper.conf</code> 파일 수정:</li>
@@ -3873,7 +3873,7 @@ CRITICAL_THRESHOLD_PCT=60.0
 </ol>
 <pre><code class="language-bash">./setup-costkeeper.sh
 </code></pre>
-<h4>TTL 정책 변경</h4>
+<h4 id="ttl-정책-변경">TTL 정책 변경</h4>
 <pre><code class="language-sql">-- 15분 메트릭 보관 기간 변경 (90일)
 ALTER TABLE costkeeper.metrics_15min
 MODIFY TTL collected_at + INTERVAL 90 DAY;
@@ -3882,7 +3882,7 @@ MODIFY TTL collected_at + INTERVAL 90 DAY;
 ALTER TABLE costkeeper.hourly_analysis
 MODIFY TTL hour + INTERVAL 180 DAY;
 </code></pre>
-<h4>RMV 수집 주기 변경</h4>
+<h4 id="rmv-수집-주기-변경">RMV 수집 주기 변경</h4>
 <pre><code class="language-sql">-- 15분 → 10분으로 변경
 DROP VIEW costkeeper.rmv_metrics_15min;
 
@@ -3893,8 +3893,8 @@ AS
 -- ... (동일한 SELECT 쿼리)
 </code></pre>
 <hr />
-<h3>문제 해결</h3>
-<h4>RMV가 실행되지 않음</h4>
+<h3 id="문제-해결">문제 해결</h3>
+<h4 id="rmv가-실행되지-않음">RMV가 실행되지 않음</h4>
 <pre><code class="language-sql">-- RMV 상태 확인
 SELECT view, status, exception, last_success_time
 FROM system.view_refreshes
@@ -3905,7 +3905,7 @@ SYSTEM REFRESH VIEW costkeeper.rmv_metrics_15min;
 SYSTEM REFRESH VIEW costkeeper.rmv_hourly_metrics;
 SYSTEM REFRESH VIEW costkeeper.rmv_hourly_analysis;
 </code></pre>
-<h4>metrics_15min 데이터가 사라짐</h4>
+<h4 id="metrics_15min-데이터가-사라짐">metrics_15min 데이터가 사라짐</h4>
 <p><strong>증상:</strong> 이전 15분 데이터가 보이지 않음</p>
 <p><strong>원인:</strong> RMV가 APPEND 모드가 아닌 REPLACE 모드로 실행 중</p>
 <p><strong>해결:</strong></p>
@@ -3916,7 +3916,7 @@ SHOW CREATE TABLE costkeeper.rmv_metrics_15min;
 DROP VIEW costkeeper.rmv_metrics_15min;
 -- setup-costkeeper.sh 재실행
 </code></pre>
-<h4>hourly_metrics가 비어있음</h4>
+<h4 id="hourly_metrics가-비어있음">hourly_metrics가 비어있음</h4>
 <p><strong>증상:</strong> hourly_metrics 테이블에 데이터가 없음</p>
 <p><strong>원인:</strong> metrics_15min에 4개의 15분 데이터가 준비되지 않음</p>
 <p><strong>확인:</strong></p>
@@ -3928,7 +3928,7 @@ WHERE collected_at &gt;= toStartOfHour(now() - INTERVAL 1 HOUR)
 
 -- 결과가 4개여야 함 (00, 15, 30, 45)
 </code></pre>
-<h4>Alert가 생성되지 않음</h4>
+<h4 id="alert가-생성되지-않음">Alert가 생성되지 않음</h4>
 <pre><code class="language-sql">-- Alert 플래그 확인
 SELECT
     hour,
@@ -3947,32 +3947,32 @@ SELECT count(*) FROM costkeeper.alerts
 WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 </code></pre>
 <hr />
-<h3>FAQ</h3>
-<h4>Q: 왜 15분 단위로 수집하나요?</h4>
+<h3 id="faq-1">FAQ</h3>
+<h4 id="q-왜-15분-단위로-수집하나요">Q: 왜 15분 단위로 수집하나요?</h4>
 <p><strong>A:</strong> ClickHouse Cloud의 system.asynchronous_metric_log는 약 33분만 보관합니다. 1시간 주기로 수집하면 데이터가 이미 삭제된 후 수집을 시도하게 되어 데이터 손실이 발생합니다. 15분 주기로 수집하면 항상 유효한 데이터 범위 내에서 수집할 수 있습니다.</p>
-<h4>Q: APPEND 모드와 REPLACE 모드의 차이는?</h4>
+<h4 id="q-append-모드와-replace-모드의-차이는">Q: APPEND 모드와 REPLACE 모드의 차이는?</h4>
 <p><strong>A:</strong>
 - <strong>APPEND 모드</strong>: 새 데이터를 기존 테이블에 추가 (누적)
 - <strong>REPLACE 모드</strong>: 기존 테이블을 완전히 덮어씀 (교체)</p>
 <p>CostKeeper는 시계열 데이터이므로 모든 RMV가 APPEND 모드를 사용합니다.</p>
-<h4>Q: ReplacingMergeTree는 언제 사용하나요?</h4>
+<h4 id="q-replacingmergetree는-언제-사용하나요">Q: ReplacingMergeTree는 언제 사용하나요?</h4>
 <p><strong>A:</strong> daily_billing 테이블만 ReplacingMergeTree를 사용합니다. 이유는 매일 최근 7일 데이터를 API에서 가져오므로 동일 날짜 데이터가 중복 삽입되기 때문입니다. ReplacingMergeTree는 (date, service_id) 기준으로 api_fetched_at이 최신인 row만 유지하여 자동으로 중복을 제거합니다.</p>
-<h4>Q: lagInFrame은 무엇인가요?</h4>
+<h4 id="q-laginframe은-무엇인가요">Q: lagInFrame은 무엇인가요?</h4>
 <p><strong>A:</strong> ClickHouse의 윈도우 함수로, ORDER BY로 정렬된 행에서 N번째 이전 행의 값을 가져옵니다. 예를 들어 <code>lagInFrame(cpu_usage_avg, 24) OVER (ORDER BY hour)</code>는 24시간 전의 cpu_usage_avg 값을 반환합니다.</p>
-<h4>Q: Alert 임계값은 어떻게 설정하나요?</h4>
+<h4 id="q-alert-임계값은-어떻게-설정하나요">Q: Alert 임계값은 어떻게 설정하나요?</h4>
 <p><strong>A:</strong> 설치 시 설정하거나, <code>costkeeper.conf</code> 파일을 수정한 후 <code>setup-costkeeper.sh</code>를 재실행하면 됩니다. 기본값은 20% (info), 30% (warning), 50% (critical)입니다.</p>
-<h4>Q: 데이터 보관 비용이 걱정됩니다.</h4>
+<h4 id="q-데이터-보관-비용이-걱정됩니다">Q: 데이터 보관 비용이 걱정됩니다.</h4>
 <p><strong>A:</strong> TTL 정책이 자동으로 오래된 데이터를 삭제합니다. 기본적으로:
 - metrics_15min: 365일
 - hourly_metrics: 365일
 - hourly_analysis: 365일
 - alerts: 90일</p>
-<h4>Q: CPU 할당량은 어떻게 가져오나요?</h4>
+<h4 id="q-cpu-할당량은-어떻게-가져오나요">Q: CPU 할당량은 어떻게 가져오나요?</h4>
 <p><strong>A:</strong> system.asynchronous_metric_log의 <code>CGroupMaxCPU</code> 메트릭에서 직접 가져옵니다. 이 값은 ClickHouse Cloud가 컨테이너에 할당한 실제 CPU 코어 수입니다. Auto-scaling 시 자동으로 변경됩니다.</p>
-<h4>Q: cronjob 없이 어떻게 자동으로 실행되나요?</h4>
+<h4 id="q-cronjob-없이-어떻게-자동으로-실행되나요">Q: cronjob 없이 어떻게 자동으로 실행되나요?</h4>
 <p><strong>A:</strong> ClickHouse의 Refreshable Materialized View (RMV) 기능을 사용합니다. RMV는 ClickHouse 내부 스케줄러에 의해 자동으로 실행되므로 외부 스케줄러가 필요 없습니다.</p>
 <hr />
-<h3>기술 스택</h3>
+<h3 id="기술-스택">기술 스택</h3>
 <ul>
 <li><strong>Database</strong>: ClickHouse Cloud (23.2+)</li>
 <li><strong>Table Engines</strong>:</li>
@@ -3983,7 +3983,7 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 <li><strong>Window Functions</strong>: lagInFrame (이전 시간대 비교)</li>
 </ul>
 <hr />
-<h3>프로젝트 구조</h3>
+<h3 id="프로젝트-구조">프로젝트 구조</h3>
 <pre><code>costkeeper/
 ├── README.md                    # 이 파일
 ├── setup-costkeeper.sh          # 대화형 설정 스크립트
@@ -3993,15 +3993,15 @@ WHERE alert_time &gt;= now() - INTERVAL 1 HOUR;
 └── costkeeper-setup.sql         # 실행용 SQL (생성됨, Git 제외)
 </code></pre>
 <hr />
-<h3>라이센스</h3>
+<h3 id="라이센스">라이센스</h3>
 <p>이 프로젝트는 ClickHouse Cloud 사용자를 위해 제공됩니다.</p>
 <hr />
-<h3>지원 및 기여</h3>
+<h3 id="지원-및-기여">지원 및 기여</h3>
 <p>문의사항이나 버그 리포트는 이슈 트래커에 등록해 주세요.</p>
 <hr />
 <p><strong>CostKeeper v2.0</strong> - Keep your ClickHouse Cloud costs under control! 💰</p>
 <p>Last Updated: 2025-12-06</p>
-<h3>License</h3>
+<h3 id="license-1">License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p></div>
   <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/chc/tool/costkeeper"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
   <nav class="pager"><a class="step prev" href="../../../../labs/chc/system-tables/index.html"><span class="dir"><span class="en">← Previous</span><span class="ko">← 이전</span></span><span class="what">ClickHouse Cloud system tables in depth</span></a><a class="step next" href="../../../../labs/chc/tool/costkeeper-multi/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">CostKeeper Multi-Service</span></a></nav>

@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>chc/cloud-to-oss-peerdb</code>
     
   </nav>
-  <div class="readme en"><h1>cloud-to-oss-peerdb</h1>
+  <div class="readme"><h1 id="cloud-to-oss-peerdb">cloud-to-oss-peerdb</h1>
 <p>PeerDB를 이용해 <strong>Amazon RDS for MySQL</strong>과 <strong>Amazon DocumentDB</strong>의 데이터를 <strong>ClickHouse
 OSS</strong>로 옮기는 경로(초기 스냅샷 + CDC)가 기능적으로 동작하는지 검증한 기록.</p>
 <ul>
@@ -48,7 +48,7 @@ OSS</strong>로 옮기는 경로(초기 스냅샷 + CDC)가 기능적으로 동�
 <li>AI 전체 사이클 검증 지시서: <a href="https://github.com/litkhai/clickhouse-hols/blob/main/chc/cloud-to-oss-peerdb/AI-VALIDATION-WORK-INSTRUCTIONS.md"><code>AI-VALIDATION-WORK-INSTRUCTIONS.md</code></a></li>
 <li>EC2 배포 코드: <a href="https://github.com/litkhai/clickhouse-hols/tree/main/chc/cloud-to-oss-peerdb/terraform"><code>terraform/</code></a></li>
 </ul>
-<h2>요약</h2>
+<h2 id="요약">요약</h2>
 <table>
 <thead>
 <tr>
@@ -79,13 +79,13 @@ OSS</strong>로 옮기는 경로(초기 스냅샷 + CDC)가 기능적으로 동�
 </tr>
 </tbody>
 </table>
-<h2>왜 이 정도만 검증했는가</h2>
+<h2 id="왜-이-정도만-검증했는가">왜 이 정도만 검증했는가</h2>
 <p>동일 디렉터리의 운영 런북은 ClickPipes와 PeerDB 경로를 나란히 돌려 대조하고,
 cutover/rollback까지 시뮬레이션하는 전체 마이그레이션 절차를 다룬다. 이번 작업은 그중
 <strong>"PeerDB로 데이터가 실제로 옮겨지는가"</strong> 한 가지 질문에 답하기 위한 최소 규모 기능
 검증이었고, 성능·보안 검증은 처음부터 범위 밖이었다. 자세한 배경은 <code>REPORT.md</code> 1장,
 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/chc/cloud-to-oss-peerdb/details/scope-decisions.md"><code>details/scope-decisions.md</code></a> 참고.</p>
-<h2>가장 중요한 발견</h2>
+<h2 id="가장-중요한-발견">가장 중요한 발견</h2>
 <p><strong>PeerDB의 MongoDB 커넥터는 MongoDB 4.2 이상 호환 wire protocol(버전 8+)을 요구한다.</strong>
 이번 실행에서는 Amazon DocumentDB 4.0이 실패하고 8.0.1이 통과했다. DocumentDB 5.0은 AWS가
 MongoDB 5.0 호환으로 제공하지만 이 실행에서는 직접 검증하지 않았으므로, 실제 고정 PeerDB
@@ -93,7 +93,7 @@ MongoDB 5.0 호환으로 제공하지만 이 실행에서는 직접 검증하지
 부딪힌 이슈(11건)와 해결 방법은
 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/chc/cloud-to-oss-peerdb/details/bootstrap-issues.md"><code>details/bootstrap-issues.md</code></a>에 순서대로 정리되어 있다 —
 PeerDB의 공개 문서가 다루지 않는, 실제로 동작을 확인해야만 알 수 있는 내용들이다.</p>
-<h2>디렉터리 구성</h2>
+<h2 id="디렉터리-구성">디렉터리 구성</h2>
 <pre><code class="language-text">cloud-to-oss-peerdb/
 ├── README.md                       — 이 파일
 ├── REPORT.md / REPORT.pdf          — 완료된 기능 검증의 역사적 보고서
@@ -108,85 +108,7 @@ PeerDB의 공개 문서가 다루지 않는, 실제로 동작을 확인해야만
     ├── cdc-verification.md  — INSERT/UPDATE/DELETE 검증 결과 상세
     └── cleanup.md           — 사용한 AWS 리소스 정리 기록
 </code></pre>
-<h2>재현 시 참고</h2>
-<p>이 저장소에는 실행에 사용한 자격 증명이나 특정 AWS 계정/리소스 식별자를 포함하지 않는다
-(검증에 사용한 모든 AWS 리소스는 작업 완료 후 삭제했다). 동일한 방식으로 재현하려면
-<code>REPORT.md</code>의 환경/버전 표와 <code>details/bootstrap-issues.md</code>의 각 항목을 참고하되, 운영 재현은
-보안 런북의 SEC-2와 <code>terraform/</code>을 기준으로 구성할 것. 기존 보고서와 PDF는 당시 제한된
-평문/public-subnet 기능 검증의 역사적 증적이며 현재 운영 권장 구성을 나타내지 않는다.</p></div>
-  <div class="readme ko"><h1>cloud-to-oss-peerdb</h1>
-<p>PeerDB를 이용해 <strong>Amazon RDS for MySQL</strong>과 <strong>Amazon DocumentDB</strong>의 데이터를 <strong>ClickHouse
-OSS</strong>로 옮기는 경로(초기 스냅샷 + CDC)가 기능적으로 동작하는지 검증한 기록.</p>
-<ul>
-<li>최종 판정: <strong>PASS</strong></li>
-<li>전체 보고서: <a href="https://github.com/litkhai/clickhouse-hols/blob/main/chc/cloud-to-oss-peerdb/REPORT.md"><code>REPORT.md</code></a> / <a href="https://github.com/litkhai/clickhouse-hols/blob/main/chc/cloud-to-oss-peerdb/REPORT.pdf"><code>REPORT.pdf</code></a></li>
-<li>세부 진행 기록: <a href="https://github.com/litkhai/clickhouse-hols/blob/main/chc/cloud-to-oss-peerdb/details"><code>details/</code></a></li>
-<li>운영 보안·이관 런북: <a href="https://github.com/litkhai/clickhouse-hols/blob/main/chc/cloud-to-oss-peerdb/clickhouse-cloud-to-self-managed-security-runbook.md"><code>clickhouse-cloud-to-self-managed-security-runbook.md</code></a></li>
-<li>배경 — Cloud 백업 복원 대신 데이터 복사인 이유, PeerDB가 ClickPipes를 대신하는 근거: <a href="https://github.com/litkhai/clickhouse-hols/blob/main/chc/cloud-to-oss-peerdb/BACKGROUND.md"><code>BACKGROUND.md</code></a></li>
-<li>AI 전체 사이클 검증 지시서: <a href="https://github.com/litkhai/clickhouse-hols/blob/main/chc/cloud-to-oss-peerdb/AI-VALIDATION-WORK-INSTRUCTIONS.md"><code>AI-VALIDATION-WORK-INSTRUCTIONS.md</code></a></li>
-<li>EC2 배포 코드: <a href="https://github.com/litkhai/clickhouse-hols/tree/main/chc/cloud-to-oss-peerdb/terraform"><code>terraform/</code></a></li>
-</ul>
-<h2>요약</h2>
-<table>
-<thead>
-<tr>
-<th>항목</th>
-<th>결과</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>RDS MySQL → ClickHouse OSS 초기 적재</td>
-<td>3개 테이블(customers/orders/order_items) 전수 일치</td>
-</tr>
-<tr>
-<td>DocumentDB → ClickHouse OSS 초기 적재</td>
-<td>3개 컬렉션(profiles/events/mutable_docs) 전수 일치</td>
-</tr>
-<tr>
-<td>CDC (INSERT/UPDATE/DELETE)</td>
-<td>양쪽 소스 모두 정상 반영, 지연 15초 이내</td>
-</tr>
-<tr>
-<td>보안 통제(TLS/암호화/네트워크 격리)</td>
-<td><strong>검증 범위에서 완전히 제외</strong> — 운영 전환 전 별도 재검증 필수</td>
-</tr>
-<tr>
-<td>ClickPipes 대조, remoteSecure backfill, cutover/rollback</td>
-<td>미수행 (범위 밖)</td>
-</tr>
-</tbody>
-</table>
-<h2>왜 이 정도만 검증했는가</h2>
-<p>동일 디렉터리의 운영 런북은 ClickPipes와 PeerDB 경로를 나란히 돌려 대조하고,
-cutover/rollback까지 시뮬레이션하는 전체 마이그레이션 절차를 다룬다. 이번 작업은 그중
-<strong>"PeerDB로 데이터가 실제로 옮겨지는가"</strong> 한 가지 질문에 답하기 위한 최소 규모 기능
-검증이었고, 성능·보안 검증은 처음부터 범위 밖이었다. 자세한 배경은 <code>REPORT.md</code> 1장,
-<a href="https://github.com/litkhai/clickhouse-hols/blob/main/chc/cloud-to-oss-peerdb/details/scope-decisions.md"><code>details/scope-decisions.md</code></a> 참고.</p>
-<h2>가장 중요한 발견</h2>
-<p><strong>PeerDB의 MongoDB 커넥터는 MongoDB 4.2 이상 호환 wire protocol(버전 8+)을 요구한다.</strong>
-이번 실행에서는 Amazon DocumentDB 4.0이 실패하고 8.0.1이 통과했다. DocumentDB 5.0은 AWS가
-MongoDB 5.0 호환으로 제공하지만 이 실행에서는 직접 검증하지 않았으므로, 실제 고정 PeerDB
-릴리스에서 peer validation과 snapshot/CDC smoke test를 먼저 수행해야 한다. 그 외에 실제로
-부딪힌 이슈(11건)와 해결 방법은
-<a href="https://github.com/litkhai/clickhouse-hols/blob/main/chc/cloud-to-oss-peerdb/details/bootstrap-issues.md"><code>details/bootstrap-issues.md</code></a>에 순서대로 정리되어 있다 —
-PeerDB의 공개 문서가 다루지 않는, 실제로 동작을 확인해야만 알 수 있는 내용들이다.</p>
-<h2>디렉터리 구성</h2>
-<pre><code class="language-text">cloud-to-oss-peerdb/
-├── README.md                       — 이 파일
-├── REPORT.md / REPORT.pdf          — 완료된 기능 검증의 역사적 보고서
-├── AI-VALIDATION-WORK-INSTRUCTIONS.md
-├── clickhouse-cloud-to-self-managed-security-runbook.md
-├── BACKGROUND.md                   — 백업 복원이 기본 경로가 아닌 이유, PeerDB 소스 근거
-├── terraform/                      — EC2/EBS/KMS/S3/IAM/TLS 배포 코드
-└── details/
-    ├── scope-decisions.md   — 범위를 두 차례 좁힌 결정과 사유
-    ├── bootstrap-issues.md  — 부트스트랩 중 만난 문제 11건과 해결책 (가장 상세한 기록)
-    ├── source-fixtures.md   — 테스트에 사용한 소스 데이터 스키마
-    ├── cdc-verification.md  — INSERT/UPDATE/DELETE 검증 결과 상세
-    └── cleanup.md           — 사용한 AWS 리소스 정리 기록
-</code></pre>
-<h2>재현 시 참고</h2>
+<h2 id="재현-시-참고">재현 시 참고</h2>
 <p>이 저장소에는 실행에 사용한 자격 증명이나 특정 AWS 계정/리소스 식별자를 포함하지 않는다
 (검증에 사용한 모든 AWS 리소스는 작업 완료 후 삭제했다). 동일한 방식으로 재현하려면
 <code>REPORT.md</code>의 환경/버전 표와 <code>details/bootstrap-issues.md</code>의 각 항목을 참고하되, 운영 재현은

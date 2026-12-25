@@ -36,24 +36,24 @@
     <span aria-hidden="true">/</span><code>local/releases/26.5</code>
     <span class="badge ok"><span class="en">verified on</span><span class="ko">검증</span> 26.5.1.882</span>
   </nav>
-  <div class="readme en"><h1>ClickHouse 26.5 New Features Lab</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-265-new-features-lab">ClickHouse 26.5 New Features Lab</h1>
 <hr />
 <p>A hands-on laboratory for learning and testing ClickHouse 26.5 new features. This directory focuses on verified and working features newly added in ClickHouse 26.5 (released 2026-05-21).</p>
-<h3>📋 Overview</h3>
+<h3 id="-overview">📋 Overview</h3>
 <p>ClickHouse 26.5 sharpens the SQL surface for introspection and ergonomics: the new <code>filesystem()</code> table function lets you query directory trees as tables, higher-order functions accept bare function names (cutting lambda boilerplate), and <code>tokenizeQuery</code> / <code>highlightQuery</code> expose the lexer and parser to SQL itself. Number-theory primitives (<code>isPrime</code>, <code>isProbablePrime</code>) round out a release packed with developer-experience improvements.</p>
-<h3>🎯 Key Features</h3>
+<h3 id="-key-features">🎯 Key Features</h3>
 <ol>
 <li><strong><code>filesystem()</code> Table Function</strong> — query directories, file metadata, and contents as a SQL table</li>
 <li><strong>Bare Function Names + <code>isPrime</code> / <code>isProbablePrime</code></strong> — <code>arrayMap(negate, [1,2,3])</code> and primality testing</li>
 <li><strong><code>tokenizeQuery</code> + <code>highlightQuery</code></strong> — lexer/parser introspection for SQL strings</li>
 </ol>
-<h3>🚀 Quick Start</h3>
-<h4>Prerequisites</h4>
+<h3 id="-quick-start">🚀 Quick Start</h3>
+<h4 id="prerequisites">Prerequisites</h4>
 <ul>
 <li>macOS (with Docker Desktop)</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/oss-docker">oss-docker</a> environment</li>
 </ul>
-<h4>Setup and Run</h4>
+<h4 id="setup-and-run">Setup and Run</h4>
 <pre><code class="language-bash">cd local/releases/26.5
 ./00-setup.sh
 
@@ -61,8 +61,8 @@
 ./02-higher-order-primes.sh
 ./03-tokenize-highlight-query.sh
 </code></pre>
-<h3>📚 Feature Details</h3>
-<h4>1. <code>filesystem()</code> Table Function (01-filesystem-function)</h4>
+<h3 id="-feature-details">📚 Feature Details</h3>
+<h4 id="1-filesystem-table-function-01-filesystem-function">1. <code>filesystem()</code> Table Function (01-filesystem-function)</h4>
 <p><strong>New Feature:</strong> A new <code>filesystem('path')</code> table function exposes the contents of a directory (relative to <code>user_files</code>) as a SQL table with one row per entry. Columns include <code>name</code>, <code>type</code>, <code>size</code>, <code>depth</code>, <code>modification_time</code>, <code>content</code>, and full Unix permission flags. (<a href="https://github.com/ClickHouse/ClickHouse/pull/53610">#53610</a>)</p>
 <p><strong>Test Content:</strong>
 - Creating sample files via <code>INSERT INTO FUNCTION file(...)</code>
@@ -88,7 +88,7 @@
 - Building self-service file browsers backed by SQL
 - Identifying stale or oversized staged files for cleanup</p>
 <hr />
-<h4>2. Bare Function Names + <code>isPrime</code> / <code>isProbablePrime</code> (02-higher-order-primes)</h4>
+<h4 id="2-bare-function-names--isprime--isprobableprime-02-higher-order-primes">2. Bare Function Names + <code>isPrime</code> / <code>isProbablePrime</code> (02-higher-order-primes)</h4>
 <p><strong>New Features:</strong>
 - Higher-order functions (<code>arrayMap</code>, <code>arrayFilter</code>, <code>arrayCount</code>, <code>arraySum</code>, etc.) now accept a <strong>bare function name</strong> instead of requiring a lambda. <code>arrayMap(negate, [1,2,3])</code> is equivalent to <code>arrayMap(x -&gt; negate(x), [1,2,3])</code>. (<a href="https://github.com/ClickHouse/ClickHouse/pull/101033">#101033</a>)
 - <code>isPrime(n)</code> — exact primality test for <code>UInt64</code> (<a href="https://github.com/ClickHouse/ClickHouse/pull/104234">#104234</a>)
@@ -113,7 +113,7 @@
 - Validating user-provided primes (e.g. RSA parameter checks)
 - Generating prime-numbered IDs, hash-table sizes</p>
 <hr />
-<h4>3. <code>tokenizeQuery</code> + <code>highlightQuery</code> (03-tokenize-highlight-query)</h4>
+<h4 id="3-tokenizequery--highlightquery-03-tokenize-highlight-query">3. <code>tokenizeQuery</code> + <code>highlightQuery</code> (03-tokenize-highlight-query)</h4>
 <p><strong>New Features:</strong>
 - <code>tokenizeQuery(s)</code> returns <code>Array(Tuple(start, end, token_type))</code> — the <strong>lexer</strong>'s token stream for a SQL string (BareWord, Number, Whitespace, StringLiteral, …)
 - <code>highlightQuery(s)</code> returns <code>Array(Tuple(start, end, category))</code> — the <strong>parser</strong>'s syntax-highlight ranges with semantic categories (keyword, identifier, function, number, string, …)
@@ -139,15 +139,15 @@
 - Building schema-aware autocomplete or linting in custom tooling
 - Pre-processing for SQL-similarity / clustering pipelines</p>
 <hr />
-<h3>🔧 Management</h3>
-<h4>ClickHouse Connection Info</h4>
+<h3 id="-management">🔧 Management</h3>
+<h4 id="clickhouse-connection-info">ClickHouse Connection Info</h4>
 <ul>
 <li><strong>Web UI</strong>: http://localhost:8123/play</li>
 <li><strong>HTTP API</strong>: http://localhost:8123</li>
 <li><strong>TCP</strong>: localhost:9000</li>
 <li><strong>User</strong>: default (no password)</li>
 </ul>
-<h4>Useful Commands</h4>
+<h4 id="useful-commands">Useful Commands</h4>
 <pre><code class="language-bash">cd ../../oss-docker
 ./status.sh
 ./client.sh 8123
@@ -155,7 +155,7 @@ docker logs clickhouse-26-5
 ./stop.sh
 ./stop.sh --cleanup
 </code></pre>
-<h3>📂 File Structure</h3>
+<h3 id="-file-structure">📂 File Structure</h3>
 <pre><code>26.5/
 ├── README.md                          # This document
 ├── 00-setup.sh                        # ClickHouse 26.5 installation script
@@ -166,7 +166,7 @@ docker logs clickhouse-26-5
 ├── 03-tokenize-highlight-query.sh     # tokenizeQuery / highlightQuery runner
 └── 03-tokenize-highlight-query.sql    # tokenizeQuery / highlightQuery SQL
 </code></pre>
-<h3>🆕 What's New in 26.5</h3>
+<h3 id="-whats-new-in-265">🆕 What's New in 26.5</h3>
 <ul>
 <li><strong><code>filesystem()</code></strong> table function</li>
 <li><strong>Bare function names</strong> in higher-order functions</li>
@@ -189,14 +189,14 @@ docker logs clickhouse-26-5
 <li><strong>Experimental WASM UDFs</strong> can now be declared <code>DETERMINISTIC</code></li>
 <li><strong>Spill-to-grace-hash auto-enabled</strong> at <code>max_bytes_ratio_before_external_join = 0.5</code></li>
 </ul>
-<h3>🔍 Additional Resources</h3>
+<h3 id="-additional-resources">🔍 Additional Resources</h3>
 <ul>
 <li><strong>Release Presentation</strong>: <a href="https://presentations.clickhouse.com/2026-release-26.5/">ClickHouse 26.5</a></li>
 <li><strong>Release Video</strong>: <a href="https://www.youtube.com/watch?v=P1IDAvsi7p8">YouTube</a></li>
 <li><strong>Web Terminal Demo</strong>: <a href="https://play.clickhouse.com/webterminal?user=play">play.clickhouse.com/webterminal?user=play</a></li>
 <li><strong>ClickHouse Documentation</strong>: <a href="https://clickhouse.com/docs">docs.clickhouse.com</a></li>
 </ul>
-<h3>📝 Notes</h3>
+<h3 id="-notes">📝 Notes</h3>
 <ul>
 <li>All features verified on ClickHouse 26.5.1.882</li>
 <li>Each script can be executed independently</li>
@@ -204,22 +204,22 @@ docker logs clickhouse-26-5
 <li>Cleanup is commented out for inspection</li>
 <li>The <code>filesystem()</code> test creates files in <code>user_files</code> — remove with <code>docker exec clickhouse-26-5 rm /var/lib/clickhouse/user_files/demo_*</code> if desired</li>
 </ul>
-<h3>📄 License</h3>
+<h3 id="-license">📄 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — free to learn from and modify.</p>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p>
 <p>For questions, see the main <a href="https://github.com/litkhai/clickhouse-hols/blob/main/README.md">clickhouse-hols README</a>.</p>
 <hr /></div>
-  <div class="readme ko"><p>ClickHouse 26.5 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2026년 5월 21일 출시된 ClickHouse 26.5에서 검증된 작동 기능에 집중합니다.</p>
-<h3>📋 개요</h3>
+  <div class="readme ko" id="한국어"><p>ClickHouse 26.5 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2026년 5월 21일 출시된 ClickHouse 26.5에서 검증된 작동 기능에 집중합니다.</p>
+<h3 id="-개요">📋 개요</h3>
 <p>ClickHouse 26.5는 인트로스펙션과 사용성을 위한 SQL 표면을 다듬습니다: 새로운 <code>filesystem()</code> 테이블 함수로 디렉토리 트리를 테이블처럼 조회하고, 고차 함수가 베어 함수 이름을 받아들여 람다 보일러플레이트를 줄이며, <code>tokenizeQuery</code> / <code>highlightQuery</code>가 렉서와 파서를 SQL에 노출합니다. 수론 함수 (<code>isPrime</code>, <code>isProbablePrime</code>)가 개발자 경험 개선에 추가됩니다.</p>
-<h3>🎯 주요 기능</h3>
+<h3 id="-주요-기능">🎯 주요 기능</h3>
 <ol>
 <li><strong><code>filesystem()</code> 테이블 함수</strong> — 디렉토리, 파일 메타데이터, 내용을 SQL 테이블로 조회</li>
 <li><strong>베어 함수 이름 + <code>isPrime</code> / <code>isProbablePrime</code></strong> — <code>arrayMap(negate, [1,2,3])</code> 와 소수 판정</li>
 <li><strong><code>tokenizeQuery</code> + <code>highlightQuery</code></strong> — SQL 문자열의 렉서/파서 인트로스펙션</li>
 </ol>
-<h3>🚀 빠른 시작</h3>
+<h3 id="-빠른-시작">🚀 빠른 시작</h3>
 <pre><code class="language-bash">cd local/releases/26.5
 ./00-setup.sh
 
@@ -227,8 +227,8 @@ docker logs clickhouse-26-5
 ./02-higher-order-primes.sh
 ./03-tokenize-highlight-query.sh
 </code></pre>
-<h3>📚 기능 상세</h3>
-<h4>1. <code>filesystem()</code> 테이블 함수</h4>
+<h3 id="-기능-상세">📚 기능 상세</h3>
+<h4 id="1-filesystem-테이블-함수">1. <code>filesystem()</code> 테이블 함수</h4>
 <p><code>filesystem('path')</code>는 디렉토리(기본 <code>user_files</code> 기준)의 내용을 항목당 한 행씩 SQL 테이블로 노출합니다. 컬럼은 <code>name</code>, <code>type</code>, <code>size</code>, <code>depth</code>, <code>modification_time</code>, <code>content</code>, 전체 Unix 권한 플래그를 포함합니다. (<a href="https://github.com/ClickHouse/ClickHouse/pull/53610">#53610</a>)</p>
 <p><strong>테스트 내용:</strong>
 - <code>INSERT INTO FUNCTION file(...)</code>로 샘플 파일 생성
@@ -241,7 +241,7 @@ docker logs clickhouse-26-5
 - 최근 수정 파일 (지난 1시간)
 - <code>filesystem()</code> 발견 + <code>file()</code> 데이터 읽기 결합
 - Unix 권한 감사 문자열 렌더링</p>
-<h4>2. 베어 함수 이름 + <code>isPrime</code> / <code>isProbablePrime</code></h4>
+<h4 id="2-베어-함수-이름--isprime--isprobableprime">2. 베어 함수 이름 + <code>isPrime</code> / <code>isProbablePrime</code></h4>
 <ul>
 <li>고차 함수 (<code>arrayMap</code>, <code>arrayFilter</code>, <code>arrayCount</code>, <code>arraySum</code> 등)가 람다 대신 <strong>베어 함수 이름</strong>을 받습니다. (<a href="https://github.com/ClickHouse/ClickHouse/pull/101033">#101033</a>)</li>
 <li><code>isPrime(n)</code> — <code>UInt64</code>의 정확한 소수 판정</li>
@@ -254,7 +254,7 @@ docker logs clickhouse-26-5
 - <code>UInt128</code>/<code>UInt256</code> Mersenne 소수 등 큰 수 확률 판정
 - 신뢰도 조정용 <code>rounds</code> 파라미터
 - <code>arrayCount</code>, <code>arraySum</code>과 결합</p>
-<h4>3. <code>tokenizeQuery</code> + <code>highlightQuery</code></h4>
+<h4 id="3-tokenizequery--highlightquery">3. <code>tokenizeQuery</code> + <code>highlightQuery</code></h4>
 <ul>
 <li><code>tokenizeQuery(s)</code> — SQL 문자열의 <strong>렉서</strong> 토큰 스트림 반환 (BareWord, Number, Whitespace 등)</li>
 <li><code>highlightQuery(s)</code> — <strong>파서</strong> 기반 구문 강조 범위 (keyword, identifier, function 등)</li>
@@ -269,7 +269,7 @@ docker logs clickhouse-26-5
 - 비교: 렉서 (많은 토큰) vs 파서 (의미 단위 범위)
 - 쿼리 코퍼스에서 식별자 추출
 - 쿼리 로그에서 키워드 빈도</p>
-<h3>🆕 26.5의 새로운 기능</h3>
+<h3 id="-265의-새로운-기능">🆕 26.5의 새로운 기능</h3>
 <ul>
 <li><strong><code>filesystem()</code></strong> 테이블 함수</li>
 <li>고차 함수의 <strong>베어 함수 이름</strong></li>
@@ -292,19 +292,19 @@ docker logs clickhouse-26-5
 <li><strong>WASM UDF</strong> <code>DETERMINISTIC</code> 선언</li>
 <li><strong>Grace hash join 자동 스필</strong> 기본 활성화 (<code>max_bytes_ratio_before_external_join = 0.5</code>)</li>
 </ul>
-<h3>🔍 추가 자료</h3>
+<h3 id="-추가-자료">🔍 추가 자료</h3>
 <ul>
 <li><strong>Release Presentation</strong>: <a href="https://presentations.clickhouse.com/2026-release-26.5/">ClickHouse 26.5</a></li>
 <li><strong>Release Video</strong>: <a href="https://www.youtube.com/watch?v=P1IDAvsi7p8">YouTube</a></li>
 <li><strong>Web Terminal Demo</strong>: <a href="https://play.clickhouse.com/webterminal?user=play">play.clickhouse.com/webterminal</a></li>
 </ul>
-<h3>📝 참고사항</h3>
+<h3 id="-참고사항">📝 참고사항</h3>
 <ul>
 <li>모든 기능은 ClickHouse 26.5.1에서 검증</li>
 <li>각 스크립트는 독립적으로 실행 가능</li>
 <li><code>filesystem()</code> 테스트는 <code>user_files</code>에 파일을 생성합니다 — 정리: <code>docker exec clickhouse-26-5 rm /var/lib/clickhouse/user_files/demo_*</code></li>
 </ul>
-<h3>📄 라이선스</h3>
+<h3 id="-라이선스">📄 라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 자유롭게 학습하고 수정하세요.</p>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p></div>

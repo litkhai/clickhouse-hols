@@ -36,24 +36,24 @@
     <span aria-hidden="true">/</span><code>local/releases/25.3</code>
     <span class="badge ok"><span class="en">verified on</span><span class="ko">검증</span> 25.3.14.14</span>
   </nav>
-  <div class="readme en"><h1>ClickHouse 25.3 LTS New Features Lab</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-253-lts-new-features-lab">ClickHouse 25.3 LTS New Features Lab</h1>
 <hr />
 <p>A hands-on laboratory for learning and testing ClickHouse 25.3 new features. This directory focuses on verified and working features newly added in ClickHouse 25.3 (released 2025-03-20, the first LTS release of 2025).</p>
-<h3>📋 Overview</h3>
+<h3 id="-overview">📋 Overview</h3>
 <p>ClickHouse 25.3 is an LTS release that adds two tools for making a decision instead of guessing at one, plus a batch of new functions. The query condition cache remembers which granules a filter could not match, so repeating that filter reads less. <code>estimateCompressionRatio</code> answers "which codec should this column use" from a <code>SELECT</code> rather than a write-and-measure loop.</p>
-<h3>🎯 Key Features</h3>
+<h3 id="-key-features">🎯 Key Features</h3>
 <ol>
 <li><strong>New Functions</strong> — <code>arraySymmetricDifference</code>, <code>keccak256</code>, <code>firstNonDefault</code>, <code>compareSubstrings</code>, Iceberg transform helpers</li>
 <li><strong>Query Condition Cache</strong> — <code>use_query_condition_cache</code> and <code>system.query_condition_cache</code></li>
 <li><strong><code>estimateCompressionRatio</code></strong> — estimate a codec's effect without writing the data</li>
 </ol>
-<h3>🚀 Quick Start</h3>
-<h4>Prerequisites</h4>
+<h3 id="-quick-start">🚀 Quick Start</h3>
+<h4 id="prerequisites">Prerequisites</h4>
 <ul>
 <li>macOS (with Docker Desktop)</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/oss-docker">oss-docker</a> environment</li>
 </ul>
-<h4>Setup and Run</h4>
+<h4 id="setup-and-run">Setup and Run</h4>
 <pre><code class="language-bash">cd local/releases/25.3
 ./00-setup.sh
 
@@ -61,8 +61,8 @@
 ./02-query-condition-cache.sh
 ./03-estimate-compression-ratio.sh
 </code></pre>
-<h3>📚 Feature Details</h3>
-<h4>1. New Functions (01-new-functions)</h4>
+<h3 id="-feature-details">📚 Feature Details</h3>
+<h4 id="1-new-functions-01-new-functions">1. New Functions (01-new-functions)</h4>
 <p><strong>New Features:</strong> <code>arraySymmetricDifference</code>, <code>keccak256</code>, <code>firstNonDefault</code>, <code>compareSubstrings</code>, <code>icebergTruncate</code>, <code>toYearNumSinceEpoch</code>, <code>toMonthNumSinceEpoch</code> — the function surface this release added, confirmed by diffing <code>system.functions</code> against 25.2.</p>
 <p><strong>Test Content:</strong>
 - <code>arraySymmetricDifference</code> on two and three arrays
@@ -86,7 +86,7 @@
 - Fallback chains over columns where empty means absent
 - Computing Iceberg partition values without leaving ClickHouse</p>
 <hr />
-<h4>2. Query Condition Cache (02-query-condition-cache)</h4>
+<h4 id="2-query-condition-cache-02-query-condition-cache">2. Query Condition Cache (02-query-condition-cache)</h4>
 <p><strong>New Feature:</strong> with <code>use_query_condition_cache = 1</code>, ClickHouse records per granule that a <code>WHERE</code> condition matched nothing. A later query with the same condition skips those granules instead of re-evaluating them. <code>system.query_condition_cache</code> exposes the entries.</p>
 <p><strong>Test Content:</strong>
 - A 3M-row log table where <code>status = 500</code> occupies a narrow id range
@@ -110,7 +110,7 @@
 - Repeated needle-in-haystack lookups over an append-only log table
 - Any workload where the same <code>WHERE</code> clause appears across many queries</p>
 <hr />
-<h4>3. <code>estimateCompressionRatio</code> (03-estimate-compression-ratio)</h4>
+<h4 id="3-estimatecompressionratio-03-estimate-compression-ratio">3. <code>estimateCompressionRatio</code> (03-estimate-compression-ratio)</h4>
 <p><strong>New Feature:</strong> an aggregate that estimates a column's compression ratio, either under the default codec or under a codec you name: <code>estimateCompressionRatio('Delta, ZSTD')(col)</code>.</p>
 <p><strong>Test Content:</strong>
 - One table with a constant column, a low-cardinality column, an incrementing column and a hash column
@@ -133,15 +133,15 @@
 - Auditing an existing schema for columns that would benefit from <code>Delta</code>/<code>DoubleDelta</code>
 - Justifying a codec change with numbers rather than intuition</p>
 <hr />
-<h3>🔧 Management</h3>
-<h4>ClickHouse Connection Info</h4>
+<h3 id="-management">🔧 Management</h3>
+<h4 id="clickhouse-connection-info">ClickHouse Connection Info</h4>
 <ul>
 <li><strong>Web UI</strong>: http://localhost:8123/play</li>
 <li><strong>HTTP API</strong>: http://localhost:8123</li>
 <li><strong>TCP</strong>: localhost:9000</li>
 <li><strong>User</strong>: default (no password)</li>
 </ul>
-<h4>Useful Commands</h4>
+<h4 id="useful-commands">Useful Commands</h4>
 <pre><code class="language-bash">cd ../../oss-docker
 ./status.sh
 ./client.sh 8123
@@ -149,7 +149,7 @@ docker logs clickhouse-25-3
 ./stop.sh
 ./stop.sh --cleanup
 </code></pre>
-<h3>📂 File Structure</h3>
+<h3 id="-file-structure">📂 File Structure</h3>
 <pre><code>25.3/
 ├── README.md                            # This document
 ├── 00-setup.sh                          # ClickHouse 25.3 installation script
@@ -160,7 +160,7 @@ docker logs clickhouse-25-3
 ├── 03-estimate-compression-ratio.sh     # Compression estimate runner
 └── 03-estimate-compression-ratio.sql    # Compression estimate SQL
 </code></pre>
-<h3>🆕 What's New in 25.3 LTS</h3>
+<h3 id="-whats-new-in-253-lts">🆕 What's New in 25.3 LTS</h3>
 <ul>
 <li><strong>Query condition cache</strong> — <code>use_query_condition_cache</code>, <code>system.query_condition_cache</code></li>
 <li><strong><code>estimateCompressionRatio</code></strong> aggregate (<a href="https://github.com/ClickHouse/ClickHouse/pull/76661">#76661</a>)</li>
@@ -175,12 +175,12 @@ docker logs clickhouse-25-3
 <li><strong>Profile events</strong> <code>FilterTransformPassedRows</code> / <code>FilterTransformPassedBytes</code> (<a href="https://github.com/ClickHouse/ClickHouse/pull/76662">#76662</a>)</li>
 <li><strong>Header forwarding to external HTTP authenticators</strong> (<a href="https://github.com/ClickHouse/ClickHouse/pull/77054">#77054</a>)</li>
 </ul>
-<h3>🔍 Additional Resources</h3>
+<h3 id="-additional-resources">🔍 Additional Resources</h3>
 <ul>
 <li><strong>Changelog</strong>: <a href="https://clickhouse.com/docs/whats-new/changelog">ClickHouse 25.3</a></li>
 <li><strong>ClickHouse Documentation</strong>: <a href="https://clickhouse.com/docs">docs.clickhouse.com</a></li>
 </ul>
-<h3>📝 Notes</h3>
+<h3 id="-notes">📝 Notes</h3>
 <ul>
 <li>All features verified on ClickHouse 25.3.14.14</li>
 <li>Each script can be executed independently</li>
@@ -188,22 +188,22 @@ docker logs clickhouse-25-3
 <li>Cleanup is commented out for inspection</li>
 <li>The changelog also lists low-cardinality decimal support, but <code>LowCardinality(Decimal(10, 2))</code> is still rejected on 25.3.14 with <code>ILLEGAL_TYPE_OF_ARGUMENT</code>, so it is not exercised here</li>
 </ul>
-<h3>📄 License</h3>
+<h3 id="-license">📄 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — free to learn from and modify.</p>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p>
 <p>For questions, see the main <a href="https://github.com/litkhai/clickhouse-hols/blob/main/README.md">clickhouse-hols README</a>.</p>
 <hr /></div>
-  <div class="readme ko"><p>ClickHouse 25.3 LTS 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 3월 20일 출시된 ClickHouse 25.3에서 검증된 작동 기능에 집중합니다. 2025년 첫 LTS 릴리스입니다.</p>
-<h3>📋 개요</h3>
+  <div class="readme ko" id="한국어"><p>ClickHouse 25.3 LTS 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 3월 20일 출시된 ClickHouse 25.3에서 검증된 작동 기능에 집중합니다. 2025년 첫 LTS 릴리스입니다.</p>
+<h3 id="-개요">📋 개요</h3>
 <p>ClickHouse 25.3은 "추측 대신 판단"을 돕는 두 가지 도구와 다수의 신규 함수를 담은 LTS 릴리스입니다. 쿼리 조건 캐시는 필터가 매칭될 수 없는 granule을 기억해 같은 필터의 재실행 시 읽는 양을 줄입니다. <code>estimateCompressionRatio</code>는 "이 컬럼에 어떤 코덱을 쓸까"를 쓰고-측정하는 반복 대신 <code>SELECT</code> 한 번으로 답합니다.</p>
-<h3>🎯 주요 기능</h3>
+<h3 id="-주요-기능">🎯 주요 기능</h3>
 <ol>
 <li><strong>신규 함수</strong> — <code>arraySymmetricDifference</code>, <code>keccak256</code>, <code>firstNonDefault</code>, <code>compareSubstrings</code>, Iceberg 변환 헬퍼</li>
 <li><strong>쿼리 조건 캐시</strong> — <code>use_query_condition_cache</code>, <code>system.query_condition_cache</code></li>
 <li><strong><code>estimateCompressionRatio</code></strong> — 데이터를 쓰지 않고 코덱 효과 추정</li>
 </ol>
-<h3>🚀 빠른 시작</h3>
+<h3 id="-빠른-시작">🚀 빠른 시작</h3>
 <pre><code class="language-bash">cd local/releases/25.3
 ./00-setup.sh
 
@@ -211,8 +211,8 @@ docker logs clickhouse-25-3
 ./02-query-condition-cache.sh
 ./03-estimate-compression-ratio.sh
 </code></pre>
-<h3>📚 기능 상세</h3>
-<h4>1. 신규 함수</h4>
+<h3 id="-기능-상세">📚 기능 상세</h3>
+<h4 id="1-신규-함수">1. 신규 함수</h4>
 <p><code>arraySymmetricDifference</code>, <code>keccak256</code>, <code>firstNonDefault</code>, <code>compareSubstrings</code>, <code>icebergTruncate</code>, <code>toYearNumSinceEpoch</code>, <code>toMonthNumSinceEpoch</code> — 25.2 대비 <code>system.functions</code> 차이로 확인한 이번 릴리스의 함수 추가분입니다.</p>
 <p><strong>테스트 내용:</strong>
 - 배열 2개·3개에 대한 <code>arraySymmetricDifference</code>
@@ -230,7 +230,7 @@ docker logs clickhouse-25-3
 - <code>firstNonDefault</code>는 타입별 기본값을 기준으로 하므로, <code>NULL</code> 없이 <code>0</code>과 <code>''</code>이 "없음"을 뜻하는 데이터에 적합합니다
 - <code>compareSubstrings(a, b, offset_a, offset_b, length)</code>의 오프셋은 0 기반이며 <code>-1</code>/<code>0</code>/<code>1</code>을 반환합니다
 - <code>toYearNumSinceEpoch</code> / <code>toMonthNumSinceEpoch</code>는 1970년 기준 카운트로, Iceberg의 연/월 파티션 값과 동일합니다</p>
-<h4>2. 쿼리 조건 캐시</h4>
+<h4 id="2-쿼리-조건-캐시">2. 쿼리 조건 캐시</h4>
 <p><code>use_query_condition_cache = 1</code>이면 ClickHouse가 <code>WHERE</code> 조건이 아무것도 매칭하지 못한 granule을 기록합니다. 이후 같은 조건의 쿼리는 그 granule을 재평가하지 않고 건너뜁니다. <code>system.query_condition_cache</code>에서 항목을 확인할 수 있습니다.</p>
 <p><strong>테스트 내용:</strong>
 - <code>status = 500</code>이 좁은 id 구간에 몰린 300만 행 로그 테이블
@@ -249,7 +249,7 @@ docker logs clickhouse-25-3
 - 항목 키는 <code>(파트, 조건 해시)</code>이고 <code>system.query_condition_cache</code>에 <code>part_name</code>·<code>key_hash</code>·<code>matching_marks</code> 비트맵이 보입니다
 - 선택도가 가치를 결정합니다. 좁은 id 구간을 겨냥한 조건은 대부분을 잘라내지만, 거의 모든 granule이 만족하는 <code>status = 200</code>은 기록할 게 없습니다
 - 새 파트는 기존 항목의 적용 대상이 아니므로 INSERT로 캐시가 낡을 수 없습니다</p>
-<h4>3. <code>estimateCompressionRatio</code></h4>
+<h4 id="3-estimatecompressionratio">3. <code>estimateCompressionRatio</code></h4>
 <p>기본 코덱 또는 지정한 코덱 기준으로 컬럼의 압축률을 추정하는 집계 함수입니다: <code>estimateCompressionRatio('Delta, ZSTD')(col)</code>.</p>
 <p><strong>테스트 내용:</strong>
 - 상수 컬럼·저카디널리티 컬럼·증가 컬럼·해시 컬럼을 가진 테이블
@@ -267,7 +267,7 @@ docker logs clickhouse-25-3
 - <strong>추정치는 낙관적입니다.</strong> 같은 <code>Delta, ZSTD</code> 컬럼이 여기서는 약 79로 추정됐지만 실제로 기록·머지된 뒤에는 3.6이었습니다. 크기 예측이 아니라 코덱 간 순위로 쓰세요
 - 5만 행 샘플이 7.8, 전체 50만 행이 7.9였습니다 — 코덱 선택에는 샘플로 충분합니다
 - 압축률이 1에 가깝다면 이미 압축 불가능한 컬럼이며 어떤 코덱도 구제하지 못합니다</p>
-<h3>🆕 25.3 LTS의 새로운 기능</h3>
+<h3 id="-253-lts의-새로운-기능">🆕 25.3 LTS의 새로운 기능</h3>
 <ul>
 <li><strong>쿼리 조건 캐시</strong> — <code>use_query_condition_cache</code>, <code>system.query_condition_cache</code></li>
 <li><strong><code>estimateCompressionRatio</code></strong> 집계 함수 (<a href="https://github.com/ClickHouse/ClickHouse/pull/76661">#76661</a>)</li>
@@ -282,12 +282,12 @@ docker logs clickhouse-25-3
 <li><strong>프로파일 이벤트</strong> <code>FilterTransformPassedRows</code> / <code>FilterTransformPassedBytes</code> (<a href="https://github.com/ClickHouse/ClickHouse/pull/76662">#76662</a>)</li>
 <li><strong>외부 HTTP 인증기로의 헤더 전달</strong> (<a href="https://github.com/ClickHouse/ClickHouse/pull/77054">#77054</a>)</li>
 </ul>
-<h3>🔍 추가 자료</h3>
+<h3 id="-추가-자료">🔍 추가 자료</h3>
 <ul>
 <li><strong>Changelog</strong>: <a href="https://clickhouse.com/docs/whats-new/changelog">ClickHouse 25.3</a></li>
 <li><strong>ClickHouse 공식 문서</strong>: <a href="https://clickhouse.com/docs">docs.clickhouse.com</a></li>
 </ul>
-<h3>📝 참고사항</h3>
+<h3 id="-참고사항">📝 참고사항</h3>
 <ul>
 <li>모든 기능은 ClickHouse 25.3.14.14에서 검증</li>
 <li>각 스크립트는 독립적으로 실행 가능</li>
@@ -295,7 +295,7 @@ docker logs clickhouse-25-3
 <li>정리(cleanup) 구문은 확인을 위해 주석 처리</li>
 <li>changelog에는 low-cardinality decimal 지원도 있지만, 25.3.14에서 <code>LowCardinality(Decimal(10, 2))</code>는 여전히 <code>ILLEGAL_TYPE_OF_ARGUMENT</code>로 거부되어 여기서는 다루지 않습니다</li>
 </ul>
-<h3>📄 라이선스</h3>
+<h3 id="-라이선스">📄 라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 자유롭게 학습하고 수정하세요.</p>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p></div>

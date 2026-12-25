@@ -36,10 +36,10 @@
     <span aria-hidden="true">/</span><code>local/releases</code>
     
   </nav>
-  <div class="readme en"><h1>ClickHouse Release Labs</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-release-labs">ClickHouse Release Labs</h1>
 <hr />
 <p>One directory per ClickHouse release, each a self-contained hands-on lab for that version's new features. Every lab installs its own server version, generates its own test data, and can be run independently.</p>
-<h3>🗂 Available Releases</h3>
+<h3 id="-available-releases">🗂 Available Releases</h3>
 <table>
 <thead>
 <tr>
@@ -227,14 +227,14 @@ there took fixing eleven of them: SQL that referenced functions and settings
 which do not exist, arguments in the wrong order, and aliases that shadowed the
 column they aggregated. Re-run any of them yourself with
 <code>.github/scripts/verify_release_lab.sh &lt;version&gt;</code>.</p>
-<h3>🚀 Running a Lab</h3>
+<h3 id="-running-a-lab">🚀 Running a Lab</h3>
 <pre><code class="language-bash">cd local/releases/26.7      # pick a version
 ./00-setup.sh               # install + start that ClickHouse version
 ./01-explain-analyze.sh     # run the labs in order
 ./02-at-time-zone.sh
 ./03-groupformat-tuple.sh
 </code></pre>
-<h3>🧱 How a Lab Is Built</h3>
+<h3 id="-how-a-lab-is-built">🧱 How a Lab Is Built</h3>
 <p>Every version directory follows the same layout:</p>
 <table>
 <thead>
@@ -262,24 +262,24 @@ column they aggregated. Re-run any of them yourself with
 </tr>
 </tbody>
 </table>
-<h3>⚠️ One Version at a Time</h3>
+<h3 id="️-one-version-at-a-time">⚠️ One Version at a Time</h3>
 <p><code>oss-docker/set.sh</code> maps the container to <strong>8123/9000</strong> when a single version is configured, so only one release runs at a time. Switching versions means re-running that version's <code>00-setup.sh</code>. Container names follow the version with dots replaced by hyphens — <code>26.7</code> → <code>clickhouse-26-7</code>.</p>
-<h3>🔧 Connection Info</h3>
+<h3 id="-connection-info">🔧 Connection Info</h3>
 <ul>
 <li><strong>Web UI</strong>: http://localhost:8123/play</li>
 <li><strong>HTTP API</strong>: http://localhost:8123</li>
 <li><strong>TCP</strong>: localhost:9000</li>
 <li><strong>User</strong>: default (no password)</li>
 </ul>
-<h3>🔍 Additional Resources</h3>
+<h3 id="-additional-resources">🔍 Additional Resources</h3>
 <ul>
 <li><strong>Changelog</strong>: <a href="https://clickhouse.com/docs/whats-new/changelog">docs.clickhouse.com/whats-new/changelog</a></li>
 <li><strong>Release Blogs</strong>: <a href="https://clickhouse.com/blog">clickhouse.com/blog</a></li>
 <li><strong>Release Presentations</strong>: <a href="https://presentations.clickhouse.com/">presentations.clickhouse.com</a></li>
 </ul>
 <hr /></div>
-  <div class="readme ko"><p>ClickHouse 릴리스별로 하나의 디렉토리를 두고, 각 버전의 신기능을 직접 실행해 보는 독립 실습 랩을 제공합니다. 각 랩은 자체적으로 해당 서버 버전을 설치하고 테스트 데이터를 생성하므로 독립적으로 실행할 수 있습니다.</p>
-<h3>🗂 제공 릴리스</h3>
+  <div class="readme ko" id="한국어"><p>ClickHouse 릴리스별로 하나의 디렉토리를 두고, 각 버전의 신기능을 직접 실행해 보는 독립 실습 랩을 제공합니다. 각 랩은 자체적으로 해당 서버 버전을 설치하고 테스트 데이터를 생성하므로 독립적으로 실행할 수 있습니다.</p>
+<h3 id="-제공-릴리스">🗂 제공 릴리스</h3>
 <table>
 <thead>
 <tr>
@@ -466,14 +466,14 @@ column they aggregated. Re-run any of them yourself with
 않는 함수·설정 참조, 뒤바뀐 인자 순서, 집계 대상 컬럼을 가리는 별칭 같은
 문제였습니다. 직접 재현하려면
 <code>.github/scripts/verify_release_lab.sh &lt;버전&gt;</code> 을 실행하세요.</p>
-<h3>🚀 랩 실행</h3>
+<h3 id="-랩-실행">🚀 랩 실행</h3>
 <pre><code class="language-bash">cd local/releases/26.7      # 버전 선택
 ./00-setup.sh               # 해당 ClickHouse 버전 설치 및 기동
 ./01-explain-analyze.sh     # 순서대로 실행
 ./02-at-time-zone.sh
 ./03-groupformat-tuple.sh
 </code></pre>
-<h3>🧱 랩 구성 방식</h3>
+<h3 id="-랩-구성-방식">🧱 랩 구성 방식</h3>
 <p>모든 버전 디렉토리는 동일한 구조를 따릅니다.</p>
 <table>
 <thead>
@@ -501,16 +501,16 @@ column they aggregated. Re-run any of them yourself with
 </tr>
 </tbody>
 </table>
-<h3>⚠️ 한 번에 한 버전</h3>
+<h3 id="️-한-번에-한-버전">⚠️ 한 번에 한 버전</h3>
 <p><code>oss-docker/set.sh</code>는 단일 버전이 구성된 경우 컨테이너를 <strong>8123/9000</strong>에 매핑하므로 한 번에 하나의 릴리스만 실행됩니다. 버전을 바꾸려면 해당 버전의 <code>00-setup.sh</code>를 다시 실행하세요. 컨테이너 이름은 버전의 점을 하이픈으로 바꾼 형태입니다 — <code>26.7</code> → <code>clickhouse-26-7</code>.</p>
-<h3>🔧 접속 정보</h3>
+<h3 id="-접속-정보">🔧 접속 정보</h3>
 <ul>
 <li><strong>Web UI</strong>: http://localhost:8123/play</li>
 <li><strong>HTTP API</strong>: http://localhost:8123</li>
 <li><strong>TCP</strong>: localhost:9000</li>
 <li><strong>User</strong>: default (비밀번호 없음)</li>
 </ul>
-<h3>🔍 추가 자료</h3>
+<h3 id="-추가-자료">🔍 추가 자료</h3>
 <ul>
 <li><strong>Changelog</strong>: <a href="https://clickhouse.com/docs/whats-new/changelog">docs.clickhouse.com/whats-new/changelog</a></li>
 <li><strong>Release Blogs</strong>: <a href="https://clickhouse.com/blog">clickhouse.com/blog</a></li>
@@ -518,9 +518,9 @@ column they aggregated. Re-run any of them yourself with
 </ul>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p>
-<h2>License</h2>
+<h2 id="license">License</h2>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h2>라이선스</h2>
+<h2 id="라이선스">라이선스</h2>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 저장소 전체와 동일합니다.</p></div>
   <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/releases"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
   <nav class="pager"><a class="step prev" href="../../../labs/local/oss-docker/index.html"><span class="dir"><span class="en">← Previous</span><span class="ko">← 이전</span></span><span class="what">ClickHouse OSS Environment</span></a><a class="step next" href="../../../labs/local/datalake-minio-catalog/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">Data Lake with MinIO and Multiple Catalogs</span></a></nav>

@@ -36,10 +36,10 @@
     <span aria-hidden="true">/</span><code>usecase/security-traffic-analysis</code>
     
   </nav>
-  <div class="readme en"><h1>Security Traffic Analysis Platform with ClickHouse</h1>
+  <div class="readme en" id="english"><h1 id="security-traffic-analysis-platform-with-clickhouse">Security Traffic Analysis Platform with ClickHouse</h1>
 <hr />
 <p>A comprehensive platform for security traffic analysis using ClickHouse, featuring real-time PII anonymization, automated attack detection, and vulnerability reproduction validation.</p>
-<h3>🎯 Purpose</h3>
+<h3 id="-purpose">🎯 Purpose</h3>
 <p>This lab provides practical experience with ClickHouse for security operations and traffic analysis:
 - HTTP packet data capture and analysis
 - Real-time PII (Personally Identifiable Information) detection and anonymization
@@ -48,7 +48,7 @@
 - Automated triage and severity classification
 - AI-ready anonymized dataset generation</p>
 <p>Whether you're building a security operations platform or analyzing traffic patterns, this lab demonstrates production-ready patterns for handling sensitive packet data at scale.</p>
-<h3>📊 Dataset Scale</h3>
+<h3 id="-dataset-scale">📊 Dataset Scale</h3>
 <ul>
 <li><strong>Normal Traffic</strong>: 5,000 HTTP requests</li>
 <li><strong>Attack Scenarios</strong>: SQL Injection, JWT exposure, API key leaks</li>
@@ -56,7 +56,7 @@
 <li><strong>Time Window</strong>: Real-time + historical (configurable TTL)</li>
 <li><strong>Demo Data</strong>: Realistic security traffic analysis scenarios with before/after patch validation</li>
 </ul>
-<h3>📁 File Structure</h3>
+<h3 id="-file-structure">📁 File Structure</h3>
 <pre><code>security-traffic-analysis/
 ├── README.md                                   # This file
 ├── 01-create-database.sql                      # Database setup
@@ -73,7 +73,7 @@
 ├── 12-vector-integration.sql                   # Python/API integration guide
 └── 99-cleanup.sql                              # Cleanup script
 </code></pre>
-<h3>🚀 Quick Start</h3>
+<h3 id="-quick-start">🚀 Quick Start</h3>
 <p>Execute core labs in sequence:</p>
 <pre><code class="language-bash">cd usecase/security-traffic-analysis
 
@@ -105,8 +105,8 @@ done
     echo &quot;&quot;
 done
 </code></pre>
-<h3>📖 Detailed Lab Steps</h3>
-<h4>1. Database Setup</h4>
+<h3 id="-detailed-lab-steps">📖 Detailed Lab Steps</h3>
+<h4 id="1-database-setup">1. Database Setup</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 01-create-database.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -114,7 +114,7 @@ done
 - Sets up USE context</p>
 <p><strong>Expected time</strong>: ~1 second</p>
 <hr />
-<h4>2. Core Tables Creation</h4>
+<h4 id="2-core-tables-creation">2. Core Tables Creation</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 02-create-tables.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -128,7 +128,7 @@ done
 - Adds secondary indexes for efficient queries</p>
 <p><strong>Expected time</strong>: ~2-3 seconds</p>
 <hr />
-<h4>3. Real-time Materialized Views</h4>
+<h4 id="3-real-time-materialized-views">3. Real-time Materialized Views</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 03-create-materialized-views-realtime.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -142,7 +142,7 @@ done
     - Context snippets (masked)</p>
 <p><strong>Expected time</strong>: ~2-3 seconds</p>
 <hr />
-<h4>4. Refreshable Materialized Views</h4>
+<h4 id="4-refreshable-materialized-views">4. Refreshable Materialized Views</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 04-create-refreshable-mvs.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -157,7 +157,7 @@ done
 <p><strong>Expected time</strong>: ~2-3 seconds</p>
 <p><strong>Note</strong>: Refreshable MVs require ClickHouse Cloud or recent self-managed versions</p>
 <hr />
-<h4>5. Demo Data Generation</h4>
+<h4 id="5-demo-data-generation">5. Demo Data Generation</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 05-generate-demo-data.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -170,7 +170,7 @@ done
 - Generates various PII patterns for testing</p>
 <p><strong>Expected time</strong>: ~5-10 seconds</p>
 <hr />
-<h4>6. Demo Queries</h4>
+<h4 id="6-demo-queries">6. Demo Queries</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 06-demo-queries.sql
 </code></pre>
 <p><strong>Query scenarios</strong>:
@@ -189,7 +189,7 @@ done
   - AI training dataset export</p>
 <p><strong>Expected time</strong>: ~5-30 seconds per query</p>
 <hr />
-<h4>7. Utility Functions and Views</h4>
+<h4 id="7-utility-functions-and-views">7. Utility Functions and Views</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 07-utility-functions.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -201,10 +201,10 @@ done
 - Creates convenience views for common queries</p>
 <p><strong>Expected time</strong>: ~2-3 seconds</p>
 <hr />
-<h3>🔍 Advanced Lab: Vector Search (Optional)</h3>
+<h3 id="-advanced-lab-vector-search-optional">🔍 Advanced Lab: Vector Search (Optional)</h3>
 <p><strong>Prerequisites</strong>: ClickHouse 24.8+ (Vector Search GA)</p>
 <p>This advanced section demonstrates AI-powered threat detection using vector embeddings and semantic similarity search.</p>
-<h4>8. Vector Search Setup</h4>
+<h4 id="8-vector-search-setup">8. Vector Search Setup</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 08-vector-search-setup.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -219,7 +219,7 @@ done
 - HNSW (Hierarchical Navigable Small World) enables fast approximate search</p>
 <p><strong>Expected time</strong>: ~2-3 seconds</p>
 <hr />
-<h4>9. Embeddings Tables</h4>
+<h4 id="9-embeddings-tables">9. Embeddings Tables</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 09-vector-embeddings-tables.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -235,7 +235,7 @@ done
 - Automated triage prioritization</p>
 <p><strong>Expected time</strong>: ~2-3 seconds</p>
 <hr />
-<h4>10. Vector Demo Data</h4>
+<h4 id="10-vector-demo-data">10. Vector Demo Data</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 10-vector-demo-data.sql
 </code></pre>
 <p><strong>What it does</strong>:
@@ -247,7 +247,7 @@ done
 <p><strong>Note</strong>: Uses mock embeddings for demo. Production requires OpenAI API or Sentence Transformers.</p>
 <p><strong>Expected time</strong>: ~3-5 seconds</p>
 <hr />
-<h4>11. Vector Search Queries</h4>
+<h4 id="11-vector-search-queries">11. Vector Search Queries</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 11-vector-search-queries.sql
 </code></pre>
 <p><strong>Query scenarios</strong>:
@@ -273,7 +273,7 @@ done
   - Combined heuristic + vector scoring</p>
 <p><strong>Expected time</strong>: ~5-30 seconds per query</p>
 <hr />
-<h4>12. Python Integration</h4>
+<h4 id="12-python-integration">12. Python Integration</h4>
 <pre><code class="language-bash"># View the integration guide
 cat 12-vector-integration.sql
 </code></pre>
@@ -292,8 +292,8 @@ cat 12-vector-integration.sql
 - Best practices and deployment guide</p>
 <p><strong>Expected time</strong>: Study material (no execution required)</p>
 <hr />
-<h3>🔧 Use Cases</h3>
-<h4>1️⃣ Vulnerability Reproduction Automation</h4>
+<h3 id="-use-cases">🔧 Use Cases</h3>
+<h4 id="1️⃣-vulnerability-reproduction-automation">1️⃣ Vulnerability Reproduction Automation</h4>
 <p><strong>Goal</strong>: Automatically validate bug reports and verify patches</p>
 <table>
 <thead>
@@ -334,7 +334,7 @@ WHERE report_id = 'BUG-2024-1234'
 GROUP BY report_id;
 </code></pre>
 <hr />
-<h4>2️⃣ Automated Attack Detection</h4>
+<h4 id="2️⃣-automated-attack-detection">2️⃣ Automated Attack Detection</h4>
 <p><strong>Goal</strong>: Detect abuse and malicious activity in security traffic analysis traffic</p>
 <table>
 <thead>
@@ -373,7 +373,7 @@ WHERE bruteforce_score &gt; 0.7 OR scanner_score &gt; 0.7
 ORDER BY bruteforce_score DESC;
 </code></pre>
 <hr />
-<h4>3️⃣ PII Detection and Anonymization</h4>
+<h4 id="3️⃣-pii-detection-and-anonymization">3️⃣ PII Detection and Anonymization</h4>
 <p><strong>Goal</strong>: Automatically detect and mask sensitive information in responses</p>
 <table>
 <thead>
@@ -421,7 +421,7 @@ GROUP BY pii_type
 ORDER BY exposure_count DESC;
 </code></pre>
 <hr />
-<h3>🛠 Prerequisites</h3>
+<h3 id="-prerequisites">🛠 Prerequisites</h3>
 <p><strong>System Requirements</strong>:
 - <strong>ClickHouse Version</strong>: 23.8+ (for Refreshable MVs on Cloud, 24.1+ for self-managed)
 - <strong>Memory</strong>: Minimum 4GB RAM (8GB+ recommended)
@@ -437,7 +437,7 @@ ORDER BY exposure_count DESC;
 - CREATE VIEW
 - INSERT data</p>
 <hr />
-<h3>💡 Performance Tips</h3>
+<h3 id="-performance-tips">💡 Performance Tips</h3>
 <ol>
 <li>
 <p><strong>Index Usage</strong>:
@@ -469,36 +469,36 @@ ORDER BY exposure_count DESC;
 </li>
 </ol>
 <hr />
-<h3>🔍 Troubleshooting</h3>
-<h4>Issue: "Table already exists" error</h4>
+<h3 id="-troubleshooting">🔍 Troubleshooting</h3>
+<h4 id="issue-table-already-exists-error">Issue: "Table already exists" error</h4>
 <p><strong>Solution</strong>: Run cleanup script first</p>
 <pre><code class="language-bash">clickhouse-client --queries-file 99-cleanup.sql
 </code></pre>
-<h4>Issue: Refreshable MVs not supported</h4>
+<h4 id="issue-refreshable-mvs-not-supported">Issue: Refreshable MVs not supported</h4>
 <p><strong>Symptom</strong>: Error creating <code>mv_attack_detection</code>
 <strong>Solution</strong>:
 - Ensure ClickHouse version 23.8+ (Cloud) or 24.1+ (self-managed)
 - Alternative: Use regular MVs with INSERT SELECT scheduled queries</p>
-<h4>Issue: Out of memory during data generation</h4>
+<h4 id="issue-out-of-memory-during-data-generation">Issue: Out of memory during data generation</h4>
 <p><strong>Symptom</strong>: Query fails during <code>05-generate-demo-data.sql</code>
 <strong>Solution</strong>:
 - Reduce <code>numbers()</code> range in INSERT statements
 - Generate data in smaller batches
 - Increase available memory</p>
-<h4>Issue: Slow query performance</h4>
+<h4 id="issue-slow-query-performance">Issue: Slow query performance</h4>
 <p><strong>Solution</strong>:
 - Check partition pruning: <code>EXPLAIN SELECT ...</code>
 - Verify indexes: <code>SHOW CREATE TABLE http_packets</code>
 - Use <code>SYSTEM RELOAD DICTIONARIES</code> if using dictionaries
 - Check merge status: <code>SELECT * FROM system.merges</code></p>
-<h4>Issue: PII not being detected</h4>
+<h4 id="issue-pii-not-being-detected">Issue: PII not being detected</h4>
 <p><strong>Symptom</strong>: <code>detected_pii_types</code> array is empty
 <strong>Solution</strong>:
 - Verify regex patterns in <code>mv_anonymize_packets</code>
 - Check source data format matches patterns
 - Test regex with <code>SELECT match(response_body, 'eyJ[A-Za-z0-9_-]{10,}...')</code></p>
 <hr />
-<h3>🧹 Cleanup</h3>
+<h3 id="-cleanup">🧹 Cleanup</h3>
 <p>To remove all demo data and objects:</p>
 <pre><code class="language-bash">clickhouse-client --queries-file 99-cleanup.sql
 </code></pre>
@@ -510,7 +510,7 @@ ORDER BY exposure_count DESC;
 - Database (optional - commented out by default)</p>
 <p><strong>Expected time</strong>: ~2-3 seconds</p>
 <hr />
-<h3>📚 Key Learning Points</h3>
+<h3 id="-key-learning-points">📚 Key Learning Points</h3>
 <ol>
 <li><strong>Real-time Data Processing</strong>: Materialized views for instant data transformation</li>
 <li><strong>PII Handling</strong>: Regex-based detection and masking strategies</li>
@@ -527,18 +527,18 @@ ORDER BY exposure_count DESC;
    - Production-ready integration patterns</li>
 </ol>
 <hr />
-<h3>📝 License</h3>
+<h3 id="-license">📝 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
 <hr />
-<h3>👤 Author</h3>
+<h3 id="-author">👤 Author</h3>
 <p>Created: 2026-01-31
 Updated: 2026-02-01</p>
 <hr />
-<h3>From the notes site (migrated, not verified)</h3>
+<h3 id="from-the-notes-site-migrated-not-verified">From the notes site (migrated, not verified)</h3>
 <blockquote>
 <p>Moved on 2026-10-06 from the author's notes site (clickhouse.kr); not re-run here. English is an LLM-assisted translation.</p>
 </blockquote>
-<h4>Background: challenges in a security-testing environment</h4>
+<h4 id="background-challenges-in-a-security-testing-environment">Background: challenges in a security-testing environment</h4>
 <p>Running penetration tests, red-team exercises or external security-validation programs raises a few common challenges.</p>
 <p><strong>1) Validation bottleneck</strong></p>
 <ul>
@@ -558,7 +558,7 @@ Updated: 2026-02-01</p>
 <li>JWTs, API keys and personal data are stored in logs as they are</li>
 <li>Compliance issues (GDPR, personal-data protection law)</li>
 </ul>
-<h4>Why ClickHouse?</h4>
+<h4 id="why-clickhouse">Why ClickHouse?</h4>
 <table>
 <thead>
 <tr>
@@ -589,7 +589,7 @@ Updated: 2026-02-01</p>
 </tr>
 </tbody>
 </table>
-<h4>Use case 1: security-event sequence analysis and patch verification</h4>
+<h4 id="use-case-1-security-event-sequence-analysis-and-patch-verification">Use case 1: security-event sequence analysis and patch verification</h4>
 <p>Pull the requests that belong to one event (<code>event_id</code>) in time order to rebuild the attack sequence, then compare before and after a patch to check for regressions.</p>
 <pre><code class="language-sql">-- Full request sequence of a SQL Injection event
 SELECT
@@ -636,7 +636,7 @@ GROUP BY phase
 ORDER BY phase;
 </code></pre>
 <p>The note's example result: in BEFORE_PATCH, 3 of 4 requests triggered the vulnerability; in AFTER_PATCH, 0 of 2.</p>
-<h4>Use case 2: real-time detection and blocking of anomalous traffic</h4>
+<h4 id="use-case-2-real-time-detection-and-blocking-of-anomalous-traffic">Use case 2: real-time detection and blocking of anomalous traffic</h4>
 <p>The note scores anomaly types from traffic patterns (request count, unique endpoints, response time, error rate) and hands detected sources to a block list and WAF integration.</p>
 <table>
 <thead>
@@ -669,7 +669,7 @@ ORDER BY phase;
 </tr>
 </tbody>
 </table>
-<h4>Use case 3: automatic anonymization of response data</h4>
+<h4 id="use-case-3-automatic-anonymization-of-response-data">Use case 3: automatic anonymization of response data</h4>
 <p>When a raw packet arrives, a Materialized View writes it to an anonymized table in real time. Identifiers (tester_id, source_ip) become SHA256 hashes, the response body is masked with regexes (JWT, API key, email and so on), and the detected PII types (<code>detected_pii_types</code>) are recorded alongside. For example <code>{token: eyJhbG..., email: ...}</code> becomes <code>{token: [JWT_REDACTED], email: [EMAIL_REDACTED]}</code>.</p>
 <pre><code class="language-sql">CREATE MATERIALIZED VIEW security_analytics.mv_anonymize_packets
 TO security_analytics.http_packets_anonymized
@@ -683,7 +683,7 @@ SELECT
     request_method,
     -- ... (the response body is then masked with replaceRegexpAll)
 </code></pre>
-<h4>Conclusion</h4>
+<h4 id="conclusion">Conclusion</h4>
 <table>
 <thead>
 <tr>
@@ -719,8 +719,8 @@ SELECT
 <p>Extensions: Grafana dashboards and real-time alerts (Slack/PagerDuty); WAF integration, CI/CD integration and automated regression tests; better Vector Search, anomaly-detection models, automatic classifiers and RAG-based analysis; more data sources such as DNS query logs, TLS handshakes and application logs.</p>
 <p>The note summarizes that <strong>Refreshable Materialized Views</strong> let ClickHouse run periodic batch jobs without a separate scheduler, keeping the architecture simple. Adding Vector Search makes it possible to detect variant attack patterns that regexes miss, filter out duplicate events automatically, and search past security events in natural language.</p>
 <hr /></div>
-  <div class="readme ko"><p>ClickHouse를 활용한 보안 트래픽 분석 패킷 분석 플랫폼입니다. 실시간 PII 비식별화, 자동화된 공격 탐지, 취약점 재현 검증 기능을 제공합니다.</p>
-<h3>🎯 목적</h3>
+  <div class="readme ko" id="한국어"><p>ClickHouse를 활용한 보안 트래픽 분석 패킷 분석 플랫폼입니다. 실시간 PII 비식별화, 자동화된 공격 탐지, 취약점 재현 검증 기능을 제공합니다.</p>
+<h3 id="-목적">🎯 목적</h3>
 <p>이 랩은 보안 운영 및 보안 트래픽 분석 관리를 위한 ClickHouse 실무 경험을 제공합니다:
 - HTTP 패킷 데이터 캡처 및 분석
 - 실시간 PII(개인식별정보) 탐지 및 비식별화
@@ -729,7 +729,7 @@ SELECT
 - 자동 트리아지 및 심각도 분류
 - AI 학습용 비식별화 데이터셋 생성</p>
 <p>보안 운영 플랫폼을 구축하거나 보안 트래픽 분석 프로그램을 관리하는 경우, 이 랩은 대규모 민감한 패킷 데이터 처리를 위한 프로덕션 수준의 패턴을 제시합니다.</p>
-<h3>📊 데이터셋 규모</h3>
+<h3 id="-데이터셋-규모">📊 데이터셋 규모</h3>
 <ul>
 <li><strong>정상 트래픽</strong>: 5,000개 HTTP 요청</li>
 <li><strong>공격 시나리오</strong>: SQL Injection, JWT 노출, API 키 유출</li>
@@ -737,7 +737,7 @@ SELECT
 <li><strong>시간 윈도우</strong>: 실시간 + 히스토리컬 (TTL 설정 가능)</li>
 <li><strong>데모 데이터</strong>: 패치 전후 검증을 포함한 실제 보안 트래픽 분석 시나리오</li>
 </ul>
-<h3>📁 파일 구조</h3>
+<h3 id="-파일-구조">📁 파일 구조</h3>
 <pre><code>security-traffic-analysis/
 ├── README.md                                   # 이 파일
 ├── 01-create-database.sql                      # 데이터베이스 설정
@@ -754,7 +754,7 @@ SELECT
 ├── 12-vector-integration.sql                   # Python/API 통합 가이드
 └── 99-cleanup.sql                              # 정리 스크립트
 </code></pre>
-<h3>🚀 빠른 시작</h3>
+<h3 id="-빠른-시작">🚀 빠른 시작</h3>
 <p>핵심 실습을 순서대로 실행:</p>
 <pre><code class="language-bash">cd usecase/security-traffic-analysis
 
@@ -786,8 +786,8 @@ done
     echo &quot;&quot;
 done
 </code></pre>
-<h3>📖 상세 랩 단계</h3>
-<h4>1. 데이터베이스 설정</h4>
+<h3 id="-상세-랩-단계">📖 상세 랩 단계</h3>
+<h4 id="1-데이터베이스-설정">1. 데이터베이스 설정</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 01-create-database.sql
 </code></pre>
 <p><strong>수행 내용</strong>:
@@ -795,7 +795,7 @@ done
 - USE 컨텍스트 설정</p>
 <p><strong>예상 시간</strong>: ~1초</p>
 <hr />
-<h4>2. 핵심 테이블 생성</h4>
+<h4 id="2-핵심-테이블-생성">2. 핵심 테이블 생성</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 02-create-tables.sql
 </code></pre>
 <p><strong>수행 내용</strong>:
@@ -809,7 +809,7 @@ done
 - 효율적인 쿼리를 위한 보조 인덱스 추가</p>
 <p><strong>예상 시간</strong>: ~2-3초</p>
 <hr />
-<h4>3. 실시간 Materialized Views</h4>
+<h4 id="3-실시간-materialized-views">3. 실시간 Materialized Views</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 03-create-materialized-views-realtime.sql
 </code></pre>
 <p><strong>수행 내용</strong>:
@@ -823,7 +823,7 @@ done
     - 컨텍스트 스니펫 (마스킹됨)</p>
 <p><strong>예상 시간</strong>: ~2-3초</p>
 <hr />
-<h4>4. Refreshable Materialized Views</h4>
+<h4 id="4-refreshable-materialized-views-1">4. Refreshable Materialized Views</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 04-create-refreshable-mvs.sql
 </code></pre>
 <p><strong>수행 내용</strong>:
@@ -838,7 +838,7 @@ done
 <p><strong>예상 시간</strong>: ~2-3초</p>
 <p><strong>참고</strong>: Refreshable MV는 ClickHouse Cloud 또는 최신 self-managed 버전 필요</p>
 <hr />
-<h4>5. 데모 데이터 생성</h4>
+<h4 id="5-데모-데이터-생성">5. 데모 데이터 생성</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 05-generate-demo-data.sql
 </code></pre>
 <p><strong>수행 내용</strong>:
@@ -851,7 +851,7 @@ done
 - 테스트용 다양한 PII 패턴 생성</p>
 <p><strong>예상 시간</strong>: ~5-10초</p>
 <hr />
-<h4>6. 데모 쿼리</h4>
+<h4 id="6-데모-쿼리">6. 데모 쿼리</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 06-demo-queries.sql
 </code></pre>
 <p><strong>쿼리 시나리오</strong>:
@@ -870,7 +870,7 @@ done
   - AI 학습용 데이터셋 추출</p>
 <p><strong>예상 시간</strong>: 쿼리당 ~5-30초</p>
 <hr />
-<h4>7. 유틸리티 함수 및 뷰</h4>
+<h4 id="7-유틸리티-함수-및-뷰">7. 유틸리티 함수 및 뷰</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 07-utility-functions.sql
 </code></pre>
 <p><strong>수행 내용</strong>:
@@ -882,10 +882,10 @@ done
 - 자주 사용하는 쿼리용 편의 뷰 생성</p>
 <p><strong>예상 시간</strong>: ~2-3초</p>
 <hr />
-<h3>🔍 고급 실습: Vector Search (선택 사항)</h3>
+<h3 id="-고급-실습-vector-search-선택-사항">🔍 고급 실습: Vector Search (선택 사항)</h3>
 <p><strong>사전 요구사항</strong>: ClickHouse 24.8+ (Vector Search GA)</p>
 <p>이 고급 섹션에서는 벡터 임베딩과 시맨틱 유사도 검색을 활용한 AI 기반 위협 탐지를 실습합니다.</p>
-<h4>8. Vector Search 설정</h4>
+<h4 id="8-vector-search-설정">8. Vector Search 설정</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 08-vector-search-setup.sql
 </code></pre>
 <p><strong>수행 내용</strong>:
@@ -900,7 +900,7 @@ done
 - HNSW (Hierarchical Navigable Small World)로 빠른 근사 검색 가능</p>
 <p><strong>예상 시간</strong>: ~2-3초</p>
 <hr />
-<h4>9. 임베딩 테이블 생성</h4>
+<h4 id="9-임베딩-테이블-생성">9. 임베딩 테이블 생성</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 09-vector-embeddings-tables.sql
 </code></pre>
 <p><strong>수행 내용</strong>:
@@ -916,7 +916,7 @@ done
 - 자동 트리아지 우선순위 지정</p>
 <p><strong>예상 시간</strong>: ~2-3초</p>
 <hr />
-<h4>10. Vector 데모 데이터 생성</h4>
+<h4 id="10-vector-데모-데이터-생성">10. Vector 데모 데이터 생성</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 10-vector-demo-data.sql
 </code></pre>
 <p><strong>수행 내용</strong>:
@@ -928,7 +928,7 @@ done
 <p><strong>참고</strong>: 데모용 Mock 임베딩 사용. 프로덕션에서는 OpenAI API 또는 Sentence Transformers 필요.</p>
 <p><strong>예상 시간</strong>: ~3-5초</p>
 <hr />
-<h4>11. Vector Search 쿼리 실습</h4>
+<h4 id="11-vector-search-쿼리-실습">11. Vector Search 쿼리 실습</h4>
 <pre><code class="language-bash">clickhouse-client --queries-file 11-vector-search-queries.sql
 </code></pre>
 <p><strong>쿼리 시나리오</strong>:
@@ -954,7 +954,7 @@ done
   - 휴리스틱 + 벡터 결합 점수</p>
 <p><strong>예상 시간</strong>: 쿼리당 ~5-30초</p>
 <hr />
-<h4>12. Python 통합</h4>
+<h4 id="12-python-통합">12. Python 통합</h4>
 <pre><code class="language-bash"># 통합 가이드 확인
 cat 12-vector-integration.sql
 </code></pre>
@@ -973,8 +973,8 @@ cat 12-vector-integration.sql
 - 베스트 프랙티스 및 배포 가이드</p>
 <p><strong>예상 시간</strong>: 학습 자료 (실행 불필요)</p>
 <hr />
-<h3>🔧 유즈케이스</h3>
-<h4>1️⃣ 취약점 재현 자동화</h4>
+<h3 id="-유즈케이스">🔧 유즈케이스</h3>
+<h4 id="1️⃣-취약점-재현-자동화">1️⃣ 취약점 재현 자동화</h4>
 <p><strong>목표</strong>: 버그 리포트 자동 검증 및 패치 확인</p>
 <table>
 <thead>
@@ -1015,7 +1015,7 @@ WHERE report_id = 'BUG-2024-1234'
 GROUP BY report_id;
 </code></pre>
 <hr />
-<h4>2️⃣ 자동화 공격 탐지</h4>
+<h4 id="2️⃣-자동화-공격-탐지">2️⃣ 자동화 공격 탐지</h4>
 <p><strong>목표</strong>: 보안 트래픽 분석 트래픽에서 남용 및 악의적 활동 탐지</p>
 <table>
 <thead>
@@ -1054,7 +1054,7 @@ WHERE bruteforce_score &gt; 0.7 OR scanner_score &gt; 0.7
 ORDER BY bruteforce_score DESC;
 </code></pre>
 <hr />
-<h4>3️⃣ PII 탐지 및 비식별화</h4>
+<h4 id="3️⃣-pii-탐지-및-비식별화">3️⃣ PII 탐지 및 비식별화</h4>
 <p><strong>목표</strong>: 응답의 민감정보 자동 탐지 및 마스킹</p>
 <table>
 <thead>
@@ -1102,7 +1102,7 @@ GROUP BY pii_type
 ORDER BY exposure_count DESC;
 </code></pre>
 <hr />
-<h3>🛠 사전 요구사항</h3>
+<h3 id="-사전-요구사항">🛠 사전 요구사항</h3>
 <p><strong>시스템 요구사항</strong>:
 - <strong>ClickHouse 버전</strong>: 23.8+ (Cloud Refreshable MV), 24.1+ (self-managed)
 - <strong>메모리</strong>: 최소 4GB RAM (8GB+ 권장)
@@ -1118,7 +1118,7 @@ ORDER BY exposure_count DESC;
 - CREATE VIEW
 - INSERT 데이터</p>
 <hr />
-<h3>💡 성능 팁</h3>
+<h3 id="-성능-팁">💡 성능 팁</h3>
 <ol>
 <li>
 <p><strong>인덱스 활용</strong>:
@@ -1150,36 +1150,36 @@ ORDER BY exposure_count DESC;
 </li>
 </ol>
 <hr />
-<h3>🔍 트러블슈팅</h3>
-<h4>문제: "Table already exists" 오류</h4>
+<h3 id="-트러블슈팅">🔍 트러블슈팅</h3>
+<h4 id="문제-table-already-exists-오류">문제: "Table already exists" 오류</h4>
 <p><strong>해결방법</strong>: 먼저 정리 스크립트 실행</p>
 <pre><code class="language-bash">clickhouse-client --queries-file 99-cleanup.sql
 </code></pre>
-<h4>문제: Refreshable MV 지원되지 않음</h4>
+<h4 id="문제-refreshable-mv-지원되지-않음">문제: Refreshable MV 지원되지 않음</h4>
 <p><strong>증상</strong>: <code>mv_attack_detection</code> 생성 시 오류
 <strong>해결방법</strong>:
 - ClickHouse 버전 23.8+ (Cloud) 또는 24.1+ (self-managed) 확인
 - 대안: 예약된 INSERT SELECT로 일반 MV 사용</p>
-<h4>문제: 데이터 생성 중 메모리 부족</h4>
+<h4 id="문제-데이터-생성-중-메모리-부족">문제: 데이터 생성 중 메모리 부족</h4>
 <p><strong>증상</strong>: <code>05-generate-demo-data.sql</code> 실행 중 쿼리 실패
 <strong>해결방법</strong>:
 - INSERT 문의 <code>numbers()</code> 범위 줄이기
 - 데이터를 더 작은 배치로 생성
 - 사용 가능한 메모리 증가</p>
-<h4>문제: 느린 쿼리 성능</h4>
+<h4 id="문제-느린-쿼리-성능">문제: 느린 쿼리 성능</h4>
 <p><strong>해결방법</strong>:
 - 파티션 프루닝 확인: <code>EXPLAIN SELECT ...</code>
 - 인덱스 검증: <code>SHOW CREATE TABLE http_packets</code>
 - 딕셔너리 사용 시 <code>SYSTEM RELOAD DICTIONARIES</code>
 - 머지 상태 확인: <code>SELECT * FROM system.merges</code></p>
-<h4>문제: PII가 탐지되지 않음</h4>
+<h4 id="문제-pii가-탐지되지-않음">문제: PII가 탐지되지 않음</h4>
 <p><strong>증상</strong>: <code>detected_pii_types</code> 배열이 비어있음
 <strong>해결방법</strong>:
 - <code>mv_anonymize_packets</code>의 정규식 패턴 확인
 - 소스 데이터 형식이 패턴과 일치하는지 확인
 - 정규식 테스트: <code>SELECT match(response_body, 'eyJ[A-Za-z0-9_-]{10,}...')</code></p>
 <hr />
-<h3>🧹 정리</h3>
+<h3 id="-정리">🧹 정리</h3>
 <p>모든 데모 데이터 및 객체 제거:</p>
 <pre><code class="language-bash">clickhouse-client --queries-file 99-cleanup.sql
 </code></pre>
@@ -1191,7 +1191,7 @@ ORDER BY exposure_count DESC;
 - Database (선택사항 - 기본적으로 주석 처리)</p>
 <p><strong>예상 시간</strong>: ~2-3초</p>
 <hr />
-<h3>📚 주요 학습 포인트</h3>
+<h3 id="-주요-학습-포인트">📚 주요 학습 포인트</h3>
 <ol>
 <li><strong>실시간 데이터 처리</strong>: 즉각적인 데이터 변환을 위한 Materialized View</li>
 <li><strong>PII 처리</strong>: 정규식 기반 탐지 및 마스킹 전략</li>
@@ -1208,17 +1208,17 @@ ORDER BY exposure_count DESC;
    - 프로덕션 준비 통합 패턴</li>
 </ol>
 <hr />
-<h3>📝 라이선스</h3>
+<h3 id="-라이선스">📝 라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 저장소 전체와 동일합니다.</p>
 <hr />
-<h3>👤 작성자</h3>
+<h3 id="-작성자">👤 작성자</h3>
 <p>작성일: 2026-01-31
 업데이트: 2026-02-01</p>
-<h3>노트 사이트에서 옮긴 내용 (이관본, 미검증)</h3>
+<h3 id="노트-사이트에서-옮긴-내용-이관본-미검증">노트 사이트에서 옮긴 내용 (이관본, 미검증)</h3>
 <blockquote>
 <p>2026-10-06 작성자의 노트 사이트(clickhouse.kr)에서 옮겼습니다. 이 저장소에서 다시 실행하지 않았습니다. 영어본은 LLM 도움으로 번역한 것입니다.</p>
 </blockquote>
-<h4>배경: 보안 테스트 환경의 도전 과제</h4>
+<h4 id="배경-보안-테스트-환경의-도전-과제">배경: 보안 테스트 환경의 도전 과제</h4>
 <p>침투 테스트, 레드팀 훈련, 외부 보안 검증 프로그램 등을 운영할 때 몇 가지 공통적인 도전 과제가 발생합니다.</p>
 <p><strong>1) 검증(Validation) 병목</strong></p>
 <ul>
@@ -1238,7 +1238,7 @@ ORDER BY exposure_count DESC;
 <li>JWT, API Key, 개인정보 등이 로그에 그대로 저장됨</li>
 <li>규정 준수(GDPR, 개인정보보호법) 이슈</li>
 </ul>
-<h4>왜 ClickHouse인가?</h4>
+<h4 id="왜-clickhouse인가">왜 ClickHouse인가?</h4>
 <table>
 <thead>
 <tr>
@@ -1269,7 +1269,7 @@ ORDER BY exposure_count DESC;
 </tr>
 </tbody>
 </table>
-<h4>유즈케이스 1: 보안 이벤트 시퀀스 분석과 패치 검증</h4>
+<h4 id="유즈케이스-1-보안-이벤트-시퀀스-분석과-패치-검증">유즈케이스 1: 보안 이벤트 시퀀스 분석과 패치 검증</h4>
 <p>한 이벤트(<code>event_id</code>)에 속한 요청을 시간순으로 뽑아 공격 시퀀스를 재구성하고, 패치 전후를 비교해 회귀를 검증합니다.</p>
 <pre><code class="language-sql">-- SQL Injection 이벤트의 전체 요청 시퀀스
 SELECT
@@ -1316,7 +1316,7 @@ GROUP BY phase
 ORDER BY phase;
 </code></pre>
 <p>노트의 예시 결과: BEFORE_PATCH 4건 중 3건이 취약점을 일으켰고, AFTER_PATCH 2건 중 0건이었습니다.</p>
-<h4>유즈케이스 2: 이상 트래픽 실시간 탐지와 차단</h4>
+<h4 id="유즈케이스-2-이상-트래픽-실시간-탐지와-차단">유즈케이스 2: 이상 트래픽 실시간 탐지와 차단</h4>
 <p>노트는 트래픽 패턴(요청 수, 고유 엔드포인트 수, 응답 시간, 에러율)으로 이상 유형을 점수화하고, 탐지된 대상을 차단 목록과 WAF 연동으로 넘기는 구조를 설명합니다.</p>
 <table>
 <thead>
@@ -1349,7 +1349,7 @@ ORDER BY phase;
 </tr>
 </tbody>
 </table>
-<h4>유즈케이스 3: 응답 데이터 자동 비식별화</h4>
+<h4 id="유즈케이스-3-응답-데이터-자동-비식별화">유즈케이스 3: 응답 데이터 자동 비식별화</h4>
 <p>원본 패킷이 들어오면 Materialized View가 실시간으로 비식별화 테이블에 씁니다. 식별자(tester_id, source_ip)는 SHA256 해시로, 응답 본문은 정규식으로 마스킹(JWT, API Key, 이메일 등)하고, 탐지된 PII 유형(<code>detected_pii_types</code>)을 함께 기록합니다. 예: <code>{token: eyJhbG..., email: ...}</code>는 <code>{token: [JWT_REDACTED], email: [EMAIL_REDACTED]}</code>가 됩니다.</p>
 <pre><code class="language-sql">CREATE MATERIALIZED VIEW security_analytics.mv_anonymize_packets
 TO security_analytics.http_packets_anonymized
@@ -1363,7 +1363,7 @@ SELECT
     request_method,
     -- ... (이하 응답 본문을 replaceRegexpAll로 마스킹)
 </code></pre>
-<h4>결론</h4>
+<h4 id="결론">결론</h4>
 <table>
 <thead>
 <tr>

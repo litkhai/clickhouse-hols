@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>workload/final-across-versions</code>
     
   </nav>
-  <div class="readme en"><h1>SELECT … FINAL across ClickHouse versions</h1>
+  <div class="readme en" id="english"><h1 id="select--final-across-clickhouse-versions">SELECT … FINAL across ClickHouse versions</h1>
 <hr />
 <p>The same <code>SELECT … FINAL</code> SQL run on six builds (the LTS lines 24.8, 25.3, 25.8, 26.3, 26.8 and the latest
 stable 26.10). For each probe the runner records the answer (and whether it is the correct one), the time,
@@ -46,7 +46,7 @@ run; the raw per-probe data (including <code>query_log</code> rows) is in <code>
 <code>SummingMergeTree</code> and <code>AggregatingMergeTree</code>; the setting <code>final</code>; <code>FINAL</code> on a view; keys that cross
 partitions; <code>PREWHERE</code> under <code>FINAL</code>; skip indexes under <code>FINAL</code>; <code>FINAL</code> in a <code>JOIN</code>; and the read cost of
 <code>FINAL</code>, <code>argMax … GROUP BY</code> and <code>LIMIT 1 BY</code> at 20M rows.</p>
-<h3>Run it</h3>
+<h3 id="run-it">Run it</h3>
 <pre><code class="language-bash">cd workload/final-across-versions
 ./run_matrix.py                      # all six versions, about 10 minutes; pulls nothing, images must exist
 ./run_matrix.py --versions 26.10     # one version (prefix of a line in versions.txt)
@@ -62,7 +62,7 @@ with it (without <code>-v</code> every version left about 5 GB behind; #117). Co
 row in the table cell, <code>show</code> prints the newest version's rows. <code>-- settings: a, b</code> lists settings to look
 up in <code>system.settings</code>. Each statement runs in its own <code>clickhouse-client</code> call, so there is no bare <code>SET</code>.
 Each probe's comment states the correct answer computed from the data.</p>
-<h3>Probes</h3>
+<h3 id="probes">Probes</h3>
 <table>
 <thead>
 <tr>
@@ -108,7 +108,7 @@ Each probe's comment states the correct answer computed from the data.</p>
 <p>Every probe in the top-level files succeeds on 26.10 (<code>tools/hol run</code> stops at the first exception).
 Failures on older versions are the result, shown as <code>✗ Code N</code>; all of them are Code 115
 (UNKNOWN_SETTING), a setting that build does not have yet.</p>
-<h3>What changed between versions</h3>
+<h3 id="what-changed-between-versions">What changed between versions</h3>
 <p>Written only from <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/final-across-versions/RESULTS.md">RESULTS.md</a> (run on 2026-11-05, 12 CPUs, 15.6 GiB Docker VM, no other
 container running). The correct answer is in brackets.</p>
 <ul>
@@ -154,7 +154,7 @@ container running). The correct answer is in brackets.</p>
   (also through a subquery), <code>CollapsingMergeTree</code> (state first), <code>AggregatingMergeTree</code>, and
   <code>enable_vertical_final = 0</code> all give the same answers.</li>
 </ul>
-<h3>Read cost at 20M rows (<code>07-scale.sql</code>)</h3>
+<h3 id="read-cost-at-20m-rows-07-scalesql">Read cost at 20M rows (<code>07-scale.sql</code>)</h3>
 <p>Every column is <code>CODEC(LZ4)</code>: from 26.9 a part of 100 MB or more defaults to <code>ZSTD(3)</code> (the <code>07-codec</code>
 probe shows <code>['LZ4','ZSTD(3)']</code> as part defaults on 26.10.3.7 and <code>CODEC(LZ4)</code> as the column codec), so
 without the pin the times would compare codecs as well as builds. Median (fastest) of 5 repeats in ms
@@ -301,7 +301,7 @@ about 22x faster (the drop is between 25.8 and 26.3). With the partition key a f
 <code>enable_automatic_decision_for_merging_across_partitions_for_final</code>); switching that off made it about 4.5x
 slower. A 100,000-row range read on the sorting key takes 10 ms or less with or without <code>FINAL</code> on every
 build. <code>max_final_threads = 1</code> is about 2.6x to 3.9x slower than the default (12 threads).</p>
-<h3>Screens</h3>
+<h3 id="screens">Screens</h3>
 <p>Captured 2026-11-05 from ClickHouse's <code>/play</code> UI on local throwaway containers loaded with this lab's files, for
 the notes article <code>core-architecture/clickhouse-final</code>:</p>
 <ul>
@@ -311,7 +311,7 @@ the notes article <code>core-architecture/clickhouse-final</code>:</p>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/final-across-versions/images/04-prewhere-read-bytes-26-10.png"><code>images/04-prewhere-read-bytes-26-10.png</code></a> — <code>system.query_log</code> on 26.10.3.7: the same <code>FINAL</code> query read 163.95 MiB by default and 1.10 GiB with <code>optimize_move_to_prewhere_if_final = 0</code></li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/final-across-versions/images/05-join-final-left-25-8.png"><code>images/05-join-final-left-25-8.png</code></a> — <code>d1 FINAL JOIN d2</code> on 25.8.33.6: 1000, the same as <code>FINAL</code> on both sides (26.8 and later: 2000)</li>
 </ul>
-<h3>Not verified here</h3>
+<h3 id="not-verified-here">Not verified here</h3>
 <ul>
 <li>Distributed or replicated tables, <code>SharedMergeTree</code>, parallel replicas and ClickHouse Cloud.</li>
 <li>Keys spread over many parts, many overlapping parts, or tables larger than 20M rows; row policies.</li>
@@ -319,7 +319,7 @@ the notes article <code>core-architecture/clickhouse-final</code>:</p>
 </ul>
 <p>Verified on 24.8.14.39, 25.3.14.14, 25.8.33.6, 26.3.62.3, 26.8.36.3 and 26.10.3.7, 2026-11-05 (<code>./run_matrix.py</code>, all six; <code>tools/hol run</code> on 26.10.3.7).</p>
 <hr /></div>
-  <div class="readme ko"><p>같은 <code>SELECT … FINAL</code> SQL을 여섯 빌드(LTS 24.8, 25.3, 25.8, 26.3, 26.8과 최신 stable 26.10)에서
+  <div class="readme ko" id="한국어"><p>같은 <code>SELECT … FINAL</code> SQL을 여섯 빌드(LTS 24.8, 25.3, 25.8, 26.3, 26.8과 최신 stable 26.10)에서
 실행합니다. probe마다 결과(정답인지), 시간, 읽은 행, 필요한 곳에서는 읽은 바이트를 기록합니다.
 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/final-across-versions/RESULTS.md">RESULTS.md</a>의 모든 셀은 실행 결과이고, 원시 데이터(<code>query_log</code> 행 포함)는
 <code>results/&lt;버전&gt;.json</code>에 있습니다.</p>
@@ -327,7 +327,7 @@ the notes article <code>core-architecture/clickhouse-final</code>:</p>
 <code>AggregatingMergeTree</code>의 <code>FINAL</code>, 설정 <code>final</code>, 뷰에 붙인 <code>FINAL</code>, 파티션을 넘는 키, <code>FINAL</code> 아래의
 <code>PREWHERE</code>, <code>FINAL</code> 아래의 skip index, <code>JOIN</code> 속 <code>FINAL</code>, 2,000만 행에서 <code>FINAL</code> · <code>argMax … GROUP BY</code> ·
 <code>LIMIT 1 BY</code>의 읽기 비용.</p>
-<h3>실행</h3>
+<h3 id="실행">실행</h3>
 <pre><code class="language-bash">cd workload/final-across-versions
 ./run_matrix.py                      # 여섯 버전 전부, 약 10분. 이미지는 미리 받아 둬야 함
 ./run_matrix.py --versions 26.10     # 한 버전(versions.txt 줄의 접두사)
@@ -343,7 +343,7 @@ tools/hol run workload/final-across-versions   # 저장소 루트에서: 26.10�
 버전의 결과 행을 그대로 넣습니다. <code>-- settings: a, b</code>는 <code>system.settings</code>에서 찾을 설정입니다. 문장마다
 <code>clickhouse-client</code>를 따로 호출하므로 단독 <code>SET</code>은 쓰지 않습니다. probe마다 주석에 데이터로 계산한
 정답을 적었습니다.</p>
-<h3>Probe</h3>
+<h3 id="probe">Probe</h3>
 <table>
 <thead>
 <tr>
@@ -389,7 +389,7 @@ tools/hol run workload/final-across-versions   # 저장소 루트에서: 26.10�
 <p>최상위 파일의 probe는 26.10에서 모두 성공합니다(<code>tools/hol run</code>은 첫 예외에서 멈춥니다). 옛 버전의
 실패도 결과이며 <code>✗ Code N</code>으로 표시합니다. 모두 Code 115(UNKNOWN_SETTING), 그 빌드에 아직 없는
 설정입니다.</p>
-<h3>버전 사이에 바뀐 것</h3>
+<h3 id="버전-사이에-바뀐-것">버전 사이에 바뀐 것</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/final-across-versions/RESULTS.md">RESULTS.md</a>만 보고 썼습니다(2026-11-05 실행, 12 CPU, 15.6 GiB Docker VM, 다른 컨테이너 없음).
 대괄호 안이 정답입니다.</p>
 <ul>
@@ -431,7 +431,7 @@ tools/hol run workload/final-across-versions   # 저장소 루트에서: 26.10�
 <li><strong>여섯 빌드에서 같았던 것:</strong> <code>is_deleted</code> 유무의 <code>ReplacingMergeTree</code>, <code>SETTINGS final = 1</code>(서브쿼리
   포함), <code>CollapsingMergeTree</code>(상태 행 먼저), <code>AggregatingMergeTree</code>, <code>enable_vertical_final = 0</code>의 결과.</li>
 </ul>
-<h3>2,000만 행 읽기 비용(<code>07-scale.sql</code>)</h3>
+<h3 id="2000만-행-읽기-비용07-scalesql">2,000만 행 읽기 비용(<code>07-scale.sql</code>)</h3>
 <p>모든 컬럼이 <code>CODEC(LZ4)</code>입니다. 26.9부터 100 MB 이상 파트의 기본 코덱이 <code>ZSTD(3)</code>라(26.10.3.7에서
 <code>07-codec</code> probe가 파트 기본값 <code>['LZ4','ZSTD(3)']</code>, 컬럼 코덱 <code>CODEC(LZ4)</code>를 보여 줌), 고정하지 않으면
 빌드와 함께 코덱도 비교하게 됩니다. 셀은 5회 중앙값(최솟값) ms(<code>results/*.json</code>의 <code>durations_ms</code>)이고, 다른 컨테이너는 없었습니다.</p>
@@ -576,7 +576,7 @@ tools/hol run workload/final-across-versions   # 저장소 루트에서: 26.10�
 처리하고(23.12부터 자동, 26.2부터 <code>enable_automatic_decision_for_merging_across_partitions_for_final</code>),
 이를 끄면 약 4.5배 느렸습니다. 정렬 키 10만 행 범위 읽기는 <code>FINAL</code> 유무와 관계없이 모든 빌드에서 10 ms
 이하입니다. <code>max_final_threads = 1</code>은 기본값(12 스레드)보다 약 2.6–3.9배 느립니다.</p>
-<h3>화면</h3>
+<h3 id="화면">화면</h3>
 <p>2026-11-05에 이 실습의 파일을 넣은 로컬 일회용 컨테이너의 ClickHouse <code>/play</code> UI에서 노트 글
 <code>core-architecture/clickhouse-final</code>용으로 찍었습니다.</p>
 <ul>
@@ -586,7 +586,7 @@ tools/hol run workload/final-across-versions   # 저장소 루트에서: 26.10�
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/final-across-versions/images/04-prewhere-read-bytes-26-10.png"><code>images/04-prewhere-read-bytes-26-10.png</code></a> — 26.10.3.7의 <code>system.query_log</code>: 같은 <code>FINAL</code> 쿼리가 기본값으로 163.95 MiB, <code>optimize_move_to_prewhere_if_final = 0</code>으로 1.10 GiB를 읽음</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/final-across-versions/images/05-join-final-left-25-8.png"><code>images/05-join-final-left-25-8.png</code></a> — 25.8.33.6의 <code>d1 FINAL JOIN d2</code>: 양쪽에 <code>FINAL</code>을 붙인 것과 같은 1000(26.8 이상은 2000)</li>
 </ul>
-<h3>여기서 확인하지 않은 것</h3>
+<h3 id="여기서-확인하지-않은-것">여기서 확인하지 않은 것</h3>
 <ul>
 <li>Distributed · 복제 테이블, <code>SharedMergeTree</code>, parallel replicas, ClickHouse Cloud.</li>
 <li>키가 많은 파트에 흩어진 경우, 서로 겹치는 파트가 많은 경우, 2,000만 행보다 큰 테이블, row policy.</li>

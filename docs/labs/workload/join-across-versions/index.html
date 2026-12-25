@@ -36,14 +36,14 @@
     <span aria-hidden="true">/</span><code>workload/join-across-versions</code>
     
   </nav>
-  <div class="readme en"><h1>JOIN across ClickHouse versions</h1>
+  <div class="readme en" id="english"><h1 id="join-across-clickhouse-versions">JOIN across ClickHouse versions</h1>
 <hr />
 <p>The same JOIN SQL, run on six ClickHouse builds (the LTS lines 24.8, 25.3, 25.8, 26.3, 26.8 and the
 latest stable 26.10). For every probe and version the runner records: did it run (or which error
 code), how long, peak memory, rows read, and which join algorithm. Nothing here is quoted from a
 changelog: every cell in <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/join-across-versions/RESULTS.md">RESULTS.md</a> comes from a run, and the raw per-probe data
 (including <code>query_log</code> rows, ProfileEvents and the first result rows) is in <code>results/&lt;version&gt;.json</code>.</p>
-<h3>Run it</h3>
+<h3 id="run-it">Run it</h3>
 <pre><code class="language-bash">cd workload/join-across-versions
 ./run_matrix.py                      # all six versions, about 4 minutes on a quiet machine (2026-11-05); pulls nothing, images must exist
 ./run_matrix.py --versions 26.10     # one version (prefix of a line in versions.txt)
@@ -57,7 +57,7 @@ the container. It is generic: a statement preceded by <code>-- probe: &lt;id&gt;
 probe, the others are setup; <code>-- settings: a, b</code> in a file lists settings to look up in <code>system.settings</code>.
 A statement ends with <code>;</code> at the end of a line (no line may end in <code>;</code> inside a string literal). Each statement runs in its own
 <code>clickhouse-client</code> call, so the SQL uses no bare <code>SET</code>; settings are in each statement's <code>SETTINGS</code>.</p>
-<h3>Probes</h3>
+<h3 id="probes">Probes</h3>
 <table>
 <thead>
 <tr>
@@ -127,7 +127,7 @@ A statement ends with <code>;</code> at the end of a line (no line may end in <c
 <p>Every probe succeeds on 26.10 (<code>tools/hol run</code> stops at the first exception). Failures on older
 versions are the result, shown as <code>✗ Code N</code> (1 UNSUPPORTED_METHOD, 48 NOT_IMPLEMENTED, 62 SYNTAX_ERROR,
 115 UNKNOWN_SETTING, 241 MEMORY_LIMIT_EXCEEDED, 403 INVALID_JOIN_ON_EXPRESSION).</p>
-<h3>What changed between versions</h3>
+<h3 id="what-changed-between-versions">What changed between versions</h3>
 <p>Written only from <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/join-across-versions/RESULTS.md">RESULTS.md</a> (run on 2026-11-05, 12 CPUs, 15.6 GiB Docker VM; no other containers during the 24.8, 25.3 and 26.10 runs, a few idle
 <code>cap-final-*</code> containers of another task during 25.8, 26.3 and 26.8, so read times only for large gaps).</p>
 <ul>
@@ -232,12 +232,12 @@ versions are the result, shown as <code>✗ Code N</code> (1 UNSUPPORTED_METHOD,
   <code>used_join_algorithms</code> is logged only on 26.10.3.7; for the older builds RESULTS.md lists the join processors found in <code>EXPLAIN PIPELINE</code>, which is not an algorithm name.</p>
 <p>Not examined: distributed or replicated joins, other table engines (<code>Join</code>, <code>Dictionary</code>), other data sizes, the
 <code>full_sorting_merge</code> algorithm.</p>
-<h3><code>errors/</code></h3>
+<h3 id="errors"><code>errors/</code></h3>
 <p><code>errors/NN-*.sql</code> follow the same probe rules but <code>tools/hol</code> does not run them (it globs only the top level): they hold results that are
 failures on 26.10 itself. <code>run_matrix.py</code> runs them after the top-level files and RESULTS.md has a section for each.
 <code>errors/01-memory-cap-defaults.sql</code> runs the <code>06</code> join under the same cap on the paths that do not spill (default, ratio written out, <code>hash</code>, <code>partial_merge</code>, one-bucket <code>grace_hash</code>);
 <code>errors/02-lateral-forms.sql</code> has the LATERAL forms that do not parse or are not implemented.</p>
-<h3>Screens</h3>
+<h3 id="screens">Screens</h3>
 <p>Captured 2026-11-04 from ClickHouse's <code>/play</code> UI on local throwaway containers, for the notes article
 <code>core-architecture/clickhouse-join</code>:</p>
 <ul>
@@ -246,15 +246,15 @@ failures on 26.10 itself. <code>run_matrix.py</code> runs them after the top-lev
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/join-across-versions/images/03-runtime-filter-explain-26-10.png"><code>images/03-runtime-filter-explain-26-10.png</code></a> — <code>EXPLAIN actions = 1</code> of <code>05-star-default</code> on 26.10.3.7, lines 1–25 (<code>Runtime filters: RF2(customer_id, id)</code>; the <code>Extremes</code> node comes from <code>/play</code>)</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/join-across-versions/images/04-used-join-algorithms-26-10.png"><code>images/04-used-join-algorithms-26-10.png</code></a> — <code>query_log.used_join_algorithms</code> for 11 probes on 26.10.3.7 (<code>03-arbitrary-left</code> empty)</li>
 </ul>
-<h3>Verified</h3>
+<h3 id="verified">Verified</h3>
 <p>Verified on 24.8.14.39, 25.3.14.14, 25.8.33.6, 26.3.62.3, 26.8.36.3 and 26.10.3.7, 2026-11-05
 (<code>./run_matrix.py</code>, all six; <code>tools/hol run</code> on 26.10.3.7).</p>
 <hr /></div>
-  <div class="readme ko"><p>같은 JOIN SQL을 ClickHouse 여섯 빌드(LTS 24.8, 25.3, 25.8, 26.3, 26.8과 최신 stable 26.10)에서 실행합니다. 프로브·버전마다
+  <div class="readme ko" id="한국어"><p>같은 JOIN SQL을 ClickHouse 여섯 빌드(LTS 24.8, 25.3, 25.8, 26.3, 26.8과 최신 stable 26.10)에서 실행합니다. 프로브·버전마다
 실행 여부(또는 오류 코드), 시간, 최대 메모리, 읽은 행 수, JOIN 알고리즘을 기록합니다. 변경 로그에서 가져온 값은 없습니다.
 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/join-across-versions/RESULTS.md">RESULTS.md</a>의 모든 셀은 실행 결과이고, 프로브별 원자료(<code>query_log</code> 행, ProfileEvents, 결과 첫 행)는
 <code>results/&lt;version&gt;.json</code>에 있습니다.</p>
-<h3>실행</h3>
+<h3 id="실행">실행</h3>
 <pre><code class="language-bash">cd workload/join-across-versions
 ./run_matrix.py                      # 여섯 버전 전부, 한가한 머신에서 약 4분(2026-11-05). 이미지를 받지 않으므로 미리 있어야 함
 ./run_matrix.py --versions 26.10     # 한 버전 (versions.txt 줄의 접두사)
@@ -267,7 +267,7 @@ tools/hol run workload/join-across-versions   # 저장소 루트에서: 26.10에
 <code>-- probe: &lt;id&gt; [repeat=N] [show] [events]</code>가 앞에 붙은 문장이 프로브이고 나머지는 준비 문장입니다. 파일의
 <code>-- settings: a, b</code>는 <code>system.settings</code>에서 조회할 설정 목록입니다. 문장은 줄 끝의 <code>;</code>로 끝나며, 문자열 리터럴 안에서 줄이 <code>;</code>로
 끝나면 안 됩니다. 문장마다 별도 <code>clickhouse-client</code> 호출이므로 SQL에는 단독 <code>SET</code>이 없고 설정은 각 문장의 <code>SETTINGS</code>에 있습니다.</p>
-<h3>프로브</h3>
+<h3 id="프로브">프로브</h3>
 <table>
 <thead>
 <tr>
@@ -337,7 +337,7 @@ tools/hol run workload/join-across-versions   # 저장소 루트에서: 26.10에
 <p>모든 프로브는 26.10에서 성공합니다(<code>tools/hol run</code>은 첫 예외에서 멈춥니다). 이전 버전의 실패가 곧 결과이며 <code>✗ Code N</code>으로
 표시됩니다(1 UNSUPPORTED_METHOD, 48 NOT_IMPLEMENTED, 62 SYNTAX_ERROR, 115 UNKNOWN_SETTING, 241 MEMORY_LIMIT_EXCEEDED,
 403 INVALID_JOIN_ON_EXPRESSION).</p>
-<h3>버전 간 변화</h3>
+<h3 id="버전-간-변화">버전 간 변화</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/join-across-versions/RESULTS.md">RESULTS.md</a>만으로 작성했습니다(2026-11-05 실행, CPU 12개, Docker VM 15.6 GiB). 24.8, 25.3, 26.10 실행 중에는 다른 컨테이너가 없었고 25.8, 26.3, 26.8 실행 중에는
 다른 작업의 유휴 <code>cap-final-*</code> 컨테이너가 떠 있었으므로 시간은 큰 차이만 보십시오.</p>
 <ul>
@@ -439,11 +439,11 @@ tools/hol run workload/join-across-versions   # 저장소 루트에서: 26.10에
 - <strong><code>join_algorithm</code> 기본값.</strong> 24.8.14.39는 <code>default</code>, 25.3~26.3은 <code>direct,parallel_hash,hash</code>, 26.8과 26.10은 <code>direct,parallel_hash,hash,ie_join</code>.
   <code>used_join_algorithms</code>는 26.10.3.7에서만 기록됩니다. 이전 빌드는 RESULTS.md에 <code>EXPLAIN PIPELINE</code>에서 찾은 조인 프로세서를 적었으며 알고리즘 이름이 아닙니다.</p>
 <p>다루지 않은 것: 분산·복제 조인, 다른 테이블 엔진(<code>Join</code>, <code>Dictionary</code>), 다른 데이터 크기, <code>full_sorting_merge</code> 알고리즘.</p>
-<h3><code>errors/</code></h3>
+<h3 id="errors-1"><code>errors/</code></h3>
 <p><code>errors/NN-*.sql</code>은 프로브 규칙이 같지만 <code>tools/hol</code>은 최상위만 읽으므로 실행하지 않습니다. 26.10에서도 실패하는 결과를 담습니다.
 <code>run_matrix.py</code>가 최상위 파일 뒤에 실행하고 RESULTS.md에 각각 절이 생깁니다. <code>errors/01-memory-cap-defaults.sql</code>은 <code>06</code>의 조인을 같은 상한에서 스필하지 않는 경로(기본, 비율 명시, <code>hash</code>, <code>partial_merge</code>, 버킷 1개 <code>grace_hash</code>)로 실행하고,
 <code>errors/02-lateral-forms.sql</code>은 파싱되지 않거나 구현되지 않은 LATERAL 형태입니다.</p>
-<h3>화면</h3>
+<h3 id="화면">화면</h3>
 <p>2026-11-04, 로컬 일회용 컨테이너의 ClickHouse <code>/play</code> 화면에서 노트 글 <code>core-architecture/clickhouse-join</code>용으로 찍었습니다.</p>
 <ul>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/join-across-versions/images/01-left-arbitrary-on-26-8.png"><code>images/01-left-arbitrary-on-26-8.png</code></a> — 26.8.36.3의 <code>03-arbitrary-left</code>: Code 403</li>
@@ -451,7 +451,7 @@ tools/hol run workload/join-across-versions   # 저장소 루트에서: 26.10에
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/join-across-versions/images/03-runtime-filter-explain-26-10.png"><code>images/03-runtime-filter-explain-26-10.png</code></a> — 26.10.3.7의 <code>05-star-default</code> <code>EXPLAIN actions = 1</code> 1–25행(<code>Runtime filters: RF2(customer_id, id)</code>, <code>Extremes</code> 노드는 <code>/play</code>가 붙인 것)</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/blob/main/workload/join-across-versions/images/04-used-join-algorithms-26-10.png"><code>images/04-used-join-algorithms-26-10.png</code></a> — 26.10.3.7에서 프로브 11개의 <code>query_log.used_join_algorithms</code>(<code>03-arbitrary-left</code>만 비어 있음)</li>
 </ul>
-<h3>검증</h3>
+<h3 id="검증">검증</h3>
 <p>24.8.14.39, 25.3.14.14, 25.8.33.6, 26.3.62.3, 26.8.36.3, 26.10.3.7에서 2026-11-05에 검증
 (<code>./run_matrix.py</code> 여섯 버전 전부, <code>tools/hol run</code>은 26.10.3.7).</p></div>
   <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/join-across-versions"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>

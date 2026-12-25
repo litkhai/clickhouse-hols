@@ -36,24 +36,24 @@
     <span aria-hidden="true">/</span><code>local/releases/25.1</code>
     <span class="badge ok"><span class="en">verified on</span><span class="ko">검증</span> 25.1.8.25</span>
   </nav>
-  <div class="readme en"><h1>ClickHouse 25.1 New Features Lab</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-251-new-features-lab">ClickHouse 25.1 New Features Lab</h1>
 <hr />
 <p>A hands-on laboratory for learning and testing ClickHouse 25.1 new features. This directory focuses on verified and working features newly added in ClickHouse 25.1 (released 2025-01-28, the first release of 2025 with 15 new features, 36 performance optimizations and 77 bug fixes).</p>
-<h3>📋 Overview</h3>
+<h3 id="-overview">📋 Overview</h3>
 <p>ClickHouse 25.1 trims boilerplate off two everyday jobs. A table setting builds minmax skip indices on every suitable column, so a wide table no longer needs an <code>INDEX</code> clause per column. <code>Merge</code> tables stop breaking when the underlying schemas have drifted: a column whose type differs between tables now surfaces as a <code>Variant</code>. On the function side, <code>sequenceMatchEvents</code> returns the rows a funnel pattern matched rather than a yes/no.</p>
-<h3>🎯 Key Features</h3>
+<h3 id="-key-features">🎯 Key Features</h3>
 <ol>
 <li><strong>Automatic MinMax Indices</strong> — one table setting instead of an <code>INDEX</code> clause per column</li>
 <li><strong><code>Merge</code> Tables Unify Schemas as <code>Variant</code></strong> — schema drift becomes a type, not an error</li>
 <li><strong>New Functions</strong> — <code>sequenceMatchEvents</code>, <code>arrayNormalizedGini</code>, <code>currentQueryID</code></li>
 </ol>
-<h3>🚀 Quick Start</h3>
-<h4>Prerequisites</h4>
+<h3 id="-quick-start">🚀 Quick Start</h3>
+<h4 id="prerequisites">Prerequisites</h4>
 <ul>
 <li>macOS (with Docker Desktop)</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/oss-docker">oss-docker</a> environment</li>
 </ul>
-<h4>Setup and Run</h4>
+<h4 id="setup-and-run">Setup and Run</h4>
 <pre><code class="language-bash">cd local/releases/25.1
 ./00-setup.sh
 
@@ -61,8 +61,8 @@
 ./02-merge-variant-schema.sh
 ./03-new-functions.sh
 </code></pre>
-<h3>📚 Feature Details</h3>
-<h4>1. Automatic MinMax Indices (01-auto-minmax-index)</h4>
+<h3 id="-feature-details">📚 Feature Details</h3>
+<h4 id="1-automatic-minmax-indices-01-auto-minmax-index">1. Automatic MinMax Indices (01-auto-minmax-index)</h4>
 <p><strong>New Feature:</strong> the MergeTree settings <code>add_minmax_index_for_numeric_columns</code> and <code>add_minmax_index_for_string_columns</code> build a minmax skip index on every column of that kind, named <code>auto_minmax_index_&lt;column&gt;</code>.</p>
 <p><strong>Test Content:</strong>
 - A 500k-row table with and without the setting, side by side
@@ -84,7 +84,7 @@
 - Exploratory tables whose query patterns are not known yet
 - Getting range-predicate pruning without picking winners in advance</p>
 <hr />
-<h4>2. <code>Merge</code> Tables Unify Schemas as <code>Variant</code> (02-merge-variant-schema)</h4>
+<h4 id="2-merge-tables-unify-schemas-as-variant-02-merge-variant-schema">2. <code>Merge</code> Tables Unify Schemas as <code>Variant</code> (02-merge-variant-schema)</h4>
 <p><strong>New Feature:</strong> when the <code>merge()</code> table function spans tables whose columns share a name but not a type, the column is exposed as a <code>Variant</code> of the types involved instead of failing.</p>
 <p><strong>Test Content:</strong>
 - Three tables where <code>user_id</code> migrated from <code>UInt32</code> to <code>String</code>
@@ -106,7 +106,7 @@
 - Union views over per-version or per-tenant tables whose schemas have drifted
 - Auditing which rows still use a retired representation</p>
 <hr />
-<h4>3. New Functions (03-new-functions)</h4>
+<h4 id="3-new-functions-03-new-functions">3. New Functions (03-new-functions)</h4>
 <p><strong>New Features:</strong>
 - <code>sequenceMatchEvents(pattern)(timestamp, cond1, ...)</code> — returns the timestamps of the events that satisfied a sequence pattern
 - <code>arrayNormalizedGini(scores, labels)</code> — ranking quality as <code>(gini, perfect_gini, normalized_gini)</code>
@@ -131,15 +131,15 @@
 - Comparing ranking models directly in SQL
 - Correlating an exported result with its entry in the query log</p>
 <hr />
-<h3>🔧 Management</h3>
-<h4>ClickHouse Connection Info</h4>
+<h3 id="-management">🔧 Management</h3>
+<h4 id="clickhouse-connection-info">ClickHouse Connection Info</h4>
 <ul>
 <li><strong>Web UI</strong>: http://localhost:8123/play</li>
 <li><strong>HTTP API</strong>: http://localhost:8123</li>
 <li><strong>TCP</strong>: localhost:9000</li>
 <li><strong>User</strong>: default (no password)</li>
 </ul>
-<h4>Useful Commands</h4>
+<h4 id="useful-commands">Useful Commands</h4>
 <pre><code class="language-bash">cd ../../oss-docker
 ./status.sh
 ./client.sh 8123
@@ -147,7 +147,7 @@ docker logs clickhouse-25-1
 ./stop.sh
 ./stop.sh --cleanup
 </code></pre>
-<h3>📂 File Structure</h3>
+<h3 id="-file-structure">📂 File Structure</h3>
 <pre><code>25.1/
 ├── README.md                       # This document
 ├── 00-setup.sh                     # ClickHouse 25.1 installation script
@@ -158,7 +158,7 @@ docker logs clickhouse-25-1
 ├── 03-new-functions.sh             # New functions runner
 └── 03-new-functions.sql            # New functions SQL
 </code></pre>
-<h3>🆕 What's New in 25.1</h3>
+<h3 id="-whats-new-in-251">🆕 What's New in 25.1</h3>
 <ul>
 <li><strong>Automatic minmax indices</strong> — <code>add_minmax_index_for_numeric_columns</code> / <code>add_minmax_index_for_string_columns</code></li>
 <li><strong><code>Merge</code> tables unify differing column types</strong> as <code>Variant</code></li>
@@ -171,13 +171,13 @@ docker logs clickhouse-25-1
 <li><strong>Binary format confirmation</strong> — prompts before writing a binary format to a terminal</li>
 <li><strong>Column name shortening</strong> in pretty output formats</li>
 </ul>
-<h3>🔍 Additional Resources</h3>
+<h3 id="-additional-resources">🔍 Additional Resources</h3>
 <ul>
 <li><strong>Release Blog</strong>: <a href="https://clickhouse.com/blog/clickhouse-release-25-01">ClickHouse Release 25.1</a></li>
 <li><strong>Changelog</strong>: <a href="https://clickhouse.com/docs/whats-new/changelog">docs.clickhouse.com/whats-new/changelog</a></li>
 <li><strong>ClickHouse Documentation</strong>: <a href="https://clickhouse.com/docs">docs.clickhouse.com</a></li>
 </ul>
-<h3>📝 Notes</h3>
+<h3 id="-notes">📝 Notes</h3>
 <ul>
 <li>All features verified on ClickHouse 25.1.8.25</li>
 <li>Each script can be executed independently</li>
@@ -185,22 +185,22 @@ docker logs clickhouse-25-1
 <li>Cleanup is commented out for inspection</li>
 <li><code>generateSerialID</code> needs a configured Keeper and is therefore not exercised by these labs</li>
 </ul>
-<h3>📄 License</h3>
+<h3 id="-license">📄 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — free to learn from and modify.</p>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p>
 <p>For questions, see the main <a href="https://github.com/litkhai/clickhouse-hols/blob/main/README.md">clickhouse-hols README</a>.</p>
 <hr /></div>
-  <div class="readme ko"><p>ClickHouse 25.1 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 1월 28일 출시된 ClickHouse 25.1에서 검증된 작동 기능에 집중합니다. 25.1은 2025년 첫 릴리스로 신기능 15건, 성능 최적화 36건, 버그 수정 77건을 포함합니다.</p>
-<h3>📋 개요</h3>
+  <div class="readme ko" id="한국어"><p>ClickHouse 25.1 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 1월 28일 출시된 ClickHouse 25.1에서 검증된 작동 기능에 집중합니다. 25.1은 2025년 첫 릴리스로 신기능 15건, 성능 최적화 36건, 버그 수정 77건을 포함합니다.</p>
+<h3 id="-개요">📋 개요</h3>
 <p>ClickHouse 25.1은 일상적인 두 작업의 보일러플레이트를 걷어냅니다. 테이블 설정 하나로 적합한 모든 컬럼에 minmax 스킵 인덱스를 만들어, 넓은 테이블에 컬럼마다 <code>INDEX</code> 절을 쓸 필요가 없어집니다. 스키마가 달라진 테이블들을 <code>Merge</code>로 묶어도 더 이상 실패하지 않고, 타입이 다른 컬럼은 <code>Variant</code>로 노출됩니다. 함수 쪽에서는 <code>sequenceMatchEvents</code>가 퍼널 패턴의 매칭 여부가 아니라 <strong>매칭된 행</strong>을 돌려줍니다.</p>
-<h3>🎯 주요 기능</h3>
+<h3 id="-주요-기능">🎯 주요 기능</h3>
 <ol>
 <li><strong>자동 MinMax 인덱스</strong> — 컬럼마다 <code>INDEX</code> 절을 쓰는 대신 테이블 설정 하나로</li>
 <li><strong><code>Merge</code> 테이블의 스키마 통합(<code>Variant</code>)</strong> — 스키마 드리프트가 오류가 아닌 타입이 됨</li>
 <li><strong>신규 함수</strong> — <code>sequenceMatchEvents</code>, <code>arrayNormalizedGini</code>, <code>currentQueryID</code></li>
 </ol>
-<h3>🚀 빠른 시작</h3>
+<h3 id="-빠른-시작">🚀 빠른 시작</h3>
 <pre><code class="language-bash">cd local/releases/25.1
 ./00-setup.sh
 
@@ -208,8 +208,8 @@ docker logs clickhouse-25-1
 ./02-merge-variant-schema.sh
 ./03-new-functions.sh
 </code></pre>
-<h3>📚 기능 상세</h3>
-<h4>1. 자동 MinMax 인덱스</h4>
+<h3 id="-기능-상세">📚 기능 상세</h3>
+<h4 id="1-자동-minmax-인덱스">1. 자동 MinMax 인덱스</h4>
 <p>MergeTree 설정 <code>add_minmax_index_for_numeric_columns</code>와 <code>add_minmax_index_for_string_columns</code>가 해당 종류의 모든 컬럼에 <code>auto_minmax_index_&lt;컬럼&gt;</code> 이름으로 minmax 스킵 인덱스를 생성합니다.</p>
 <p><strong>테스트 내용:</strong>
 - 설정 유무를 나란히 둔 50만 행 테이블
@@ -226,7 +226,7 @@ docker logs clickhouse-25-1
 - 이 설정은 <strong>생성 후 읽기 전용</strong>입니다 — <code>ALTER TABLE ... MODIFY SETTING</code>은 <code>READONLY_SETTING</code>으로 실패하므로 기존 테이블은 인덱스를 명시적으로 추가해야 합니다
 - 도움이 되는지와 무관하게 컬럼마다 인덱스가 생깁니다. 값이 몇 행마다 순환하는 컬럼은 모든 granule이 모든 값을 담아 프루닝이 되지 않습니다
 - 인덱스 저장 비용은 데이터에 비해 작습니다(여기서는 약 1.2 KiB 대 약 4 MiB) — 전부 인덱싱해도 괜찮은 이유입니다</p>
-<h4>2. <code>Merge</code> 테이블의 <code>Variant</code> 스키마 통합</h4>
+<h4 id="2-merge-테이블의-variant-스키마-통합">2. <code>Merge</code> 테이블의 <code>Variant</code> 스키마 통합</h4>
 <p><code>merge()</code> 테이블 함수가 이름은 같고 타입은 다른 컬럼을 가진 테이블들을 묶을 때, 실패하는 대신 해당 컬럼을 관련 타입들의 <code>Variant</code>로 노출합니다.</p>
 <p><strong>테스트 내용:</strong>
 - <code>user_id</code>가 <code>UInt32</code>에서 <code>String</code>으로 마이그레이션된 테이블 3개
@@ -243,7 +243,7 @@ docker logs clickhouse-25-1
 - <code>Variant</code>를 공통 타입으로 캐스팅하면 <code>GROUP BY</code>나 조인에 쓸 수 있는 단일 키가 됩니다
 - <code>Variant</code>를 추론하는 건 <code>merge()</code> <strong>함수</strong>입니다. <code>AS &lt;테이블&gt;</code>로 만든 <code>Merge</code> <strong>엔진</strong> 테이블은 선언된 스키마를 따르며 그 타입으로 캐스팅합니다
 - 마이그레이션 중 행의 출처를 추적할 때는 <code>_table</code>이 유용합니다</p>
-<h4>3. 신규 함수</h4>
+<h4 id="3-신규-함수">3. 신규 함수</h4>
 <ul>
 <li><code>sequenceMatchEvents(패턴)(타임스탬프, 조건1, ...)</code> — 시퀀스 패턴을 만족한 이벤트들의 타임스탬프 반환</li>
 <li><code>arrayNormalizedGini(점수, 라벨)</code> — <code>(gini, 완전정렬 gini, 정규화 gini)</code> 형태의 랭킹 품질</li>
@@ -264,7 +264,7 @@ docker logs clickhouse-25-1
 - <code>arrayNormalizedGini</code>는 튜플을 반환하며 세 번째 값이 정규화 점수입니다. 완전 정렬이면 <code>1</code>, 완전 역정렬이면 <code>-1</code>입니다
 - <code>currentQueryID()</code>로 결과가 <code>system.query_log</code>에서 자신을 찾을 수 있는 핸들을 지니게 됩니다
 - 같은 25.1 신규 기능인 <code>generateSerialID</code>는 여기서 다루지 않습니다 — 카운터를 Keeper에 저장하므로 단독 서버에서는 <code>NO_ELEMENTS_IN_CONFIG</code>가 발생합니다</p>
-<h3>🆕 25.1의 새로운 기능</h3>
+<h3 id="-251의-새로운-기능">🆕 25.1의 새로운 기능</h3>
 <ul>
 <li><strong>자동 minmax 인덱스</strong> — <code>add_minmax_index_for_numeric_columns</code> / <code>add_minmax_index_for_string_columns</code></li>
 <li><strong><code>Merge</code> 테이블의 타입 불일치 컬럼을 <code>Variant</code>로 통합</strong></li>
@@ -277,12 +277,12 @@ docker logs clickhouse-25-1
 <li><strong>바이너리 포맷 확인 프롬프트</strong> — 터미널에 바이너리 포맷 출력 전 확인</li>
 <li><strong>Pretty 출력 포맷의 긴 컬럼명 축약</strong></li>
 </ul>
-<h3>🔍 추가 자료</h3>
+<h3 id="-추가-자료">🔍 추가 자료</h3>
 <ul>
 <li><strong>Release Blog</strong>: <a href="https://clickhouse.com/blog/clickhouse-release-25-01">ClickHouse Release 25.1</a></li>
 <li><strong>Changelog</strong>: <a href="https://clickhouse.com/docs/whats-new/changelog">docs.clickhouse.com/whats-new/changelog</a></li>
 </ul>
-<h3>📝 참고사항</h3>
+<h3 id="-참고사항">📝 참고사항</h3>
 <ul>
 <li>모든 기능은 ClickHouse 25.1.8.25에서 검증</li>
 <li>각 스크립트는 독립적으로 실행 가능</li>
@@ -290,7 +290,7 @@ docker logs clickhouse-25-1
 <li>정리(cleanup) 구문은 확인을 위해 주석 처리</li>
 <li><code>generateSerialID</code>는 Keeper 설정이 필요해 이 랩에서는 다루지 않습니다</li>
 </ul>
-<h3>📄 라이선스</h3>
+<h3 id="-라이선스">📄 라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 자유롭게 학습하고 수정하세요.</p>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p></div>

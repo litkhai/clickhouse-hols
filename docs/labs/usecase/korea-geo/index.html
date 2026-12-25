@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>usecase/korea-geo</code>
     
   </nav>
-  <div class="readme en"><h1>ClickHouse (OSS) + Superset — Korean Administrative-Boundary (Sigungu) Map Lab / 한국 행정구역(시군구) 지도 랩</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-oss--superset--korean-administrative-boundary-sigungu-map-lab--한국-행정구역시군구-지도-랩">ClickHouse (OSS) + Superset — Korean Administrative-Boundary (Sigungu) Map Lab / 한국 행정구역(시군구) 지도 랩</h1>
 <hr />
 <blockquote>
 <p><strong>Related notes</strong> (Korean): <a href="https://clickhouse.litkhai.dev/articles/case-study/clickhouse-postgis/">ClickHouse의 PostGIS 대체 가능성</a></p>
@@ -46,7 +46,7 @@
 <p><strong>Key trap:</strong> ClickHouse geo functions (<code>pointInPolygon</code>, <code>geoToH3</code>, polygon dictionary) assume <strong>WGS84 longitude/latitude in degrees (EPSG:4326)</strong>. Feeding EPSG:5179 (UTM-K, meters) coordinates produces a <strong>silently wrong result with no error</strong>. So data must be loaded in 4326.</p>
 </blockquote>
 <p>Author: Ken Lee (ClickHouse SA) · License: MIT</p>
-<h3>Stack</h3>
+<h3 id="stack">Stack</h3>
 <table>
 <thead>
 <tr>
@@ -97,7 +97,7 @@
 <p>Two data representations are kept separate because each tool needs a different format:
 - <code>geospatial.sig_polygons</code> — full MultiPolygon <code>[polygon][ring][point]</code> → Polygon Dictionary source (accurate classification)
 - <code>geospatial.sig_map</code> — one outer ring per row, <code>coordinates</code> as <code>[[lon,lat],...]</code> JSON → deck.gl visualization</p>
-<h3>Run order (reproduce)</h3>
+<h3 id="run-order-reproduce">Run order (reproduce)</h3>
 <pre><code class="language-bash">cd usecase/korea-geo
 
 # 0) (optional) Mapbox token for deck.gl basemap tiles. Without it, only polygons render.
@@ -128,7 +128,7 @@ docker exec -i kg-clickhouse clickhouse-client --multiquery &lt; ddl/03_points_c
 python3 scripts/setup_superset.py
 </code></pre>
 <p>Inside the ClickHouse container <code>localhost:9000</code> is a self-reference, so the dictionary <code>SOURCE</code> HOST is <code>localhost</code>. From the Superset container, ClickHouse is reached by the compose service name <code>clickhouse:8123</code> (see URI below).</p>
-<h3>Verified results (measured — ClickHouse 25.5.11.15 / Superset 4.1.1)</h3>
+<h3 id="verified-results-measured--clickhouse-2551115--superset-411">Verified results (measured — ClickHouse 25.5.11.15 / Superset 4.1.1)</h3>
 <ul>
 <li>[x] <code>curl SELECT version()</code> → <code>25.5.11.15</code></li>
 <li>[x] Superset <code>/health</code> → <code>HTTP 200</code>, admin (admin/admin) login works</li>
@@ -172,7 +172,7 @@ pointInPolygon((127.289, 36.480), Korea bbox)     = 1   ← WGS84 OK
 pointInPolygon((612656, 1791892), Korea bbox)     = 0   ← 5179 meters = silently wrong
 </code></pre>
 <p>The same Sejong location is inside the box (1) in 4326 (degrees) but outside (0) in 5179 (meters) — proof that <strong>skipping reprojection yields a wrong result with no error</strong>.</p>
-<h3>Weather-station dashboard — point visualization + per-district aggregation</h3>
+<h3 id="weather-station-dashboard--point-visualization--per-district-aggregation">Weather-station dashboard — point visualization + per-district aggregation</h3>
 <p>Place <strong>3,000 random weather stations</strong> nationwide and build a dashboard that ① visualizes the points, ② aggregates per district, and ③ overlays both. Swap <code>weather_stations</code> for real station/sensor/store lon·lat and it becomes a production dashboard as-is.</p>
 <pre><code class="language-bash">docker exec -i kg-clickhouse clickhouse-client --multiquery &lt; ddl/04_weather_stations.sql
 python3 scripts/setup_dashboard.py
@@ -219,7 +219,7 @@ python3 scripts/setup_dashboard.py
 Points/polygons render without a token; basemap tiles appear only when <code>MAPBOX_API_KEY</code> is set.</p>
 </blockquote>
 <p><code>setup_dashboard.py</code> is <strong>idempotent</strong> — re-running after re-generating stations (<code>04_weather_stations.sql</code>) or swapping in real data updates the same charts/dashboard instead of duplicating them.</p>
-<h3>Build a deck.gl Polygon chart manually (UI)</h3>
+<h3 id="build-a-deckgl-polygon-chart-manually-ui">Build a deck.gl Polygon chart manually (UI)</h3>
 <ol>
 <li>http://localhost:8088 → log in <strong>admin / admin</strong>.</li>
 <li>Charts → + Chart → dataset <code>sig_map</code> (or <code>sig_station_map</code>) → <strong>deck.gl Polygon</strong>:
@@ -232,7 +232,7 @@ Points/polygons render without a token; basemap tiles appear only when <code>MAP
 <p>Superset DB connection URI (uses the service name):</p>
 <pre><code>clickhousedb://default:@clickhouse:8123/geospatial
 </code></pre>
-<h3>Troubleshooting (including issues actually hit during this build)</h3>
+<h3 id="troubleshooting-including-issues-actually-hit-during-this-build">Troubleshooting (including issues actually hit during this build)</h3>
 <ul>
 <li><strong>Superset can't find the <code>clickhousedb</code> dialect</strong> → <code>clickhouse-connect</code> not installed. Add to <code>superset/requirements-local.txt</code>, then <code>docker compose build superset</code>.</li>
 <li><strong>Connects but host not found</strong> → set the URI host to the compose service name <code>clickhouse</code>, not <code>localhost</code>.</li>
@@ -243,13 +243,13 @@ Points/polygons render without a token; basemap tiles appear only when <code>MAP
 <li><strong>Superset REST filter returns 400 "Not a valid rison" / duplicate charts on re-run</strong> → names containing parentheses break the rison filter. <code>setup_dashboard.py</code> wraps filter values in single quotes (<code>find_id()</code>) so lookups match and re-runs update in place.</li>
 <li><strong>Dashboard panel says "no chart definition associated with this component"</strong> → charts created via API must be explicitly linked to the dashboard; <code>setup_dashboard.py</code> PUTs <code>dashboards:[id]</code> on each chart.</li>
 </ul>
-<h3>If your source needs reprojection (EPSG:5179 → 4326)</h3>
+<h3 id="if-your-source-needs-reprojection-epsg5179--4326">If your source needs reprojection (EPSG:5179 → 4326)</h3>
 <p>This lab's data (<code>southkorea/southkorea-maps</code>) is already WGS84, so no conversion is needed. For a 5179 (meters) source, convert <strong>before</strong> loading:</p>
 <pre><code class="language-bash">ogr2ogr -t_srs EPSG:4326 data/sig_4326.geojson sig_5179.shp
 # or
 python -c &quot;import geopandas as gpd; gpd.read_file('sig_5179.shp').to_crs(4326).to_file('data/sig_4326.geojson', driver='GeoJSON')&quot;
 </code></pre>
-<h3>Teardown / scope</h3>
+<h3 id="teardown--scope">Teardown / scope</h3>
 <pre><code class="language-bash">docker compose down            # containers only
 docker compose down -v         # also drop volumes (ClickHouse data + Superset metadata)
 </code></pre>
@@ -258,7 +258,7 @@ docker compose down -v         # also drop volumes (ClickHouse data + Superset m
 <li>Data source: <a href="https://github.com/southkorea/southkorea-maps"><code>southkorea/southkorea-maps</code></a> <code>kostat/2013</code> sigungu GeoJSON (WGS84, simplified).</li>
 </ul>
 <hr /></div>
-  <div class="readme ko"><blockquote>
+  <div class="readme ko" id="한국어"><blockquote>
 <p><strong>관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/case-study/clickhouse-postgis/">ClickHouse의 PostGIS 대체 가능성</a></p>
 </blockquote>
 <p>좌표 → 시군구 <strong>리버스 지오코딩</strong>(ClickHouse Polygon Dictionary)과 <strong>deck.gl Polygon choropleth</strong>(Superset)를 전부 로컬 Docker에서 구현한 핸즈온 랩. <strong>ClickHouse가 분류·집계</strong>하고 <strong>Superset이 시각화</strong>하는 풀 파이프라인을 보여주며, 마지막엔 관측소 3,000개 포인트를 시군구별 집계 위에 오버레이한 대시보드까지 만든다.</p>
@@ -266,7 +266,7 @@ docker compose down -v         # also drop volumes (ClickHouse data + Superset m
 <p><strong>핵심 함정:</strong> ClickHouse geo 함수(<code>pointInPolygon</code>, <code>geoToH3</code>, polygon dictionary)는 <strong>WGS84 경위도(degree, EPSG:4326)</strong> 를 전제한다. EPSG:5179(UTM-K, 미터) 좌표를 넣으면 <strong>에러 없이 조용히 틀린 결과</strong>를 낸다. 따라서 데이터는 반드시 4326 상태로 적재한다.</p>
 </blockquote>
 <p>작성자: Ken Lee (ClickHouse SA) · 라이선스: <a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> (단 <code>data/sig_4326.geojson</code> 제외 — <a href="https://github.com/litkhai/clickhouse-hols/blob/main/usecase/korea-geo/data/README.md"><code>data/README.md</code></a>)</p>
-<h3>구성</h3>
+<h3 id="구성">구성</h3>
 <table>
 <thead>
 <tr>
@@ -317,7 +317,7 @@ docker compose down -v         # also drop volumes (ClickHouse data + Superset m
 <p>데이터 표현 2종 분리 — 도구별 요구 포맷이 다르기 때문:
 - <code>geospatial.sig_polygons</code> : 전체 MultiPolygon <code>[polygon][ring][point]</code> → Polygon Dictionary 소스(정확한 분류)
 - <code>geospatial.sig_map</code> : 외곽 ring 1개 = 1행, <code>coordinates</code>는 <code>[[lon,lat],...]</code> JSON → deck.gl 시각화</p>
-<h3>실행 순서 (재현)</h3>
+<h3 id="실행-순서-재현">실행 순서 (재현)</h3>
 <pre><code class="language-bash">cd usecase/korea-geo
 
 # 0) (선택) deck.gl 베이스맵 타일용 Mapbox 토큰. 없으면 폴리곤만 렌더된다.
@@ -348,7 +348,7 @@ docker exec -i kg-clickhouse clickhouse-client --multiquery &lt; ddl/03_points_c
 python3 scripts/setup_superset.py
 </code></pre>
 <p>ClickHouse 컨테이너 안에서 <code>localhost:9000</code>을 self-reference 하므로 딕셔너리 <code>SOURCE</code>의 HOST는 <code>localhost</code>로 둔다. Superset 컨테이너에서는 ClickHouse를 compose 서비스명 <code>clickhouse:8123</code>으로 접근한다(아래 URI).</p>
-<h3>검증 결과 (실측, ClickHouse 25.5.11.15 / Superset 4.1.1)</h3>
+<h3 id="검증-결과-실측-clickhouse-2551115--superset-411">검증 결과 (실측, ClickHouse 25.5.11.15 / Superset 4.1.1)</h3>
 <ul>
 <li>[x] <code>curl SELECT version()</code> → <code>25.5.11.15</code></li>
 <li>[x] Superset <code>/health</code> → <code>HTTP 200</code>, admin(admin/admin) 로그인됨</li>
@@ -392,7 +392,7 @@ pointInPolygon((127.289, 36.480), 한반도bbox)  = 1   ← WGS84 정상
 pointInPolygon((612656, 1791892), 한반도bbox)  = 0   ← 5179 미터값 = 조용히 틀림
 </code></pre>
 <p>세종을 가리키는 동일 지점이라도 4326(degree)은 박스 안(1), 5179(미터)는 박스 밖(0)으로 판정 → <strong>좌표계 미변환 시 에러 없이 틀린 결과</strong>가 난다는 증거.</p>
-<h3>관측소(weather stations) 대시보드 — 포인트 시각화 + 시군구별 집계</h3>
+<h3 id="관측소weather-stations-대시보드--포인트-시각화--시군구별-집계">관측소(weather stations) 대시보드 — 포인트 시각화 + 시군구별 집계</h3>
 <p>전국에 임의 관측소 <strong>3,000개</strong>를 찍어 ① 포인트 시각화 ② 행정구역별 집계 ③ 둘을 오버레이한 대시보드를 만든다. 실제 관측소/센서/매장 lon·lat 데이터로 <code>weather_stations</code>만 바꾸면 그대로 운영용 대시보드가 된다.</p>
 <pre><code class="language-bash">docker exec -i kg-clickhouse clickhouse-client --multiquery &lt; ddl/04_weather_stations.sql
 python3 scripts/setup_dashboard.py
@@ -439,7 +439,7 @@ python3 scripts/setup_dashboard.py
 점/폴리곤은 토큰 없이도 렌더되지만, 배경 지도 타일은 <code>MAPBOX_API_KEY</code> 설정 시 표시된다.</p>
 </blockquote>
 <p><code>setup_dashboard.py</code>는 <strong>멱등</strong>이다. 관측소 데이터를 다시 뽑거나(<code>04_weather_stations.sql</code> 재실행) 실데이터로 교체한 뒤 스크립트를 다시 돌리면 중복 없이 같은 차트/대시보드가 갱신된다.</p>
-<h3>deck.gl Polygon 차트 수동 구성 (UI)</h3>
+<h3 id="deckgl-polygon-차트-수동-구성-ui">deck.gl Polygon 차트 수동 구성 (UI)</h3>
 <ol>
 <li>http://localhost:8088 → <strong>admin / admin</strong> 로그인.</li>
 <li>Charts → + Chart → dataset <code>sig_map</code>(또는 <code>sig_station_map</code>) → <strong>deck.gl Polygon</strong>:
@@ -452,7 +452,7 @@ python3 scripts/setup_dashboard.py
 <p>Superset DB 연결 URI (서비스명 사용):</p>
 <pre><code>clickhousedb://default:@clickhouse:8123/geospatial
 </code></pre>
-<h3>트러블슈팅 (이번 구축 중 실제로 만난 것 포함)</h3>
+<h3 id="트러블슈팅-이번-구축-중-실제로-만난-것-포함">트러블슈팅 (이번 구축 중 실제로 만난 것 포함)</h3>
 <ul>
 <li><strong>Superset가 <code>clickhousedb</code> dialect 못 찾음</strong> → <code>clickhouse-connect</code> 미설치. <code>superset/requirements-local.txt</code> 반영 후 <code>docker compose build superset</code>.</li>
 <li><strong>연결되는데 host 못 찾음</strong> → URI host를 <code>localhost</code>가 아닌 compose 서비스명 <code>clickhouse</code>로.</li>
@@ -463,13 +463,13 @@ python3 scripts/setup_dashboard.py
 <li><strong>Superset REST 필터가 400 "Not a valid rison" / 재실행 시 차트 중복 생성</strong> → 이름에 괄호가 있으면 rison 필터가 깨진다. <code>setup_dashboard.py</code>는 필터 값을 작은따옴표로 감싸(<code>find_id()</code>) 조회가 매칭되고 재실행이 제자리 갱신되도록 처리.</li>
 <li><strong>대시보드 패널에 "no chart definition associated with this component"</strong> → API로 만든 차트는 대시보드에 명시적으로 연결해야 한다. <code>setup_dashboard.py</code>가 각 차트에 <code>dashboards:[id]</code>를 PUT 한다.</li>
 </ul>
-<h3>좌표계 변환이 필요한 소스를 받았다면 (EPSG:5179 → 4326)</h3>
+<h3 id="좌표계-변환이-필요한-소스를-받았다면-epsg5179--4326">좌표계 변환이 필요한 소스를 받았다면 (EPSG:5179 → 4326)</h3>
 <p>이 랩 데이터(<code>southkorea/southkorea-maps</code>)는 이미 WGS84라 변환 불필요. 5179(미터) 소스를 쓸 경우 <strong>적재 전</strong>에 변환:</p>
 <pre><code class="language-bash">ogr2ogr -t_srs EPSG:4326 data/sig_4326.geojson sig_5179.shp
 # 또는
 python -c &quot;import geopandas as gpd; gpd.read_file('sig_5179.shp').to_crs(4326).to_file('data/sig_4326.geojson', driver='GeoJSON')&quot;
 </code></pre>
-<h3>정리 / 범위</h3>
+<h3 id="정리--범위">정리 / 범위</h3>
 <pre><code class="language-bash">docker compose down            # 컨테이너만
 docker compose down -v         # 볼륨(ClickHouse 데이터 + Superset 메타DB)까지 삭제
 </code></pre>

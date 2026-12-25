@@ -36,28 +36,28 @@
     <span aria-hidden="true">/</span><code>local/releases/25.12</code>
     <span class="badge ok"><span class="en">verified on</span><span class="ko">검증</span> 25.12.11.4</span>
   </nav>
-  <div class="readme en"><h1>ClickHouse 25.12 New Features Lab</h1>
+  <div class="readme en" id="english"><h1 id="clickhouse-2512-new-features-lab">ClickHouse 25.12 New Features Lab</h1>
 <hr />
 <blockquote>
 <p><strong>Related notes</strong> (Korean): <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-join/">ClickHouse에서의 JOIN 기능 발전 연대기</a></p>
 </blockquote>
 <p>A hands-on laboratory for learning and testing ClickHouse 25.12 new features. This directory focuses on verified and working features newly added in ClickHouse 25.12 (released 2025-12-18, the "Christmas Release" of 2025).</p>
-<h3>📋 Overview</h3>
+<h3 id="-overview">📋 Overview</h3>
 <p>ClickHouse 25.12 includes significant enhancements in security, machine learning, query optimization, and data lake integration. This release features 26 new features, 31 performance optimizations, and 129 bug fixes.</p>
-<h3>🎯 Key Features</h3>
+<h3 id="-key-features">🎯 Key Features</h3>
 <ol>
 <li><strong>HMAC Function</strong> - Hash-based Message Authentication Code for API security</li>
 <li><strong>Naive Bayes Classifier in SQL</strong> - Priors and word likelihoods computed by aggregation (the built-in <code>naiveBayesClassifier</code> function is not called)</li>
 <li><strong>Multi-table JOINs</strong> - 2 to 5 table JOINs and one EXPLAIN (does not compare DPSize on/off)</li>
 <li><strong>Delta Lake Change Data Feed</strong> - CDC support for data lakes (requires additional setup)</li>
 </ol>
-<h3>🚀 Quick Start</h3>
-<h4>Prerequisites</h4>
+<h3 id="-quick-start">🚀 Quick Start</h3>
+<h4 id="prerequisites">Prerequisites</h4>
 <ul>
 <li>macOS (with Docker Desktop)</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/oss-docker">oss-docker</a> environment setup</li>
 </ul>
-<h4>Setup and Run</h4>
+<h4 id="setup-and-run">Setup and Run</h4>
 <pre><code class="language-bash"># 1. Install and start ClickHouse 25.12
 cd local/releases/25.12
 ./00-setup.sh
@@ -67,7 +67,7 @@ cd local/releases/25.12
 ./02-naive-bayes-classifier.sh
 ./03-join-optimization.sh
 </code></pre>
-<h4>Manual Execution (SQL only)</h4>
+<h4 id="manual-execution-sql-only">Manual Execution (SQL only)</h4>
 <p>To execute SQL files directly:</p>
 <pre><code class="language-bash"># Connect to ClickHouse client
 cd ../../oss-docker
@@ -77,8 +77,8 @@ cd ../../oss-docker
 cd ../local/releases/25.12
 source 01-hmac-function.sql
 </code></pre>
-<h3>📚 Feature Details</h3>
-<h4>1. HMAC Function (01-hmac-function)</h4>
+<h3 id="-feature-details">📚 Feature Details</h3>
+<h4 id="1-hmac-function-01-hmac-function">1. HMAC Function (01-hmac-function)</h4>
 <p><strong>New Feature:</strong> HMAC (Hash-based Message Authentication Code) function for secure message authentication</p>
 <p><strong>Test Content:</strong>
 - Basic HMAC with SHA-256, SHA-1, SHA-512
@@ -107,7 +107,7 @@ cat 01-hmac-function.sql | docker exec -i clickhouse-25-12 clickhouse-client --m
 - OAuth and OpenID implementations
 - Audit trail protection</p>
 <hr />
-<h4>2. Naive Bayes Classifier (02-naive-bayes-classifier)</h4>
+<h4 id="2-naive-bayes-classifier-02-naive-bayes-classifier">2. Naive Bayes Classifier (02-naive-bayes-classifier)</h4>
 <p><strong>What it runs:</strong> A Naive Bayes classifier computed in SQL: class priors with <code>countIf</code> and per-class word probabilities with <code>avg</code>. The built-in <code>naiveBayesClassifier</code> function is not called by this lab.</p>
 <p><strong>Test Content:</strong>
 - Email spam detection model
@@ -136,7 +136,7 @@ cat 01-hmac-function.sql | docker exec -i clickhouse-25-12 clickhouse-client --m
 - Medical diagnosis support
 - Content moderation</p>
 <hr />
-<h4>3. JOIN Order Optimization (03-join-optimization)</h4>
+<h4 id="3-join-order-optimization-03-join-optimization">3. JOIN Order Optimization (03-join-optimization)</h4>
 <p><strong>What it runs:</strong> 2-, 3-, 4- and 5-table JOINs and one EXPLAIN. The SQL does not toggle DPSize and measures no time or memory, so this lab does not compare DPSize on/off.</p>
 <p><strong>Test Content:</strong>
 - 2-table, 3-table, 4-table, and 5-table JOINs
@@ -161,15 +161,15 @@ cat 01-hmac-function.sql | docker exec -i clickhouse-25-12 clickhouse-client --m
 - Dashboard and BI tool queries
 - Ad-hoc analytical queries</p>
 <hr />
-<h3>🔧 Management</h3>
-<h4>ClickHouse Connection Info</h4>
+<h3 id="-management">🔧 Management</h3>
+<h4 id="clickhouse-connection-info">ClickHouse Connection Info</h4>
 <ul>
 <li><strong>Web UI</strong>: http://localhost:8123/play</li>
 <li><strong>HTTP API</strong>: http://localhost:8123</li>
 <li><strong>TCP</strong>: localhost:9000</li>
 <li><strong>User</strong>: default (no password)</li>
 </ul>
-<h4>Useful Commands</h4>
+<h4 id="useful-commands">Useful Commands</h4>
 <pre><code class="language-bash"># Check ClickHouse status
 cd ../../oss-docker
 ./status.sh
@@ -186,7 +186,7 @@ docker logs clickhouse-25-12
 # Complete removal
 ./stop.sh --cleanup
 </code></pre>
-<h3>📂 File Structure</h3>
+<h3 id="-file-structure">📂 File Structure</h3>
 <pre><code>25.12/
 ├── README.md                        # This document
 ├── 00-setup.sh                      # ClickHouse 25.12 installation script
@@ -197,27 +197,27 @@ docker logs clickhouse-25-12
 ├── 03-join-optimization.sh          # JOIN optimization test execution
 └── 03-join-optimization.sql         # JOIN optimization SQL
 </code></pre>
-<h3>🎓 Learning Path</h3>
-<h4>For Beginners</h4>
+<h3 id="-learning-path">🎓 Learning Path</h3>
+<h4 id="for-beginners">For Beginners</h4>
 <ol>
 <li><strong>00-setup.sh</strong> - Understand environment setup</li>
 <li><strong>01-hmac-function</strong> - Learn API security fundamentals</li>
 <li><strong>02-naive-bayes-classifier</strong> - Introduction to ML in databases</li>
 </ol>
-<h4>For Intermediate Users</h4>
+<h4 id="for-intermediate-users">For Intermediate Users</h4>
 <ol>
 <li><strong>03-join-optimization</strong> - Query performance optimization</li>
 <li>Combine HMAC with real API integrations</li>
 <li>Build end-to-end ML pipelines with Naive Bayes</li>
 </ol>
-<h4>For Advanced Users</h4>
+<h4 id="for-advanced-users">For Advanced Users</h4>
 <ul>
 <li>Apply these features to production workloads</li>
 <li>Analyze query execution plans with EXPLAIN</li>
 <li>Performance benchmarking and comparison</li>
 <li>Integrate with external ML and API systems</li>
 </ul>
-<h3>🔍 Additional Resources</h3>
+<h3 id="-additional-resources">🔍 Additional Resources</h3>
 <ul>
 <li><strong>Release Presentation</strong>: <a href="https://presentations.clickhouse.com/2025-release-25.12/">ClickHouse 25.12 Release Call</a></li>
 <li><strong>ClickHouse Documentation</strong>: <a href="https://clickhouse.com/docs">docs.clickhouse.com</a></li>
@@ -225,7 +225,7 @@ docker logs clickhouse-25-12
 <li><strong>Newsletter</strong>: <a href="https://clickhouse.com/blog/202512-newsletter">December 2025 Newsletter</a></li>
 <li><strong>Alexey's Favorites</strong>: <a href="https://clickhouse.com/blog/alexey-favorite-features-2025">Favorite Features 2025</a></li>
 </ul>
-<h3>📝 Notes</h3>
+<h3 id="-notes">📝 Notes</h3>
 <ul>
 <li>Each script can be executed independently</li>
 <li>Read and modify SQL files directly to experiment</li>
@@ -233,7 +233,7 @@ docker logs clickhouse-25-12
 <li>Cleanup is commented out by default for inspection</li>
 <li>All features verified on ClickHouse 25.12.11.4</li>
 </ul>
-<h3>🆕 What's New in 25.12</h3>
+<h3 id="-whats-new-in-2512">🆕 What's New in 25.12</h3>
 <ul>
 <li><strong>26 new features</strong> including HMAC, improved text indexing, and Delta Lake CDC</li>
 <li><strong>31 performance optimizations</strong> with DPSize JOIN algorithm</li>
@@ -242,37 +242,37 @@ docker logs clickhouse-25-12
 <li><strong>Advanced instrumentation</strong> for production debugging</li>
 <li><strong>Object storage optimization</strong> with new storage format</li>
 </ul>
-<h3>🤝 Contributing</h3>
+<h3 id="-contributing">🤝 Contributing</h3>
 <p>If you have improvements or additional examples for this lab:
 1. Register an issue
 2. Submit a Pull Request
 3. Share feedback</p>
-<h3>📄 License</h3>
+<h3 id="-license">📄 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — free to learn from and modify.</p>
 <hr />
 <p><strong>Happy Learning! 🎄</strong></p>
 <p>For questions or issues, please refer to the main <a href="https://github.com/litkhai/clickhouse-hols/blob/main/README.md">clickhouse-hols README</a>.</p>
 <hr /></div>
-  <div class="readme ko"><blockquote>
+  <div class="readme ko" id="한국어"><blockquote>
 <p><strong>관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-join/">ClickHouse에서의 JOIN 기능 발전 연대기</a></p>
 </blockquote>
 <p>ClickHouse 25.12 신기능 테스트 및 학습 환경입니다. 이 디렉토리는 2025년 12월 18일 출시된 "크리스마스 릴리스" ClickHouse 25.12에서 검증된 작동 기능에 집중합니다.</p>
-<h3>📋 개요</h3>
+<h3 id="-개요">📋 개요</h3>
 <p>ClickHouse 25.12는 보안, 머신러닝, 쿼리 최적화, 데이터 레이크 통합에서 중요한 개선사항을 포함합니다. 이 릴리스는 26개의 새로운 기능, 31개의 성능 최적화, 129개의 버그 수정을 포함합니다.</p>
-<h3>🎯 주요 기능</h3>
+<h3 id="-주요-기능">🎯 주요 기능</h3>
 <ol>
 <li><strong>HMAC Function</strong> - API 보안을 위한 해시 기반 메시지 인증 코드</li>
 <li><strong>Naive Bayes Classifier in SQL</strong> - 집계로 계산한 사전 확률과 단어 우도 (내장 <code>naiveBayesClassifier</code> 함수는 호출하지 않음)</li>
 <li><strong>Multi-table JOINs</strong> - 2~5개 테이블 JOIN과 EXPLAIN 1개 (DPSize 켜기/끄기 비교는 하지 않음)</li>
 <li><strong>Delta Lake Change Data Feed</strong> - 데이터 레이크용 CDC 지원 (추가 설정 필요)</li>
 </ol>
-<h3>🚀 빠른 시작</h3>
-<h4>사전 요구사항</h4>
+<h3 id="-빠른-시작">🚀 빠른 시작</h3>
+<h4 id="사전-요구사항">사전 요구사항</h4>
 <ul>
 <li>macOS (with Docker Desktop)</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/oss-docker">oss-docker</a> 환경 구성</li>
 </ul>
-<h4>설정 및 실행</h4>
+<h4 id="설정-및-실행">설정 및 실행</h4>
 <pre><code class="language-bash"># 1. ClickHouse 25.12 설치 및 시작
 cd local/releases/25.12
 ./00-setup.sh
@@ -282,7 +282,7 @@ cd local/releases/25.12
 ./02-naive-bayes-classifier.sh
 ./03-join-optimization.sh
 </code></pre>
-<h4>수동 실행 (SQL만)</h4>
+<h4 id="수동-실행-sql만">수동 실행 (SQL만)</h4>
 <p>SQL 파일을 직접 실행하려면:</p>
 <pre><code class="language-bash"># ClickHouse 클라이언트 접속
 cd ../../oss-docker
@@ -292,8 +292,8 @@ cd ../../oss-docker
 cd ../local/releases/25.12
 source 01-hmac-function.sql
 </code></pre>
-<h3>📚 기능 상세</h3>
-<h4>1. HMAC Function (01-hmac-function)</h4>
+<h3 id="-기능-상세">📚 기능 상세</h3>
+<h4 id="1-hmac-function-01-hmac-function-1">1. HMAC Function (01-hmac-function)</h4>
 <p><strong>새로운 기능:</strong> 안전한 메시지 인증을 위한 HMAC (Hash-based Message Authentication Code) 함수</p>
 <p><strong>테스트 내용:</strong>
 - SHA-256, SHA-1, SHA-512를 사용한 기본 HMAC
@@ -322,7 +322,7 @@ cat 01-hmac-function.sql | docker exec -i clickhouse-25-12 clickhouse-client --m
 - OAuth 및 OpenID 구현
 - 감사 추적 보호</p>
 <hr />
-<h4>2. Naive Bayes Classifier (02-naive-bayes-classifier)</h4>
+<h4 id="2-naive-bayes-classifier-02-naive-bayes-classifier-1">2. Naive Bayes Classifier (02-naive-bayes-classifier)</h4>
 <p><strong>실행 내용:</strong> SQL로 계산한 Naive Bayes 분류기: <code>countIf</code>로 클래스 사전 확률, <code>avg</code>로 클래스별 단어 확률을 구합니다. 내장 <code>naiveBayesClassifier</code> 함수는 이 랩에서 호출하지 않습니다.</p>
 <p><strong>테스트 내용:</strong>
 - 이메일 스팸 감지 모델
@@ -351,7 +351,7 @@ cat 01-hmac-function.sql | docker exec -i clickhouse-25-12 clickhouse-client --m
 - 의료 진단 지원
 - 콘텐츠 모더레이션</p>
 <hr />
-<h4>3. JOIN Order Optimization (03-join-optimization)</h4>
+<h4 id="3-join-order-optimization-03-join-optimization-1">3. JOIN Order Optimization (03-join-optimization)</h4>
 <p><strong>실행 내용:</strong> 2·3·4·5개 테이블 JOIN과 EXPLAIN 1개. SQL은 DPSize를 켜고 끄지 않고 시간·메모리도 측정하지 않으므로, 이 랩은 DPSize 켜기/끄기를 비교하지 않습니다.</p>
 <p><strong>테스트 내용:</strong>
 - 2테이블, 3테이블, 4테이블, 5테이블 JOIN
@@ -376,15 +376,15 @@ cat 01-hmac-function.sql | docker exec -i clickhouse-25-12 clickhouse-client --m
 - 대시보드 및 BI 도구 쿼리
 - 임시 분석 쿼리</p>
 <hr />
-<h3>🔧 관리</h3>
-<h4>ClickHouse 접속 정보</h4>
+<h3 id="-관리">🔧 관리</h3>
+<h4 id="clickhouse-접속-정보">ClickHouse 접속 정보</h4>
 <ul>
 <li><strong>Web UI</strong>: http://localhost:8123/play</li>
 <li><strong>HTTP API</strong>: http://localhost:8123</li>
 <li><strong>TCP</strong>: localhost:9000</li>
 <li><strong>User</strong>: default (no password)</li>
 </ul>
-<h4>유용한 명령어</h4>
+<h4 id="유용한-명령어">유용한 명령어</h4>
 <pre><code class="language-bash"># ClickHouse 상태 확인
 cd ../../oss-docker
 ./status.sh
@@ -401,7 +401,7 @@ docker logs clickhouse-25-12
 # 완전 삭제
 ./stop.sh --cleanup
 </code></pre>
-<h3>📂 파일 구조</h3>
+<h3 id="-파일-구조">📂 파일 구조</h3>
 <pre><code>25.12/
 ├── README.md                        # 이 문서
 ├── 00-setup.sh                      # ClickHouse 25.12 설치 스크립트
@@ -412,27 +412,27 @@ docker logs clickhouse-25-12
 ├── 03-join-optimization.sh          # JOIN 최적화 테스트 실행
 └── 03-join-optimization.sql         # JOIN 최적화 SQL
 </code></pre>
-<h3>🎓 학습 경로</h3>
-<h4>초급 사용자</h4>
+<h3 id="-학습-경로">🎓 학습 경로</h3>
+<h4 id="초급-사용자">초급 사용자</h4>
 <ol>
 <li><strong>00-setup.sh</strong> - 환경 구성 이해</li>
 <li><strong>01-hmac-function</strong> - API 보안 기초 학습</li>
 <li><strong>02-naive-bayes-classifier</strong> - 데이터베이스에서의 ML 소개</li>
 </ol>
-<h4>중급 사용자</h4>
+<h4 id="중급-사용자">중급 사용자</h4>
 <ol>
 <li><strong>03-join-optimization</strong> - 쿼리 성능 최적화</li>
 <li>실제 API 통합과 HMAC 결합</li>
 <li>Naive Bayes로 엔드투엔드 ML 파이프라인 구축</li>
 </ol>
-<h4>고급 사용자</h4>
+<h4 id="고급-사용자">고급 사용자</h4>
 <ul>
 <li>프로덕션 워크로드에 이 기능들 적용</li>
 <li>EXPLAIN 명령으로 쿼리 실행 계획 분석</li>
 <li>성능 벤치마킹 및 비교</li>
 <li>외부 ML 및 API 시스템과 통합</li>
 </ul>
-<h3>🔍 추가 자료</h3>
+<h3 id="-추가-자료">🔍 추가 자료</h3>
 <ul>
 <li><strong>Release Presentation</strong>: <a href="https://presentations.clickhouse.com/2025-release-25.12/">ClickHouse 25.12 Release Call</a></li>
 <li><strong>ClickHouse Documentation</strong>: <a href="https://clickhouse.com/docs">docs.clickhouse.com</a></li>
@@ -440,7 +440,7 @@ docker logs clickhouse-25-12
 <li><strong>Newsletter</strong>: <a href="https://clickhouse.com/blog/202512-newsletter">December 2025 Newsletter</a></li>
 <li><strong>Alexey's Favorites</strong>: <a href="https://clickhouse.com/blog/alexey-favorite-features-2025">Favorite Features 2025</a></li>
 </ul>
-<h3>📝 참고사항</h3>
+<h3 id="-참고사항">📝 참고사항</h3>
 <ul>
 <li>각 스크립트는 독립적으로 실행 가능합니다</li>
 <li>SQL 파일을 직접 읽고 수정하여 실험해보세요</li>
@@ -448,7 +448,7 @@ docker logs clickhouse-25-12
 <li>정리(cleanup)는 기본적으로 주석 처리되어 검사할 수 있습니다</li>
 <li>모든 기능은 ClickHouse 25.12.11.4에서 검증되었습니다</li>
 </ul>
-<h3>🆕 25.12의 새로운 기능</h3>
+<h3 id="-2512의-새로운-기능">🆕 25.12의 새로운 기능</h3>
 <ul>
 <li>HMAC, 향상된 텍스트 인덱싱, Delta Lake CDC를 포함한 <strong>26개의 새로운 기능</strong></li>
 <li>DPSize JOIN 알고리즘을 포함한 <strong>31개의 성능 최적화</strong></li>
@@ -457,12 +457,12 @@ docker logs clickhouse-25-12
 <li>프로덕션 디버깅을 위한 <strong>고급 계측</strong></li>
 <li>새로운 저장 형식을 사용한 <strong>객체 스토리지 최적화</strong></li>
 </ul>
-<h3>🤝 기여</h3>
+<h3 id="-기여">🤝 기여</h3>
 <p>이 랩에 대한 개선 사항이나 추가 예제가 있다면:
 1. 이슈 등록
 2. Pull Request 제출
 3. 피드백 공유</p>
-<h3>📄 라이선스</h3>
+<h3 id="-라이선스">📄 라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 자유롭게 학습하고 수정하세요.</p>
 <hr />
 <p><strong>Happy Learning! 🎄</strong></p>

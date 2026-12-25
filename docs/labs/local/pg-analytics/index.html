@@ -36,7 +36,7 @@
     <span aria-hidden="true">/</span><code>local/pg-analytics</code>
     
   </nav>
-  <div class="readme en"><h1>pg_lake ILM Analytics — pg_duckdb vs pg_clickhouse on Iceberg (Polaris)</h1>
+  <div class="readme en" id="english"><h1 id="pg_lake-ilm-analytics--pg_duckdb-vs-pg_clickhouse-on-iceberg-polaris">pg_lake ILM Analytics — pg_duckdb vs pg_clickhouse on Iceberg (Polaris)</h1>
 <hr />
 <blockquote>
 <p><strong>Related notes</strong> (Korean): <a href="https://clickhouse.litkhai.dev/articles/feature/pg-clickhouse-postgresql-clickhouse/">pg_clickhouse — PostgreSQL에서 ClickHouse 사용하기</a> · <a href="https://clickhouse.litkhai.dev/articles/competition/pg-lake-iceberg-pg-duckdb-vs-pg-clickhouse/">pg_lake 기반 Iceberg 비교 — pg_duckdb vs pg_clickhouse (TPC-H SF10)</a></p>
@@ -76,7 +76,7 @@ files in place. The full test design, including every place where the lab
 differs from the v0.1 draft, is in <a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/pg-analytics/docs/DESIGN.md">docs/DESIGN.md</a>. Results
 are in <a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/pg-analytics/RESULTS.md">RESULTS.md</a>, and a blog-style write-up is in
 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/pg-analytics/blog/pg-lake-duckdb-vs-clickhouse.en.md">blog/pg-lake-duckdb-vs-clickhouse.en.md</a>.</p>
-<h3>⚠️ Two interoperability bugs this lab found</h3>
+<h3 id="️-two-interoperability-bugs-this-lab-found">⚠️ Two interoperability bugs this lab found</h3>
 <ol>
 <li><strong>pg_lake 3.5.3 writes Iceberg manifests without the spec-required metadata</strong>
    (<code>schema</code>, <code>partition-spec</code>, <code>format-version</code>, <code>content</code>, …). Spec-strict
@@ -99,7 +99,7 @@ are in <a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/pg-an
 <p>The first SF10 run, on pg_clickhouse 0.3.2, crashed a backend (SIGSEGV) on C6.
 That bug, two foreign scans sharing one binary-driver connection, is already
 fixed in v0.10.0, which the lab now builds; see <a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/pg-analytics/RESULTS.md">RESULTS.md</a> §4.</p>
-<h3>🧱 Architecture</h3>
+<h3 id="-architecture">🧱 Architecture</h3>
 <pre><code> datagen (DuckDB tpch) ─► MinIO s3://warehouse/staging ─┐
                                                          ▼
  ┌──────── pg-main: PostgreSQL 18.6 ────────────────────────────────┐  Iceberg commit (REST)
@@ -122,7 +122,7 @@ fixed in v0.10.0, which the lab now builds; see <a href="https://github.com/litk
   every engine uses static S3 keys (<code>vended_credentials = false</code> on the
   ClickHouse side).</li>
 </ul>
-<h3>📁 Layout</h3>
+<h3 id="-layout">📁 Layout</h3>
 <pre><code>pg-analytics/
 ├── 00-setup.sh … 07-report.sh, 99-cleanup.sh   numbered entry points
 ├── run-all.sh                  the light run behind RESULTS.md (SF10, ~20 min), unattended
@@ -142,7 +142,7 @@ fixed in v0.10.0, which the lab now builds; see <a href="https://github.com/litk
 ├── blog/                       the write-up as a blog post, .en.md and .ko.md
 └── results/                    raw CSVs, plans, charts per scale factor
 </code></pre>
-<h3>🚀 Quick start</h3>
+<h3 id="-quick-start">🚀 Quick start</h3>
 <p>Needs Docker with ≥ 8 GB for the VM, ~40 GB free disk, and time: the first
 <code>00-setup.sh</code> compiles PostgreSQL, pg_lake (with DuckDB) and pg_clickhouse
 (30–60 min).</p>
@@ -208,7 +208,7 @@ They are kept, but were <strong>not</strong> run end to end for RESULTS.md.</p>
 <p>Interactive shells: <code>psql -h localhost -p 15432 -U postgres ilm</code> (pg-main),
 <code>-p 15433</code> (pg-duck), <code>-p 15434</code> (pg-duck-main),
 <code>docker exec -it pga-clickhouse clickhouse-client</code>.</p>
-<h3>🔍 Things worth knowing</h3>
+<h3 id="-things-worth-knowing">🔍 Things worth knowing</h3>
 <ul>
 <li><strong>pg_lake + REST catalog:</strong> database name = Polaris catalog (warehouse), schema
   = namespace. <code>catalog = 'rest'</code> tables keep no <code>metadata_location</code> locally
@@ -235,14 +235,14 @@ They are kept, but were <strong>not</strong> run end to end for RESULTS.md.</p>
   <code>children &gt; 1</code> each slice holds only part of them, so <code>datagen/gen.py</code>
   writes those two from their own run.</li>
 </ul>
-<h3>📝 License</h3>
+<h3 id="-license">📝 License</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a>. The pg_lake patch under <code>images/pg-main/patches/</code> is a
 change to pg_lake (Apache-2.0) and is offered upstream under that licence.</p>
-<h3>👤 Author</h3>
+<h3 id="-author">👤 Author</h3>
 <p>Ken (ClickHouse Solution Architect)
 Created: 2026-09-25</p>
 <hr /></div>
-  <div class="readme ko"><blockquote>
+  <div class="readme ko" id="한국어"><blockquote>
 <p><strong>관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/feature/pg-clickhouse-postgresql-clickhouse/">pg_clickhouse — PostgreSQL에서 ClickHouse 사용하기</a> · <a href="https://clickhouse.litkhai.dev/articles/competition/pg-lake-iceberg-pg-duckdb-vs-pg-clickhouse/">pg_lake 기반 Iceberg 비교 — pg_duckdb vs pg_clickhouse (TPC-H SF10)</a></p>
 </blockquote>
 <p>Postgres가 OLTP 원장이고, 오래된 행은 <strong>pg_lake</strong>가 <strong>Apache Polaris</strong> REST 카탈로그에
@@ -278,7 +278,7 @@ Created: 2026-09-25</p>
 그 자리에서 읽습니다. 초안 v0.1과 달라진 부분을 포함한 전체 설계는
 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/pg-analytics/docs/DESIGN.md">docs/DESIGN.md</a>에, 결과는 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/pg-analytics/RESULTS.md">RESULTS.md</a>에 있습니다. 블로그 형식 글은
 <a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/pg-analytics/blog/pg-lake-duckdb-vs-clickhouse.ko.md">blog/pg-lake-duckdb-vs-clickhouse.ko.md</a>에 있습니다.</p>
-<h3>⚠️ 이 실습에서 발견한 상호운용성 버그 두 가지</h3>
+<h3 id="️-이-실습에서-발견한-상호운용성-버그-두-가지">⚠️ 이 실습에서 발견한 상호운용성 버그 두 가지</h3>
 <ol>
 <li><strong>pg_lake 3.5.3은 스펙 필수 메타데이터(<code>schema</code>, <code>partition-spec</code>, <code>format-version</code>,
    <code>content</code> 등) 없이 Iceberg manifest를 씁니다.</strong> 스펙을 엄격히 지키는 리더는 이를 거부하고,
@@ -298,7 +298,7 @@ Created: 2026-09-25</p>
 <p>첫 SF10 실행은 pg_clickhouse 0.3.2였고, C6에서 backend가 SIGSEGV로 죽었습니다. foreign scan
 두 개가 binary driver 연결 하나를 같이 쓰던 버그로, v0.10.0에서 이미 고쳐졌습니다. 실습은 이제
 v0.10.0을 빌드합니다. <a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/pg-analytics/RESULTS.md">RESULTS.md</a> §4 참고.</p>
-<h3>🧱 아키텍처</h3>
+<h3 id="-아키텍처">🧱 아키텍처</h3>
 <p>구성도는 영문 섹션과 같습니다.</p>
 <ul>
 <li><strong>동일 파일, 동일 SQL.</strong> 쿼리마다 Postgres 문법 파일 하나를 씁니다. 각 경로는 자기 스키마에
@@ -308,9 +308,9 @@ v0.10.0을 빌드합니다. <a href="https://github.com/litkhai/clickhouse-hols/
   <code>ilm_reader</code>로 읽습니다. MinIO에 STS가 없으므로 모든 엔진이 정적 S3 키를 씁니다(ClickHouse는
   <code>vended_credentials = false</code>).</li>
 </ul>
-<h3>📁 구성</h3>
+<h3 id="-구성">📁 구성</h3>
 <p>디렉터리 구성은 영문 섹션과 같습니다.</p>
-<h3>🚀 빠른 시작</h3>
+<h3 id="-빠른-시작">🚀 빠른 시작</h3>
 <p>Docker VM 메모리 8 GB 이상, 디스크 여유 약 40 GB가 필요합니다. 처음 <code>00-setup.sh</code>를 돌리면
 PostgreSQL, pg_lake(DuckDB 포함), pg_clickhouse를 컴파일하므로 30~60분 걸립니다.</p>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/local/pg-analytics/RESULTS.md">RESULTS.md</a>를 만든 경량 실행입니다. SF10이고, cold 월은 월 단위 tiering 작업 없이
@@ -373,7 +373,7 @@ Iceberg에 바로 기록합니다(<code>setup.py --bulk</code>). L1–L5를 대�
 </table>
 <p>접속: <code>psql -h localhost -p 15432 -U postgres ilm</code>(pg-main), <code>-p 15433</code>(pg-duck),
 <code>-p 15434</code>(pg-duck-main), <code>docker exec -it pga-clickhouse clickhouse-client</code>.</p>
-<h3>🔍 알아둘 점</h3>
+<h3 id="-알아둘-점">🔍 알아둘 점</h3>
 <ul>
 <li><strong>pg_lake + REST 카탈로그:</strong> 데이터베이스 이름 = Polaris 카탈로그(warehouse), 스키마 = 네임스페이스.
   <code>catalog = 'rest'</code> 테이블은 <code>metadata_location</code>을 로컬에 두지 않아 <code>iceberg_tables</code>가 비어 있고,
@@ -396,10 +396,10 @@ Iceberg에 바로 기록합니다(<code>setup.py --bulk</code>). L1–L5를 대�
 <li><strong>dbgen은 nation·region까지 모든 테이블을 쪼갭니다.</strong> <code>children &gt; 1</code>이면 조각마다 일부만 들어
   있어서, <code>datagen/gen.py</code>는 두 테이블을 별도 실행으로 통째로 씁니다.</li>
 </ul>
-<h3>📝 라이선스</h3>
+<h3 id="-라이선스">📝 라이선스</h3>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a>. <code>images/pg-main/patches/</code>의 pg_lake 패치는 pg_lake(Apache-2.0)에 대한 변경이며,
 같은 라이선스로 업스트림에 제안했습니다.</p>
-<h3>👤 작성자</h3>
+<h3 id="-작성자">👤 작성자</h3>
 <p>Ken (ClickHouse Solution Architect)
 작성일: 2026-09-25</p></div>
   <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/pg-analytics"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>

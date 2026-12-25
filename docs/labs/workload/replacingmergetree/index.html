@@ -36,15 +36,15 @@
     <span aria-hidden="true">/</span><code>workload/replacingmergetree</code>
     
   </nav>
-  <div class="readme en"><h1>ReplacingMergeTree Lab</h1>
+  <div class="readme en" id="english"><h1 id="replacingmergetree-lab">ReplacingMergeTree Lab</h1>
 <hr />
 <blockquote>
 <p><strong>Related notes</strong> (Korean): <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-ingestion-merge/">ClickHouse 입수와 데이터 저장 (Ingestion &amp; Merge)</a> · <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-upsert/">ClickHouse Upsert 메커니즘의 발전 과정</a> · <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-final/">ClickHouse의 FINAL 키워드</a></p>
 </blockquote>
 <p>A hands-on lab for the behaviour that surprises most ReplacingMergeTree users: deduplication is a <strong>merge-time</strong> side effect, not a write-time guarantee. Until parts merge, duplicate rows are visible, and every query that omits <code>FINAL</code> reads them.</p>
-<h3>📋 Overview</h3>
+<h3 id="-overview">📋 Overview</h3>
 <p>The lab inserts the same keys across several parts, then measures what queries return with and without <code>FINAL</code>, how long merges take to collapse the duplicates, what <code>OPTIMIZE TABLE FINAL</code> actually costs, and which <code>argMax</code> rewrite avoids <code>FINAL</code> altogether. Every step runs as plain SQL against any ClickHouse server.</p>
-<h3>🎯 Key Features</h3>
+<h3 id="-key-features">🎯 Key Features</h3>
 <ol>
 <li><strong><code>FINAL</code> semantics</strong> — the same query with and without it, on the same data</li>
 <li><strong>Consistency drift at scale</strong> — 1M rows across overlapping batches</li>
@@ -52,13 +52,13 @@
 <li><strong><code>OPTIMIZE TABLE FINAL</code> and the <code>argMax</code> alternative</strong> — cost versus correctness</li>
 <li><strong>Operational monitoring</strong> — queries to detect duplicate exposure in production</li>
 </ol>
-<h3>🚀 Quick Start</h3>
-<h4>Prerequisites</h4>
+<h3 id="-quick-start">🚀 Quick Start</h3>
+<h4 id="prerequisites">Prerequisites</h4>
 <ul>
 <li>A running ClickHouse server — the <a href="https://github.com/litkhai/clickhouse-hols/tree/main/local/oss-docker">oss-docker</a> environment works</li>
 <li><code>clickhouse-client</code> on your PATH, or run the files through the web UI</li>
 </ul>
-<h4>Setup and Run</h4>
+<h4 id="setup-and-run">Setup and Run</h4>
 <pre><code class="language-bash">cd workload/replacingmergetree
 
 clickhouse-client --queries-file 01-setup.sql
@@ -72,22 +72,22 @@ clickhouse-client --queries-file 07-monitoring.sql
 # optional, drops the test database
 clickhouse-client --queries-file 99-cleanup.sql
 </code></pre>
-<h3>📚 Lab Details</h3>
-<h4>1. Setup (01-setup.sql)</h4>
+<h3 id="-lab-details">📚 Lab Details</h3>
+<h4 id="1-setup-01-setupsql">1. Setup (01-setup.sql)</h4>
 <p>Creates the <code>blog_test</code> database and two <code>ReplacingMergeTree(updated_at)</code> tables ordered by <code>(user_id, event_type)</code> — one small table for the semantic tests, one for the large-scale run.</p>
-<h4>2. Basic Operations (02-basic-operations.sql)</h4>
+<h4 id="2-basic-operations-02-basic-operationssql">2. Basic Operations (02-basic-operations.sql)</h4>
 <p>Three inserts of the same keys, each landing in its own part, then the same <code>SELECT</code> with and without <code>FINAL</code>. This is the smallest possible demonstration that a version column does not deduplicate on insert.</p>
-<h4>3. Large Scale Tests (03-large-scale-tests.sql)</h4>
+<h4 id="3-large-scale-tests-03-large-scale-testssql">3. Large Scale Tests (03-large-scale-tests.sql)</h4>
 <p>100,000 initial rows, then overlapping update batches (500k and 1M row inserts), with part counts captured after each batch. Shows how duplicate exposure grows with ingest rate rather than staying constant.</p>
-<h4>4. Consistency Checks (04-consistency-checks.sql)</h4>
+<h4 id="4-consistency-checks-04-consistency-checkssql">4. Consistency Checks (04-consistency-checks.sql)</h4>
 <p>Per-key row counts, total row counts, and aggregate results computed both ways. The aggregate comparison is the important one: without <code>FINAL</code>, sums and counts are simply wrong, not merely stale.</p>
-<h4>5. Merge Monitoring (05-merge-monitoring.sql)</h4>
+<h4 id="5-merge-monitoring-05-merge-monitoringsql">5. Merge Monitoring (05-merge-monitoring.sql)</h4>
 <p><code>system.parts</code> with part age, <code>system.merges</code> for in-flight work, <code>system.part_log</code> for merge history, and the session settings that govern when merges are allowed to start.</p>
-<h4>6. Optimization (06-optimization.sql)</h4>
+<h4 id="6-optimization-06-optimizationsql">6. Optimization (06-optimization.sql)</h4>
 <p><code>OPTIMIZE TABLE FINAL</code> before/after state on both tables, then the <code>argMax</code>-based rewrite that returns the latest version per key without <code>FINAL</code> and without waiting for a merge.</p>
-<h4>7. Monitoring (07-monitoring.sql)</h4>
+<h4 id="7-monitoring-07-monitoringsql">7. Monitoring (07-monitoring.sql)</h4>
 <p>Production-shaped queries: part-state monitoring, a duplicate-exposure check that compares row counts with and without <code>FINAL</code>, <code>query_log</code>-based performance comparison, and per-table statistics.</p>
-<h3>🔑 Key Learning Points</h3>
+<h3 id="-key-learning-points">🔑 Key Learning Points</h3>
 <ul>
 <li><code>ReplacingMergeTree</code> collapses duplicates <strong>when parts merge</strong>, on an unspecified schedule — never on insert</li>
 <li>Reads without <code>FINAL</code> can return several versions of one key; aggregates over them are wrong, not approximate</li>
@@ -96,7 +96,7 @@ clickhouse-client --queries-file 99-cleanup.sql
 <li>Duplicate exposure scales with insert frequency: more parts arriving means more windows where reads see duplicates</li>
 <li>Comparing <code>count()</code> with and without <code>FINAL</code> is a cheap production canary for this class of bug</li>
 </ul>
-<h3>📂 File Structure</h3>
+<h3 id="-file-structure">📂 File Structure</h3>
 <pre><code>replacingmergetree/
 ├── README.md                     # This document
 ├── 01-setup.sql                  # Database + two ReplacingMergeTree tables
@@ -108,14 +108,14 @@ clickhouse-client --queries-file 99-cleanup.sql
 ├── 07-monitoring.sql             # Operational monitoring queries
 └── 99-cleanup.sql                # Drop the test tables and database
 </code></pre>
-<h3>🔍 Related Labs</h3>
+<h3 id="-related-labs">🔍 Related Labs</h3>
 <ul>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/replacingmergetree-mv">workload/replacingmergetree-mv</a> — aggregating materialized views over ReplacingMergeTree: double counting, late rows, retries, and the designs that avoid them</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/dedup-engine">workload/dedup-engine</a> — compares deduplication engines against each other</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/delete-benchmark">workload/delete-benchmark</a> — DELETE mechanisms and their costs</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/mv-vs-rmv">workload/mv-vs-rmv</a> — materialized vs refreshable materialized views</li>
 </ul>
-<h3>📝 Notes</h3>
+<h3 id="-notes">📝 Notes</h3>
 <ul>
 <li>The scripts assume the <code>blog_test</code> database is free to create and drop</li>
 <li><code>02</code> and <code>03</code> truncate their tables at the top, so they are safe to re-run</li>
@@ -123,13 +123,13 @@ clickhouse-client --queries-file 99-cleanup.sql
 <li><code>99-cleanup.sql</code> is destructive and separate on purpose</li>
 </ul>
 <hr /></div>
-  <div class="readme ko"><blockquote>
+  <div class="readme ko" id="한국어"><blockquote>
 <p><strong>관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-ingestion-merge/">ClickHouse 입수와 데이터 저장 (Ingestion &amp; Merge)</a> · <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-upsert/">ClickHouse Upsert 메커니즘의 발전 과정</a> · <a href="https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-final/">ClickHouse의 FINAL 키워드</a></p>
 </blockquote>
 <p>ReplacingMergeTree에서 가장 많이 오해되는 지점을 직접 확인하는 실습입니다: 중복 제거는 쓰기 시점의 보장이 아니라 <strong>머지 시점</strong>의 부수 효과입니다. 파트가 머지되기 전까지 중복 행은 그대로 보이고, <code>FINAL</code>을 생략한 모든 쿼리가 그 중복을 읽습니다.</p>
-<h3>📋 개요</h3>
+<h3 id="-개요">📋 개요</h3>
 <p>같은 키를 여러 파트에 걸쳐 삽입한 뒤, <code>FINAL</code> 유무에 따라 결과가 어떻게 달라지는지, 머지가 중복을 정리하는 데 얼마나 걸리는지, <code>OPTIMIZE TABLE FINAL</code>의 실제 비용은 무엇인지, <code>FINAL</code> 없이 최신 버전을 얻는 <code>argMax</code> 대안은 어떤 모습인지 측정합니다. 모든 단계는 일반 SQL이므로 어떤 ClickHouse 서버에서도 실행됩니다.</p>
-<h3>🎯 주요 기능</h3>
+<h3 id="-주요-기능">🎯 주요 기능</h3>
 <ol>
 <li><strong><code>FINAL</code> 의미론</strong> — 동일 데이터에 대해 <code>FINAL</code> 유무 비교</li>
 <li><strong>대량 데이터에서의 정합성 이탈</strong> — 겹치는 배치로 100만 행</li>
@@ -137,7 +137,7 @@ clickhouse-client --queries-file 99-cleanup.sql
 <li><strong><code>OPTIMIZE TABLE FINAL</code>과 <code>argMax</code> 대안</strong> — 비용 대 정확성</li>
 <li><strong>운영 모니터링</strong> — 프로덕션에서 중복 노출을 탐지하는 쿼리</li>
 </ol>
-<h3>🚀 빠른 시작</h3>
+<h3 id="-빠른-시작">🚀 빠른 시작</h3>
 <pre><code class="language-bash">cd workload/replacingmergetree
 
 clickhouse-client --queries-file 01-setup.sql
@@ -151,7 +151,7 @@ clickhouse-client --queries-file 07-monitoring.sql
 # 선택: 테스트 데이터베이스 삭제
 clickhouse-client --queries-file 99-cleanup.sql
 </code></pre>
-<h3>📚 실습 상세</h3>
+<h3 id="-실습-상세">📚 실습 상세</h3>
 <ol>
 <li><strong>01-setup.sql</strong> — <code>blog_test</code> 데이터베이스와 <code>ReplacingMergeTree(updated_at)</code> 테이블 2개 생성 (<code>ORDER BY (user_id, event_type)</code>)</li>
 <li><strong>02-basic-operations.sql</strong> — 같은 키를 3번 삽입해 각각 별도 파트를 만든 뒤 <code>FINAL</code> 유무 비교. 버전 컬럼이 삽입 시 중복을 제거하지 않음을 최소 예제로 확인</li>
@@ -161,7 +161,7 @@ clickhouse-client --queries-file 99-cleanup.sql
 <li><strong>06-optimization.sql</strong> — 두 테이블의 <code>OPTIMIZE TABLE FINAL</code> 전후 상태, 그리고 머지를 기다리지 않고 키별 최신 버전을 얻는 <code>argMax</code> 재작성</li>
 <li><strong>07-monitoring.sql</strong> — 운영용 쿼리: 파트 상태 모니터링, <code>FINAL</code> 유무 행 수 비교를 통한 중복 노출 점검, <code>query_log</code> 기반 성능 비교, 테이블별 통계</li>
 </ol>
-<h3>🔑 핵심 학습 포인트</h3>
+<h3 id="-핵심-학습-포인트">🔑 핵심 학습 포인트</h3>
 <ul>
 <li><code>ReplacingMergeTree</code>는 <strong>파트가 머지될 때</strong> 중복을 정리하며, 그 시점은 명시되지 않습니다 — 삽입 시점이 아닙니다</li>
 <li><code>FINAL</code> 없는 읽기는 한 키의 여러 버전을 반환할 수 있고, 그 위의 집계는 근사값이 아니라 오답입니다</li>
@@ -170,14 +170,14 @@ clickhouse-client --queries-file 99-cleanup.sql
 <li>중복 노출은 삽입 빈도에 비례합니다: 파트가 자주 생길수록 읽기가 중복을 보는 구간이 늘어납니다</li>
 <li><code>FINAL</code> 유무의 <code>count()</code> 비교는 이 부류의 버그를 잡는 값싼 프로덕션 카나리아입니다</li>
 </ul>
-<h3>🔍 관련 실습</h3>
+<h3 id="-관련-실습">🔍 관련 실습</h3>
 <ul>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/replacingmergetree-mv">workload/replacingmergetree-mv</a> — ReplacingMergeTree 위 집계 MV: 이중 집계, 늦은 행, 재시도와 이를 피하는 설계</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/dedup-engine">workload/dedup-engine</a> — 중복 제거 엔진 간 비교</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/delete-benchmark">workload/delete-benchmark</a> — DELETE 메커니즘과 비용</li>
 <li><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/mv-vs-rmv">workload/mv-vs-rmv</a> — MV와 RMV 비교</li>
 </ul>
-<h3>📝 참고사항</h3>
+<h3 id="-참고사항">📝 참고사항</h3>
 <ul>
 <li>스크립트는 <code>blog_test</code> 데이터베이스를 생성·삭제할 수 있다고 가정합니다</li>
 <li><code>02</code>, <code>03</code>은 시작 시 테이블을 TRUNCATE하므로 재실행이 안전합니다</li>
@@ -186,9 +186,9 @@ clickhouse-client --queries-file 99-cleanup.sql
 </ul>
 <hr />
 <p><strong>Happy Learning! 🚀</strong></p>
-<h2>License</h2>
+<h2 id="license">License</h2>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — same as the rest of the repository.</p>
-<h2>라이선스</h2>
+<h2 id="라이선스">라이선스</h2>
 <p><a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a> — 저장소 전체와 동일합니다.</p></div>
   <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/replacingmergetree"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
   <nav class="pager"><a class="step prev" href="../../../labs/usecase/loom-code-index/index.html"><span class="dir"><span class="en">← Previous</span><span class="ko">← 이전</span></span><span class="what">Loom code index on a shell/SQL lab repository: install, index, and an A/B with Claude Code</span></a><a class="step next" href="../../../labs/workload/final-across-versions/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">SELECT … FINAL across ClickHouse versions</span></a></nav>
