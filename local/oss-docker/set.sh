@@ -429,8 +429,9 @@ for version in "${CLICKHOUSE_VERSIONS[@]}"; do
     container_name: ${CONTAINER_NAME}
     hostname: clickhouse-${version//./-}
     ports:
-      - "${HTTP_PORT}:8123"  # HTTP Interface
-      - "${TCP_PORT}:9000"   # TCP Interface
+      # Published on this machine only: the default user has no password
+      - "127.0.0.1:${HTTP_PORT}:8123"  # HTTP Interface
+      - "127.0.0.1:${TCP_PORT}:9000"   # TCP Interface
     volumes:
       - clickhouse_data_${version//./_}:/var/lib/clickhouse
       - clickhouse_logs_${version//./_}:/var/log/clickhouse-server
@@ -438,11 +439,14 @@ for version in "${CLICKHOUSE_VERSIONS[@]}"; do
       CLICKHOUSE_DB: default
       CLICKHOUSE_USER: default
       CLICKHOUSE_PASSWORD: ""
+      # From 26.12 the image listens only inside the container when no password is set.
+      # Skipping its user setup keeps the passwordless default user reachable through the ports above.
+      CLICKHOUSE_SKIP_USER_SETUP: "1"
     restart: unless-stopped
     security_opt:
       - seccomp=${BASE_DIR}/seccomp-profile.json
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8123/ping"]
+      test: ["CMD", "clickhouse-client", "--query", "SELECT 1"]  # the 26.12 image has no shell or wget
       interval: 15s
       timeout: 10s
       retries: 5
@@ -879,6 +883,11 @@ port_to_version() {
     if [ -f .env ]; then
         source .env
         IFS=' ' read -ra VERSIONS <<< "$CLICKHOUSE_VERSIONS"
+        # A single version is published on the default port
+        if [ ${#VERSIONS[@]} -eq 1 ] && [ "$port" = "8123" ]; then
+            echo "${VERSIONS[0]}"
+            return
+        fi
         for version in "${VERSIONS[@]}"; do
             if [ "$(version_to_port "$version")" = "$port" ]; then
                 echo "$version"
@@ -888,6 +897,13 @@ port_to_version() {
     fi
     echo ""
 }
+
+# With a single version the port is always 8123, so it can be left out
+if [ $# -eq 0 ] && [ -f .env ]; then
+    source .env
+    IFS=' ' read -ra VERSIONS <<< "$CLICKHOUSE_VERSIONS"
+    if [ ${#VERSIONS[@]} -eq 1 ]; then set -- 8123; fi
+fi
 
 # Check if port parameter is provided
 if [ $# -eq 0 ]; then

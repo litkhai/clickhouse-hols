@@ -142,7 +142,7 @@ partition (found from the part's min-max index):
 
 | Step | Result |
 |------|--------|
-| `daily`, three days | 1,036,800 rows per day, one part of 63.7 MiB each |
+| `daily`, three days | one part per day: 1,036,800 rows and 63.7 MiB on the first two days, 926,400 rows and 57.0 MiB on the third (2026-12-02) |
 | `ATTACH` one day into `monthly` | partition `202611`, part `202611_1_1_1`, 1,036,800 rows. **1 ms, 1.29 KiB written** |
 | `MOVE` one day into `archive` | partition `tuple()`, part `all_1_1_1`. 1 ms, 1.79 KiB written. `daily` keeps an empty part (0 rows, 135 B) covering the moved one |
 | insert 1,000 rows for 2026-11-15 into `monthly`, `OPTIMIZE FINAL` | one part, 1,037,800 rows: the attached part merges like any other |
@@ -345,7 +345,7 @@ ALTER TABLE daily MOVE PARTITION '2026-12-01' TO TABLE archive; -- → 파티션
 
 | 단계 | 결과 |
 |------|------|
-| `daily`, 사흘치 | 하루 1,036,800행, 각각 63.7 MiB 파트 하나 |
+| `daily`, 사흘치 | 하루에 파트 하나: 앞의 이틀은 1,036,800행·63.7 MiB, 셋째 날(2026-12-02)은 926,400행·57.0 MiB |
 | 하루를 `monthly`로 `ATTACH` | 파티션 `202611`, 파트 `202611_1_1_1`, 1,036,800행. **1 ms, 1.29 KiB 기록** |
 | 하루를 `archive`로 `MOVE` | 파티션 `tuple()`, 파트 `all_1_1_1`. 1 ms, 1.79 KiB 기록. `daily`에는 옮겨 간 파트를 덮는 빈 파트(0행, 135 B)가 남음 |
 | `monthly`에 2026-11-15 1,000행을 넣고 `OPTIMIZE FINAL` | 파트 하나, 1,037,800행: 붙인 파트도 다른 파트처럼 병합됨 |

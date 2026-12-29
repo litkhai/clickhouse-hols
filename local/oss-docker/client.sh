@@ -23,6 +23,11 @@ port_to_version() {
     if [ -f .env ]; then
         source .env
         IFS=' ' read -ra VERSIONS <<< "$CLICKHOUSE_VERSIONS"
+        # A single version is published on the default port
+        if [ ${#VERSIONS[@]} -eq 1 ] && [ "$port" = "8123" ]; then
+            echo "${VERSIONS[0]}"
+            return
+        fi
         for version in "${VERSIONS[@]}"; do
             if [ "$(version_to_port "$version")" = "$port" ]; then
                 echo "$version"
@@ -32,6 +37,13 @@ port_to_version() {
     fi
     echo ""
 }
+
+# With a single version the port is always 8123, so it can be left out
+if [ $# -eq 0 ] && [ -f .env ]; then
+    source .env
+    IFS=' ' read -ra VERSIONS <<< "$CLICKHOUSE_VERSIONS"
+    if [ ${#VERSIONS[@]} -eq 1 ]; then set -- 8123; fi
+fi
 
 # Check if port parameter is provided
 if [ $# -eq 0 ]; then
