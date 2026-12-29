@@ -230,7 +230,7 @@ partition (found from the part's min-max index):</p>
 <tbody>
 <tr>
 <td><code>daily</code>, three days</td>
-<td>1,036,800 rows per day, one part of 63.7 MiB each</td>
+<td>one part per day: 1,036,800 rows and 63.7 MiB on the first two days, 926,400 rows and 57.0 MiB on the third (2026-12-02)</td>
 </tr>
 <tr>
 <td><code>ATTACH</code> one day into <code>monthly</code></td>
@@ -553,7 +553,7 @@ ALTER TABLE daily MOVE PARTITION '2026-12-01' TO TABLE archive; -- → 파티션
 <tbody>
 <tr>
 <td><code>daily</code>, 사흘치</td>
-<td>하루 1,036,800행, 각각 63.7 MiB 파트 하나</td>
+<td>하루에 파트 하나: 앞의 이틀은 1,036,800행·63.7 MiB, 셋째 날(2026-12-02)은 926,400행·57.0 MiB</td>
 </tr>
 <tr>
 <td>하루를 <code>monthly</code>로 <code>ATTACH</code></td>

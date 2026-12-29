@@ -106,7 +106,8 @@ This setup uses Docker Named Volumes instead of bind mounts to avoid host permis
 ### 🔐 Security
 
 - Includes custom seccomp profile for container security
-- Default user with no password (suitable for development)
+- Default user with no password (suitable for development). The ports are published on `127.0.0.1` only, so other machines cannot reach it
+- From 26.12 the image accepts connections from inside the container only when no password is set; `set.sh` sets `CLICKHOUSE_SKIP_USER_SETUP=1` so that the published ports work
 - Network isolation with dedicated Docker network
 - Data persistence with named volumes
 
@@ -220,7 +221,8 @@ docker compose up -d
 ### 🔐 보안
 
 - 컨테이너 보안을 위한 커스텀 seccomp 프로파일 포함
-- 비밀번호 없는 default 사용자 (개발용으로 적합)
+- 비밀번호 없는 default 사용자 (개발용으로 적합). 포트를 `127.0.0.1`에만 공개하므로 다른 기기에서는 접속할 수 없습니다
+- 26.12부터 이미지는 비밀번호가 없으면 컨테이너 안에서만 접속을 받습니다. 공개한 포트로 접속할 수 있도록 `set.sh`가 `CLICKHOUSE_SKIP_USER_SETUP=1`을 설정합니다
 - 전용 Docker 네트워크로 네트워크 격리
 - Named Volume으로 데이터 영구 보존
 
