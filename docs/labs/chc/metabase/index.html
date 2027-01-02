@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metabase Pro Integration with ClickHouse Cloud · ClickHouse HOLs</title>
+<meta name="description" content="Metabase Pro Integration with ClickHouse Cloud — hands-on ClickHouse lab.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' fill='%23faff69'/><g fill='%23000'><rect x='10' y='12' width='8' height='40'/><rect x='22' y='12' width='8' height='40'/><rect x='34' y='12' width='8' height='40'/><rect x='46' y='28' width='8' height='8'/></g></svg>">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../../index.html">
+      <span class="mark" aria-hidden="true"></span>ClickHouse HOLs
+    </a>
+    <div class="spacer"></div>
+    <div class="switch" role="group" aria-label="Language">
+      <button type="button" data-set-lang="ko" aria-pressed="false">KO</button>
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+    </div>
+    <div class="switch" role="group" aria-label="Theme">
+      <button type="button" data-set-theme="light" title="Light" aria-pressed="false">☀</button>
+      <button type="button" data-set-theme="auto" title="System" aria-pressed="true">◐</button>
+      <button type="button" data-set-theme="dark" title="Dark" aria-pressed="false">☾</button>
+    </div>
+    <a class="ghlink" href="https://github.com/litkhai/clickhouse-hols">GitHub</a>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <nav class="crumbs">
+    <a href="../../../index.html"><span class="en">All labs</span><span class="ko">전체 실습</span></a>
+    <span aria-hidden="true">/</span><code>chc/metabase</code>
+    
+  </nav>
+  <div class="readme en" id="english"><h1 id="metabase-pro-integration-with-clickhouse-cloud">Metabase Pro Integration with ClickHouse Cloud</h1>
+<hr />
+<blockquote>
+<p><strong>Migrated, not verified.</strong> Moved on 2026-10-06 from the author's notes site (clickhouse.kr), as written there. The steps and numbers have not been re-run in this repository. The English text is an LLM-assisted translation of the Korean original.</p>
+</blockquote>
+<p>ClickHouse Cloud supports integration with a variety of BI tools. This guide covers connecting Metabase.</p>
+<hr />
+<hr />
+<h3 id="1-metabase">1. Metabase</h3>
+<p>Metabase is an open-source data visualization and analysis tool designed so that you can explore and visualize data without writing complex SQL queries. It offers an intuitive user interface and can present data as tables, charts and dashboards. It also supports connecting to and syncing with databases, and includes permission management, data sharing and alert settings, which makes it effective in collaborative environments.</p>
+<h4 id="11-lab-environment">1.1 Lab environment</h4>
+<ul>
+<li>The lab was carried out in the Metabase Pro environment of CloudShift, the only partner of the Metabase Expert Program in Korea.<ul>
+<li>https://www.metabase.com/partners/cloudshift</li>
+</ul>
+</li>
+</ul>
+<h4 id="12-about-cloudshift">1.2 About CloudShift</h4>
+<p>CloudShift is a leading consulting company in IT infrastructure, cloud strategy, data analytics and digital transformation. It offers a range of services, including large-scale cloud projects, data center strategy, IT infrastructure risk assessment, DevOps/microservice architecture builds and vendor-neutral solution proposals. It is an expert organization with deep experience in adopting and optimizing BI tools such as Metabase and in integrating with modern data warehouses such as ClickHouse.</p>
+<hr />
+<h3 id="2-integrating-clickhouse-cloud-with-metabase">2. Integrating ClickHouse Cloud with Metabase</h3>
+<p>Metabase is an open-source data visualization/analysis tool. Connected to ClickHouse Cloud, it enables real-time analysis of large data volumes and intuitive dashboards. Metabase connects easily to cloud environments through the official JDBC driver for ClickHouse, and users who are not familiar with SQL can use the query builder, dashboards and a variety of visualizations<a href="https://www.metabase.com/data-sources/clickhouse">[1]</a><a href="https://clickhouse.com/docs/integrations/metabase">[2]</a>.</p>
+<h4 id="21-connecting-to-clickhouse-cloud">2.1 Connecting to ClickHouse Cloud</h4>
+<ul>
+<li>In the ClickHouse Cloud console, select the database you will connect to, then check the HTTPS host, the port (usually 8443), the database name, the user name and the password under the "Connect" menu.</li>
+<li>Example:<ul>
+<li>Host: <a href="http://your-service-name.clickhouse.cloud"><code>your-service-name.clickhouse.cloud</code></a> (confirm HTTPS)</li>
+<li>Port: <code>8443</code></li>
+<li>Database: <code>default</code> (or the database you use)</li>
+<li>Username/Password: issued in the console<a href="https://clickhouse.com/docs/integrations/metabase">[3]</a>.</li>
+</ul>
+</li>
+</ul>
+<p><img alt="image.png" src="images/metabase-1.png" /></p>
+<h4 id="22-accessing-metabase-pro">2.2 Accessing Metabase Pro</h4>
+<p>This lab uses Pro, the cloud edition of Metabase. If you use the open-source edition, install it from the official website.</p>
+<p><img alt="image.png" src="images/metabase-2.png" /></p>
+<h4 id="3-connecting-a-clickhouse-database-in-metabase">3. Connecting a ClickHouse database in Metabase</h4>
+<ol>
+<li>In Metabase, go to the <strong>gear icon</strong> at the top right → <strong>Admin settings</strong> → <strong>Databases</strong> → <strong>Add a database</strong>.</li>
+<li>Select <strong>ClickHouse</strong> as the database type.</li>
+<li>
+<p>Enter the following:</p>
+<ul>
+<li><strong>Display name</strong>: the name shown inside Metabase (any name you choose)</li>
+<li><strong>Host</strong>: the ClickHouse Cloud host name</li>
+<li><strong>Port</strong>: 8443 (when using TLS)</li>
+<li><strong>Username/Password</strong>: the account issued by ClickHouse Cloud</li>
+<li><strong>Database name</strong>: the database to use</li>
+<li><strong>Use a secure connection (SSL)</strong>: check it (required for Cloud)</li>
+</ul>
+<p><img alt="image.png" src="images/metabase-3.png" /></p>
+</li>
+<li>
+<p>As needed, apply advanced settings such as extra JDBC options, sync/scan settings and SSH tunneling<a href="https://www.metabase.com/docs/latest/databases/connections/clickhouse">[4]</a>.</p>
+</li>
+<li>Click <strong>Save</strong>, and Metabase automatically scans the table information of the ClickHouse database.</li>
+</ol>
+<p><img alt="image.png" src="images/metabase-4.png" /></p>
+<h4 id="4-exploring-and-visualizing-data">4. Exploring and visualizing data</h4>
+<ul>
+<li><strong>Running queries</strong>: Use Metabase's Query Builder or SQL Editor to query and visualize ClickHouse data.</li>
+<li><strong>Building dashboards</strong>: Combine visualizations (tables, bar charts, line charts, maps and so on) to create a dashboard.</li>
+<li><strong>Permission management</strong>: Combine Metabase's fine-grained permissions (row/column level, access limits per user group and so on) with ClickHouse's database permissions to strengthen security<a href="https://www.metabase.com/data-sources/clickhouse">[4]</a>.</li>
+<li><strong>Sharing and alerts</strong>: Dashboards and charts can be exported as PDF or CSV, shared by email or Slack, embedded, and set up with alerts (subscriptions).</li>
+</ul>
+<p><img alt="image.png" src="images/metabase-5.png" /></p>
+<hr />
+<h3 id="conclusion">Conclusion</h3>
+<p>Integrating ClickHouse Cloud with Metabase meets the needs of a modern analytics environment: large-scale data analysis, real-time visualization, easy dashboard building and fine-grained access control. The lab implemented in CloudShift's Metabase expert environment offers an integration method that can be applied directly in the field, along with practical management and operations know-how.</p>
+<hr />
+<p><strong>Note:</strong> This guide was written from the latest official documentation as of August 2025 and from CloudShift's practical experience.</p>
+<hr /></div>
+  <div class="readme ko" id="한국어"><blockquote>
+<p><strong>이관본, 미검증.</strong> 2026-10-06 작성자의 노트 사이트(clickhouse.kr)에서 원문 그대로 옮겼습니다. 이 저장소에서 단계와 수치를 다시 실행하지 않았습니다. 영어본은 한국어 원문을 LLM 도움으로 번역한 것입니다.</p>
+</blockquote>
+<p>ClickHouse Cloud는 다양한 BI도구 연동을 지원합니다. 그 중 Metabase를 연동하는 과정을 다룹니다. </p>
+<hr />
+<hr />
+<h3 id="1-metabase-1">1. Metabase</h3>
+<p>Metabase는 오픈소스 기반의 데이터 시각화 및 분석 도구로, 복잡한 SQL 쿼리를 작성하지 않아도 손쉽게 데이터를 탐색하고 시각화할 수 있도록 설계되었습니다. Metabase는 직관적인 사용자 인터페이스를 제공하며, 테이블, 차트, 대시보드 등의 다양한 방식으로 데이터를 표현할 수 있습니다. 또한, Metabase는 데이터베이스와의 연결 및 동기화를 지원하며, 권한 관리, 데이터 공유, 알림 설정과 같은 기능도 포함되어 있어 협업 환경에서 효과적으로 활용할 수 있는 도구입니다.</p>
+<h4 id="11-실습-환경">1.1 실습 환경</h4>
+<ul>
+<li>한국 Metabase Expert Program의 유일한 파트너인 CloudShift의 Metabase Pro 환경을 통해 실습을 수행하였습니다.<ul>
+<li>https://www.metabase.com/partners/cloudshift</li>
+</ul>
+</li>
+</ul>
+<h4 id="12-cloudshift-소개">1.2 CloudShift 소개</h4>
+<p>CloudShift는 IT 인프라, 클라우드 전략, 데이터 분석 및 디지털 트랜스포메이션 분야에서 선도적인 컨설팅 기업입니다. CloudShift는 대규모 클라우드 프로젝트, 데이터센터 전략 수립, IT 인프라 리스크 평가, DevOps/마이크로서비스 아키텍처 구축, 벤더 중립적 솔루션 제안 등 다양한 서비스를 제공합니다. 특히 Metabase와 같은 BI 도구의 도입 및 최적화, ClickHouse 등 최신 데이터 웨어하우스와의 연동 경험이 풍부한 전문가 조직입니다.</p>
+<hr />
+<h3 id="2-clickhouse-cloud와-metabase-연동">2. ClickHouse Cloud와 Metabase 연동</h3>
+<p>Metabase는 오픈소스 데이터 시각화/분석 도구로, ClickHouse Cloud와 연동 시 대용량 데이터에 대한 실시간 분석과 직관적인 대시보드 구성이 가능합니다. Metabase는 ClickHouse용 공식 JDBC 드라이버를 통해 클라우드 환경에서도 손쉽게 연동할 수 있으며, SQL이 익숙하지 않은 사용자도 쿼리 빌더, 대시보드, 다양한 시각화 기능을 활용할 수 있습니다<a href="https://www.metabase.com/data-sources/clickhouse">[1]</a><a href="https://clickhouse.com/docs/integrations/metabase">[2]</a>.</p>
+<h4 id="21-clickhouse-cloud-연동방안">2.1 ClickHouse Cloud 연동방안</h4>
+<ul>
+<li>ClickHouse Cloud 콘솔에서 접속할 데이터베이스를 선택 후, "Connect" 메뉴에서 HTTPS 방식의 호스트, 포트(일반적으로 8443), 데이터베이스 이름, 사용자명, 비밀번호를 확인합니다.</li>
+<li>예시:<ul>
+<li>Host: <a href="http://your-service-name.clickhouse.cloud"><code>your-service-name.clickhouse.cloud</code></a> (HTTPS 확인)</li>
+<li>Port: <code>8443</code></li>
+<li>Database: <code>default</code> (또는 사용 중인 데이터베이스)</li>
+<li>Username/Password: 콘솔에서 발급<a href="https://clickhouse.com/docs/integrations/metabase">[3]</a>.</li>
+</ul>
+</li>
+</ul>
+<p><img alt="image.png" src="images/metabase-1.png" /></p>
+<h4 id="22-metabase-pro-접속">2.2 Metabase Pro 접속</h4>
+<p>본 실습에서는 Metabase의 Cloud 버전인 Pro를 사용합니다. 만약 오픈소스를 사용하신다면 공식 홈페이지를 통해 오픈소스를 설치하시면 됩니다.</p>
+<p><img alt="image.png" src="images/metabase-2.png" /></p>
+<h4 id="3-metabase에서-clickhouse-데이터베이결">3. Metabase에서 ClickHouse 데이터베이결</h4>
+<ol>
+<li>Metabase 우측 상단의 <strong>설정(gear icon)</strong> → <strong>Admin settings</strong> → <strong>Databases</strong> → <strong>Add a database</strong>로 이동합니다.</li>
+<li>Database type에서 <strong>ClickHouse</strong>를 선택합니다.</li>
+<li>
+<p>아래 정보를 입력합니다:</p>
+<ul>
+<li><strong>Display name</strong>: Metabase 내에서 사용할 데이터베이스 표시 이름(임의로 지정)</li>
+<li><strong>Host</strong>: ClickHouse Cloud 호스트명</li>
+<li><strong>Port</strong>: 8443 (TLS 사용 시)</li>
+<li><strong>Username/Password</strong>: ClickHouse Cloud에서 발급받은 계정 정보</li>
+<li><strong>Database name</strong>: 사용할 데이터베이스명</li>
+<li><strong>Use a secure connection (SSL)</strong>: 체크(Cloud 환경에서는 필수)</li>
+</ul>
+<p><img alt="image.png" src="images/metabase-3.png" /></p>
+</li>
+<li>
+<p>필요에 따라 추가 JDBC 옵션, 동기화/스캔 설정, SSH 터널링 등 고급 설정을 적용할 수 있습니다<a href="https://www.metabase.com/docs/latest/databases/connections/clickhouse">[4]</a>.</p>
+</li>
+<li><strong>Save</strong>를 클릭하면 Metabase가 ClickHouse 데이터베이스의 테이블 정보를 자동으로 스캔합니다.</li>
+</ol>
+<p><img alt="image.png" src="images/metabase-4.png" /></p>
+<h4 id="4-데이터-탐색-및-시각화">4. 데이터 탐색 및 시각화</h4>
+<ul>
+<li><strong>질의(Query) 실행</strong>: Metabase의 Query Builder 또는 SQL Editor를 활용하여 ClickHouse 데이터에 대한 질의 및 시각화를 진행합니다.</li>
+<li><strong>대시보드 구성</strong>: 다양한 시각화(테이블, 바 차트, 라인 차트, 지도 등)를 조합해 대시보드를 생성할 수 있습니다.</li>
+<li><strong>권한 관리</strong>: Metabase의 세분화된 권한 설정(행/열 레벨, 사용자 그룹별 접근 제한 등)과 ClickHouse의 DB 권한을 연동해 보안성을 강화할 수 있습니다<a href="https://www.metabase.com/data-sources/clickhouse">[4]</a>.</li>
+<li><strong>공유 및 알림</strong>: 대시보드/차트의 PDF, CSV 내보내기, 이메일/Slack 공유, 임베드, 알림(구독) 기능을 활용할 수 있습니다.</li>
+</ul>
+<p><img alt="image.png" src="images/metabase-5.png" /></p>
+<hr />
+<h3 id="결론">결론</h3>
+<p>ClickHouse Cloud와 Metabase의 연동은 대용량 데이터 분석, 실시간 시각화, 손쉬운 대시보드 구축, 세밀한 권한 제어 등 현대적 데이터 분석 환경의 요구를 충족합니다. CloudShift의 Metabase 전문가 환경에서 구현된 실습 사례는, 실무 현장에서 바로 적용 가능한 최적의 연동 방법과 실질적인 관리/운영 노하우를 제공합니다.</p>
+<hr />
+<p><strong>참고:</strong> 본 가이드는 2025년 8월 기준 최신 공식 문서 및 CloudShift 실무 경험을 기반으로 작성되었습니다.</p></div>
+  <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/chc/metabase"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
+  <nav class="pager"><a class="step prev" href="../../../labs/chc/mcp-claude-desktop/index.html"><span class="dir"><span class="en">← Previous</span><span class="ko">← 이전</span></span><span class="what">ClickHouse MCP with Claude Desktop (feat. Claude)</span></a><a class="step next" href="../../../labs/chc/spark-streaming-conversion/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">Spark Streaming Conversion to ClickHouse Cloud</span></a></nav>
+</main>
+
+<footer class="wrap">
+  <p><span class="en">Generated from the repository by <code>.github/scripts/build_site.py</code>. <a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a>, except where a directory says otherwise. <a href="https://github.com/litkhai/clickhouse-hols">Source on GitHub</a>.</span><span class="ko">저장소 내용에서 <code>.github/scripts/build_site.py</code>로 생성됩니다. <a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a>, 디렉토리에 별도 표기가 있는 경우는 예외입니다. <a href="https://github.com/litkhai/clickhouse-hols">GitHub 저장소</a>.</span></p>
+</footer>
+</body>
+</html>

@@ -490,6 +490,55 @@
           </li>
         </ul>
       </section>
+      <section class="area">
+        <h3><span class="en">📓 From the notes site</span><span class="ko">📓 노트 사이트에서 옮긴 글</span></h3>
+        <ul class="cards">
+          <li data-kw="">
+            <a href="labs/chc/getting-started/index.html"><code>chc/getting-started</code></a>
+            <p><span class="en">Moved to the notes site as a menu-by-menu console guide, checked on 2026-11-07.</span><span class="ko">가입부터 콘솔 메뉴 전체까지 다루는 노트 사이트 글로 옮겼습니다(2026-11-07 콘솔로 확인).</span></p>
+          </li>
+          <li data-kw="clickpipes">
+            <a href="labs/chc/clickpipes-kafka/index.html"><code>chc/clickpipes-kafka</code></a>
+            <p><span class="en">Ingesting a Confluent Kafka topic into ClickHouse Cloud with ClickPipes, plus a comparison of the three ways to ingest Kafka data into ClickHouse.</span><span class="ko">ClickHouse Cloud의 ClickPipes로 Confluent Kafka 토픽을 입수하는 과정과 Kafka 입수 방식 세 가지 비교.</span></p>
+          </li>
+          <li data-kw="">
+            <a href="labs/chc/elasticity-idling/index.html"><code>chc/elasticity-idling</code></a>
+            <p><span class="en">Trying ClickHouse Cloud autoscaling, manual replica scaling and automatic idle mode under a clickhouse-benchmark workload.</span><span class="ko">ClickHouse Cloud의 자동 확장과 자동 유휴 모드를 click-benchmark 부하로 확인한 실습.</span></p>
+          </li>
+          <li data-kw="appdata claude_desktop_config.json fastmcp feat. mcp powershell">
+            <a href="labs/chc/mcp-claude-desktop/index.html"><code>chc/mcp-claude-desktop</code></a>
+            <p><span class="en">A walkthrough of setting up an MCP server for ClickHouse Cloud and analysing data in natural language from Claude Desktop.</span><span class="ko">ClickHouse Cloud에 MCP 서버를 설정하고 Claude Desktop에서 자연어로 데이터를 분석하는 실습</span></p>
+          </li>
+          <li data-kw="cloudshift name.clickhouse.cloud">
+            <a href="labs/chc/metabase/index.html"><code>chc/metabase</code></a>
+            <p><span class="en">How to connect ClickHouse Cloud to Metabase Pro as a database and use queries, dashboards and permission management, with screenshots.</span><span class="ko">Metabase Pro에서 ClickHouse Cloud를 데이터베이스로 연결하고 질의, 대시보드, 권한 관리를 쓰는 과정을 화면과 함께 정리했습니다.</span></p>
+          </li>
+          <li data-kw="array clickpipes col.cast col.isin col.rlike created_at customer_id date_format explode_outer formatdatetime from_utc_timestamp join jsonextractstring nullif parsedatetime64besteffort regexp_replace replaceall session_id to_date to_timestamp todate toint32ornull totimezone val1 val2 yyyymm">
+            <a href="labs/chc/spark-streaming-conversion/index.html"><code>chc/spark-streaming-conversion</code></a>
+            <p><span class="en">Moving Spark Structured Streaming transformations to ClickPipes and Materialized Views: two architecture options, a benchmark, a function mapping and a checklist.</span><span class="ko">Spark Structured Streaming 변환 코드를 ClickPipes 변환과 Materialized View로 옮기는 방법, 비교 결과, 함수 매핑, 체크리스트를 다룹니다.</span></p>
+          </li>
+          <li data-kw="iot mcp oss">
+            <a href="labs/local/oss-single-node-analytics/index.html"><code>local/oss-single-node-analytics</code></a>
+            <p><span class="en">When a single ClickHouse OSS node is enough for small-team analytics, typical use cases, and when to move to a cluster or ClickHouse Cloud.</span><span class="ko">소규모 팀이 ClickHouse OSS 싱글 노드로 분석을 시작하는 방법과 클러스터 및 Cloud로 넘어갈 시점을 정리한 글.</span></p>
+          </li>
+          <li data-kw="column.path ddl json submitted_at survey_customer_satisfaction tojsonstring toyyyymm">
+            <a href="labs/usecase/json-survey-consolidation/index.html"><code>usecase/json-survey-consolidation</code></a>
+            <p><span class="en">Migrating per-survey tables into one unified table with a JSON column on ClickHouse Cloud, with query patterns, MV/View use and migration steps.</span><span class="ko">설문마다 테이블을 만들던 구조를 JSON 컬럼 하나의 통합 테이블로 옮기는 과정과 쿼리 패턴을 ClickHouse Cloud에서 검증한 사례.</span></p>
+          </li>
+          <li data-kw="a.m. after append csv day depends every hooks.slack.com hour http jsoneachrow minute offset other_mv randomize refresh rmv second slack_webhook_table tsv url">
+            <a href="labs/usecase/url-webhook-slack-alert/index.html"><code>usecase/url-webhook-slack-alert</code></a>
+            <p><span class="en">Send Slack alerts straight from ClickHouse with the url() table function and Refreshable Materialized Views, including limits such as no retry.</span><span class="ko">url() 테이블 함수와 Refreshable Materialized View로 ClickHouse에서 바로 Slack 알림을 보내는 방법과 한계를 정리했습니다.</span></p>
+          </li>
+          <li data-kw="aggregatefunction aggregatingmergetree app_logs_hourly app_logs_raw app_name avgmergestate avgstate day event_count event_date event_hour event_time event_type interval quantiletdigest refresh response_time_ms sharedmergetree status_code summergestate sumstate tostartofhour touint64 toyyyymm ttl uniqexact uniqmergestate uniqstate unique_users user_id">
+            <a href="labs/workload/cascading-mv-ttl/index.html"><code>workload/cascading-mv-ttl</code></a>
+            <p><span class="en">How to manage hourly and daily aggregation and retention of log data automatically with Cascading Materialized Views and TTL.</span><span class="ko">Cascading Materialized View와 TTL로 로그 데이터의 시간별·일별 집계와 보관 기간을 자동으로 관리하는 방법</span></p>
+          </li>
+          <li data-kw="chain2 clickpipes inserts mv1_1 mv1_2 mv2_1 mv2_2 mv2_3 mv3 mv_chain_test mvs ornull orzero parsed_value step1 step2 step3 target_mv1_1 target_mv1_2 target_mv2_1 target_mv2_2 target_mv2_3 target_mv3 touint32 touint32ornull touint32orzero written_rows">
+            <a href="labs/workload/mv-chain-failure/index.html"><code>workload/mv-chain-failure</code></a>
+            <p><span class="en">An experiment on where data survives when an error hits the middle of a Materialized View chain: partial success within and across chains.</span><span class="ko">Materialized View 체인 중간에서 에러가 나면 데이터가 어디까지 남는지, 체인 안과 체인 사이의 부분 성공을 확인한 실험</span></p>
+          </li>
+        </ul>
+      </section>
   </section>
 
   <section id="g-start">

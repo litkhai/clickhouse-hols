@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spark Streaming Conversion to ClickHouse Cloud · ClickHouse HOLs</title>
+<meta name="description" content="Spark Streaming Conversion to ClickHouse Cloud — hands-on ClickHouse lab.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' fill='%23faff69'/><g fill='%23000'><rect x='10' y='12' width='8' height='40'/><rect x='22' y='12' width='8' height='40'/><rect x='34' y='12' width='8' height='40'/><rect x='46' y='28' width='8' height='8'/></g></svg>">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../../index.html">
+      <span class="mark" aria-hidden="true"></span>ClickHouse HOLs
+    </a>
+    <div class="spacer"></div>
+    <div class="switch" role="group" aria-label="Language">
+      <button type="button" data-set-lang="ko" aria-pressed="false">KO</button>
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+    </div>
+    <div class="switch" role="group" aria-label="Theme">
+      <button type="button" data-set-theme="light" title="Light" aria-pressed="false">☀</button>
+      <button type="button" data-set-theme="auto" title="System" aria-pressed="true">◐</button>
+      <button type="button" data-set-theme="dark" title="Dark" aria-pressed="false">☾</button>
+    </div>
+    <a class="ghlink" href="https://github.com/litkhai/clickhouse-hols">GitHub</a>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <nav class="crumbs">
+    <a href="../../../index.html"><span class="en">All labs</span><span class="ko">전체 실습</span></a>
+    <span aria-hidden="true">/</span><code>chc/spark-streaming-conversion</code>
+    
+  </nav>
+  <div class="readme en" id="english"><h1 id="spark-streaming-conversion-to-clickhouse-cloud">Spark Streaming Conversion to ClickHouse Cloud</h1>
+<hr />
+<blockquote>
+<p><strong>Migrated, not verified.</strong> Moved on 2026-10-06 from the author's notes site (clickhouse.kr), as written there. The steps and numbers have not been re-run in this repository. The English text is an LLM-assisted translation of the Korean original.</p>
+</blockquote>
+<p><img alt="image.png" src="images/spark-streaming-conversion-1.png" /></p>
+<p>The combination of ClickHouse Cloud's ClickPipes and Materialized Views can be a cost-efficient alternative for converting real-time data pipelines.</p>
+<hr />
+<h3 id="1-spark-streaming-overview">1. Spark Streaming overview</h3>
+<p>Apache Spark Structured Streaming is a stream processing engine introduced in Apache Spark 2.0. It is built on the Spark SQL engine and processes streaming data with the same DataFrame/Dataset API as batch processing. Many companies use Spark Streaming as a pipeline that ingests real-time data from message queues such as Kafka and Kinesis, performs complex ETL transformations and loads the result into a data warehouse or analytics system.</p>
+<h4 id="11-strengths-of-spark-streaming">1.1 Strengths of Spark Streaming</h4>
+<p><strong>Unified batch-streaming API</strong>: The biggest strength of Spark Structured Streaming is that batch and streaming share the same DataFrame API. Developers can build streaming applications in the familiar Spark SQL syntax without maintaining a separate technology stack.</p>
+<p><strong>Rich transformations</strong>: Complex data transformations such as JSON parsing, timestamp conversion, array expansion (explode), window functions and joins can be expressed declaratively. It supports languages such as Python, Scala, Java and R, and custom logic is easy to implement through UDFs (User Defined Functions).</p>
+<p><strong>Fault tolerance</strong>: Checkpointing and the write-ahead log guarantee exactly-once processing without data loss when a failure occurs. This is essential in domains such as finance and e-commerce, where data consistency matters.</p>
+<p><strong>Scalability</strong>: Cluster resources can be adjusted dynamically to follow changes in data volume, and mapping Kafka partitions to Spark partitions maximizes parallel processing performance.</p>
+<h4 id="12-issues-faced-in-operation">1.2 Issues faced in operation</h4>
+<p>Running Spark Streaming in production, however, brings several practical problems.</p>
+<p><strong>Complex infrastructure management</strong>: A Spark cluster consists of a driver node and many worker nodes, and the memory, CPU and number of shuffle partitions of each node must be tuned to the workload. For a streaming job that runs 24/7, the operational burden of cluster failure recovery, scaling and version upgrades is considerable.</p>
+<p><strong>Difficult state management</strong>: With stateful operations (aggregation, windowing, deduplication), the State Store can keep growing, and an inappropriate watermark causes memory pressure. Checkpoint directory management and compatibility on schema changes also need attention.</p>
+<p><strong>Monitoring complexity</strong>: Unlike batch jobs, streaming applications run continuously, so processing lag, batch duration and input/output rates must be monitored in real time. The Spark UI alone is limited, and a separate metrics collection and dashboard are often needed.</p>
+<h4 id="13-the-cost-problem-the-biggest-concern">1.3 The cost problem: the biggest concern</h4>
+<p>The most practical concern in running Spark Streaming is <strong>cost</strong>. Especially when using a managed Spark service such as Databricks, it is important to understand and manage the cost structure precisely.</p>
+<p><strong>Databricks cost structure</strong>: Databricks bills in processing units called DBUs (Databricks Units). The DBU rate varies with the cluster type, the plan (Standard/Premium/Enterprise) and the cloud provider, and cloud infrastructure costs (EC2, EBS and so on) are added on top.</p>
+<p><strong>The cost burden of 24/7 streaming</strong>: Because streaming workloads are "always on", costs accumulate quickly. Below is the <strong>estimated cost range</strong> for a 10K-15K TPS workload. Actual costs can vary widely with cluster configuration, region and data complexity.</p>
+<table>
+<thead>
+<tr>
+<th>Cost item</th>
+<th>Estimated monthly cost (USD)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Databricks DBU</td>
+<td>$2,000 ~ $4,000</td>
+<td>Based on Jobs Compute; higher on the Premium plan</td>
+</tr>
+<tr>
+<td>Cloud Compute (EC2 etc.)</td>
+<td>$3,000 ~ $6,000</td>
+<td>Based on 8-12 workers; varies with instance type</td>
+</tr>
+<tr>
+<td>Storage &amp; Network</td>
+<td>$300 ~ $800</td>
+<td>EBS, data transfer cost</td>
+</tr>
+<tr>
+<td><strong>Estimated total</strong></td>
+<td><strong>$5,000 ~ $11,000</strong></td>
+<td><em>Actual cost depends on the environment</em></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️ Caution: The figures above are estimates that assume a typical configuration. Accurate costs must be calculated with the Databricks pricing calculator and actual usage. Peak-hour autoscaling, development/test clusters and monitoring tool costs are not included.</p>
+</blockquote>
+<hr />
+<h3 id="2-the-possibility-of-moving-to-clickhouse-cloud">2. The possibility of moving to ClickHouse Cloud</h3>
+<p><strong>ClickHouse Cloud</strong> can be considered as an alternative that addresses these cost problems. ClickHouse is a column-oriented database specialized for real-time analytics, offering excellent compression and query performance.</p>
+<h4 id="21-clickpipes-managed-data-ingestion">2.1 ClickPipes: managed data ingestion</h4>
+<p><strong>ClickPipes</strong> is a managed data ingestion service provided by ClickHouse Cloud. It can ingest data directly from streaming sources such as Kafka, Confluent Cloud, Amazon MSK and Kinesis and load it into ClickHouse tables.</p>
+<p><strong>ClickPipes transformation features</strong>:</p>
+<p>ClickPipes does not merely copy data; it can perform a variety of transformations at the ingestion stage.</p>
+<table>
+<thead>
+<tr>
+<th>Transformation type</th>
+<th>ClickPipes expression</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Timestamp parsing</td>
+<td><code>parseDateTime64BestEffort(field)</code></td>
+<td>Convert strings in various formats to DateTime</td>
+</tr>
+<tr>
+<td>Time zone conversion</td>
+<td><code>toTimezone(dt, 'Asia/Seoul')</code></td>
+<td>Convert UTC to a local time zone</td>
+</tr>
+<tr>
+<td>Date extraction</td>
+<td><code>toDate(dt)</code></td>
+<td>Extract a Date from a DateTime</td>
+</tr>
+<tr>
+<td>String formatting</td>
+<td><code>formatDateTime(dt, '%Y%m')</code></td>
+<td>Convert a date to a string in the desired format</td>
+</tr>
+<tr>
+<td>NULL replacement</td>
+<td><code>nullIf(field, '(not set)')</code></td>
+<td>Convert a specific value to NULL</td>
+</tr>
+<tr>
+<td>Conditional conversion</td>
+<td><code>if(cond, val1, val2)</code></td>
+<td>Choose a value according to a condition</td>
+</tr>
+<tr>
+<td>String replacement</td>
+<td><code>replaceAll(field, ',', '')</code></td>
+<td>Clean up strings, such as removing commas</td>
+</tr>
+<tr>
+<td>Type conversion</td>
+<td><code>toInt32OrNull(field)</code></td>
+<td>Safe integer conversion</td>
+</tr>
+<tr>
+<td>Default handling</td>
+<td><code>coalesce(a, b, c)</code></td>
+<td>Choose the first non-null value</td>
+</tr>
+<tr>
+<td>JSON parsing</td>
+<td><code>JSONExtractString(json, 'key')</code></td>
+<td>Extract a JSON field</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Strengths of ClickPipes</strong>:</p>
+<ul>
+<li>No separate infrastructure to manage</li>
+<li>Automatic scaling follows traffic changes</li>
+<li>Transforming at ingestion reduces the downstream load</li>
+<li>A predictable cost structure of $0.04 per GB</li>
+</ul>
+<h4 id="22-materialized-view-real-time-data-transformation">2.2 Materialized View: real-time data transformation</h4>
+<p>For complex transformations that are hard to do in ClickPipes, especially array explosion, use a Materialized View (MV).</p>
+<p><strong>Characteristics of a Materialized View</strong>:</p>
+<ul>
+<li>Triggered at INSERT time to transform in real time</li>
+<li>No separate scheduling or batch jobs needed</li>
+<li>Source data and transformed data are managed independently</li>
+<li>Complex transformation logic can be expressed in SQL</li>
+</ul>
+<p><strong>Transformations possible with an MV</strong>:</p>
+<pre><code class="language-sql">-- Array expansion with ARRAY JOIN
+SELECT
+    order_id,
+    customer_id,
+    JSONExtractString(line, 'sku') AS product_sku,
+    JSONExtractString(line, 'name') AS product_name,
+    toDecimal64OrNull(JSONExtractString(line, 'unit_price'), 2) AS unit_price
+FROM orders_staging
+ARRAY JOIN JSONExtractArrayRaw(order_lines_json) AS line
+
+</code></pre>
+<hr />
+<h3 id="3-a-worked-conversion-example">3. A worked conversion example</h3>
+<h4 id="31-sample-spark-streaming-code">3.1 Sample Spark Streaming code</h4>
+<p>The following is typical Spark Streaming code that processes online order data. It ingests order events, expands the order lines array into individual rows and loads them into an analytics table.</p>
+<pre><code class="language-python">from pyspark.sql import SparkSession
+from pyspark.sql.functions import *
+
+def process_order_events(spark, kafka_options, clickhouse_options):
+    &quot;&quot;&quot;Process the online order event stream&quot;&quot;&quot;
+
+    # Read the stream from Kafka
+    df = (spark.readStream
+          .format(&quot;kafka&quot;)
+          .options(**kafka_options)
+          .load())
+
+    # Parse JSON
+    schema = &quot;order_id STRING, order_status STRING, created_at STRING, ...&quot;
+    orders = df.select(from_json(col(&quot;value&quot;).cast(&quot;string&quot;), schema).alias(&quot;data&quot;)).select(&quot;data.*&quot;)
+
+    # Filter by order status
+    valid_statuses = ['completed', 'processing', 'shipped', 'delivered']
+
+    processed = (orders
+        # Set order_lines to null for cancelled/returned orders
+        .withColumn(&quot;order_lines&quot;,
+            when(col(&quot;order_status&quot;).isin(&quot;cancelled&quot;, &quot;returned&quot;), None)
+            .otherwise(col(&quot;order_lines&quot;)))
+
+        # Timestamp conversion (string -&gt; timestamp -&gt; timezone conversion)
+        .withColumn(&quot;order_timestamp&quot;,
+            to_timestamp(col(&quot;created_at&quot;), &quot;yyyy-MM-dd HH:mm:ss.SSS&quot;))
+        .withColumn(&quot;order_timestamp_local&quot;,
+            from_utc_timestamp(col(&quot;order_timestamp&quot;), &quot;Asia/Seoul&quot;))
+
+        # Create derived date columns
+        .withColumn(&quot;order_date&quot;, to_date(col(&quot;order_timestamp_local&quot;)))
+        .withColumn(&quot;year_month&quot;, date_format(col(&quot;order_timestamp_local&quot;), &quot;yyyyMM&quot;))
+        .withColumn(&quot;hour&quot;, date_format(col(&quot;order_timestamp_local&quot;), &quot;HH&quot;))
+        .withColumn(&quot;minute&quot;, date_format(col(&quot;order_timestamp_local&quot;), &quot;mm&quot;))
+
+        # Flatten customer info
+        .withColumn(&quot;customer_id&quot;, col(&quot;customer.customer_id&quot;))
+        .withColumn(&quot;customer_email&quot;, col(&quot;customer.email&quot;))
+        .withColumn(&quot;customer_tier&quot;, col(&quot;customer.membership_tier&quot;))
+
+        # Clean up NULL values (convert placeholder values to NULL)
+        .withColumn(&quot;customer_id&quot;,
+            when(col(&quot;customer_id&quot;).isin(&quot;(not set)&quot;, &quot;undefined&quot;, &quot;&quot;, &quot;null&quot;), None)
+            .otherwise(col(&quot;customer_id&quot;)))
+
+        # Create a composite ID
+        .withColumn(&quot;tracking_id&quot;, coalesce(col(&quot;customer_id&quot;), col(&quot;session_id&quot;)))
+
+        # Expand the order_lines array (explode_outer keeps a row for an empty array)
+        .select(&quot;*&quot;, explode_outer(col(&quot;order_lines&quot;)).alias(&quot;line_item&quot;))
+
+        # Extract line item fields
+        .withColumn(&quot;product_sku&quot;, col(&quot;line_item.sku&quot;))
+        .withColumn(&quot;product_name&quot;, col(&quot;line_item.name&quot;))
+        .withColumn(&quot;product_category&quot;, col(&quot;line_item.category&quot;))
+
+        # Clean up the price (remove commas, then convert to decimal)
+        .withColumn(&quot;unit_price&quot;,
+            regexp_replace(col(&quot;line_item.unit_price&quot;), &quot;,&quot;, &quot;&quot;).cast(&quot;decimal(10,2)&quot;))
+        .withColumn(&quot;quantity&quot;, col(&quot;line_item.qty&quot;).cast(&quot;int&quot;))
+        .withColumn(&quot;line_total&quot;,
+            col(&quot;unit_price&quot;) * col(&quot;quantity&quot;))
+
+        # Validity filter: process only orders in a valid status
+        .filter(col(&quot;order_status&quot;).isin(valid_statuses))
+
+        # Drop unneeded columns
+        .drop(&quot;line_item&quot;, &quot;order_lines&quot;, &quot;customer&quot;)
+    )
+
+    # Write to ClickHouse
+    query = (processed.writeStream
+        .foreachBatch(lambda df, id: write_to_clickhouse(df, clickhouse_options))
+        .option(&quot;checkpointLocation&quot;, &quot;/checkpoints/orders&quot;)
+        .trigger(processingTime=&quot;10 seconds&quot;)
+        .start())
+
+    return query
+
+def write_to_clickhouse(batch_df, options):
+    &quot;&quot;&quot;Load the batch into ClickHouse&quot;&quot;&quot;
+    (batch_df.write
+        .format(&quot;jdbc&quot;)
+        .options(**options)
+        .option(&quot;dbtable&quot;, &quot;analytics.order_lines_fact&quot;)
+        .option(&quot;batchsize&quot;, 10000)
+        .mode(&quot;append&quot;)
+        .save())
+
+</code></pre>
+<h4 id="32-converting-to-a-clickhouse-cloud-architecture">3.2 Converting to a ClickHouse Cloud architecture</h4>
+<p>When migrating the Spark code above to ClickHouse Cloud, two architecture options can be considered.</p>
+<h4 id="option-a-clickpipes-transform--mv-explode-recommended">Option A: ClickPipes transform + MV explode (recommended)</h4>
+<pre><code class="language-text">Kafka → ClickPipes (Transform) → Staging Table → MV (ARRAY JOIN) → Final Table
+
+</code></pre>
+<p><strong>Staging table</strong> (the ClickPipes target):</p>
+<pre><code class="language-sql">CREATE TABLE analytics.orders_staging
+(
+    order_id String,
+    order_status LowCardinality(String),
+
+    -- Already transformed in ClickPipes
+    order_timestamp DateTime64(3),
+    order_timestamp_local DateTime64(3),
+    order_date Date,
+    year_month String,
+    hour String,
+    minute String,
+
+    -- Customer info (flattened, nulls already replaced)
+    customer_id Nullable(String),
+    customer_email Nullable(String),
+    customer_tier LowCardinality(Nullable(String)),
+    session_id Nullable(String),
+    tracking_id String,
+
+    -- order_lines JSON (kept as an array)
+    order_lines String,
+
+    _timestamp DateTime DEFAULT now()
+)
+ENGINE = MergeTree()
+PARTITION BY toYYYYMM(order_date)
+ORDER BY (order_date, order_status, tracking_id)
+TTL order_date + INTERVAL 7 DAY;
+
+</code></pre>
+<p><strong>ClickPipes Transform settings</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Target Column</th>
+<th>Transform Expression</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>order_timestamp</td>
+<td><code>parseDateTime64BestEffort(created_at)</code></td>
+</tr>
+<tr>
+<td>order_timestamp_local</td>
+<td><code>toTimezone(parseDateTime64BestEffort(created_at), 'Asia/Seoul')</code></td>
+</tr>
+<tr>
+<td>order_date</td>
+<td><code>toDate(toTimezone(parseDateTime64BestEffort(created_at), 'Asia/Seoul'))</code></td>
+</tr>
+<tr>
+<td>year_month</td>
+<td><code>formatDateTime(toTimezone(parseDateTime64BestEffort(created_at), 'Asia/Seoul'), '%Y%m')</code></td>
+</tr>
+<tr>
+<td>hour</td>
+<td><code>formatDateTime(toTimezone(parseDateTime64BestEffort(created_at), 'Asia/Seoul'), '%H')</code></td>
+</tr>
+<tr>
+<td>minute</td>
+<td><code>formatDateTime(toTimezone(parseDateTime64BestEffort(created_at), 'Asia/Seoul'), '%i')</code></td>
+</tr>
+<tr>
+<td>order_lines</td>
+<td><code>if(order_status IN ('cancelled', 'returned'), '[]', order_lines)</code></td>
+</tr>
+<tr>
+<td>customer_id</td>
+<td><code>nullIf(nullIf(nullIf(nullIf(customer_id, '(not set)'), 'undefined'), ''), 'null')</code></td>
+</tr>
+<tr>
+<td>tracking_id</td>
+<td><code>coalesce(nullIf(customer_id, ''), session_id)</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Materialized View</strong> (handles only the ARRAY JOIN):</p>
+<pre><code class="language-sql">CREATE MATERIALIZED VIEW analytics.order_lines_mv
+TO analytics.order_lines_fact
+AS
+WITH
+    ['completed', 'processing', 'shipped', 'delivered'] AS valid_statuses
+SELECT
+    -- Pass through existing columns
+    order_id,
+    order_status,
+    order_timestamp,
+    order_timestamp_local,
+    order_date,
+    year_month,
+    hour,
+    minute,
+    customer_id,
+    customer_email,
+    customer_tier,
+    tracking_id,
+
+    -- Expand order_lines + extract fields
+    JSONExtractString(line, 'sku') AS product_sku,
+    JSONExtractString(line, 'name') AS product_name,
+    JSONExtractString(line, 'category') AS product_category,
+    toDecimal64OrNull(replaceAll(JSONExtractString(line, 'unit_price'), ',', ''), 2) AS unit_price,
+    toInt32OrNull(JSONExtractString(line, 'qty')) AS quantity,
+    toDecimal64OrNull(replaceAll(JSONExtractString(line, 'unit_price'), ',', ''), 2)
+        * toInt32OrNull(JSONExtractString(line, 'qty')) AS line_total
+
+FROM analytics.orders_staging
+
+-- explode_outer implementation: for an empty array, keep the row with an empty object
+ARRAY JOIN
+    if(JSONLength(order_lines) &gt; 0, JSONExtractArrayRaw(order_lines), ['{}']) AS line
+
+-- Filter to valid order statuses only
+WHERE order_status IN valid_statuses;
+
+</code></pre>
+<h4 id="option-b-mv-centered-processing">Option B: MV-centered processing</h4>
+<pre><code class="language-text">Kafka → ClickPipes (Minimal) → Raw Table → MV (All Transforms) → Final Table
+
+</code></pre>
+<p>In this approach, ClickPipes only parses JSON and the MV handles all transformations. The implementation is simpler, but the load concentrates on ClickHouse.</p>
+<h4 id="33-benchmark-results">3.3 Benchmark results</h4>
+<p>In the actual benchmark test, <strong>Option A performed better on every metric</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Option A (ClickPipes transform)</th>
+<th>Option B (MV-centered)</th>
+<th>Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raw table size</td>
+<td>84.32 KiB</td>
+<td>181.63 KiB</td>
+<td><strong>53% smaller</strong></td>
+</tr>
+<tr>
+<td>Total disk usage</td>
+<td>163.40 KiB</td>
+<td>264.99 KiB</td>
+<td><strong>38% saved</strong></td>
+</tr>
+<tr>
+<td>MV processing operations</td>
+<td>1 (ARRAY JOIN)</td>
+<td>4+</td>
+<td><strong>4x lighter</strong></td>
+</tr>
+<tr>
+<td>ClickHouse CPU load</td>
+<td>Low</td>
+<td>High</td>
+<td>A is better</td>
+</tr>
+<tr>
+<td>Scalability</td>
+<td>Good</td>
+<td>Limited</td>
+<td>A is better</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why Option A is recommended</strong>:</p>
+<ul>
+<li>Transformation happens in ClickPipes, so small, type-converted data is stored</li>
+<li>The MV handles only the ARRAY JOIN, minimizing the load on ClickHouse</li>
+<li>Spreading the load prevents bottlenecks</li>
+<li>The raw table size is halved, reducing storage cost</li>
+</ul>
+<hr />
+<h3 id="4-cost-savings-estimated">4. Cost savings (estimated)</h3>
+<blockquote>
+<p>⚠️ Important notice: The cost comparison below is an estimate that assumes a typical workload. Actual costs can vary widely with data volume, query patterns, cluster configuration, region and so on. For an accurate cost estimate, use each service's official pricing calculator and measure actual usage through a pilot test.</p>
+</blockquote>
+<h4 id="41-expected-cost-comparison">4.1 Expected cost comparison</h4>
+<p><strong>Estimated</strong> monthly cost for a 10K-15K TPS workload:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Databricks Spark (estimate)</th>
+<th>ClickHouse Cloud (estimate)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compute</td>
+<td>$4,000 ~ $8,000</td>
+<td>$1,000 ~ $3,000</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>$200 ~ $500</td>
+<td>$300 ~ $800</td>
+</tr>
+<tr>
+<td>Data Ingestion</td>
+<td>Included</td>
+<td>ClickPipes billed separately</td>
+</tr>
+<tr>
+<td><strong>Estimated monthly total</strong></td>
+<td><strong>$5,000 ~ $11,000</strong></td>
+<td><strong>$1,500 ~ $4,500</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Points to consider when estimating cost</strong>:</p>
+<ul>
+<li>Databricks: the DBU rate is $0.15~$0.75, a 5x difference depending on the plan and compute type</li>
+<li>ClickHouse Cloud: hourly pricing per compute unit; autoscaling reduces the cost of idle time</li>
+<li>For both services, prices differ by region and cloud provider</li>
+</ul>
+<h4 id="42-cost-saving-potential">4.2 Cost-saving potential</h4>
+<p>Main factors expected to reduce cost when moving to ClickHouse Cloud:</p>
+<p><strong>Simpler infrastructure</strong>:</p>
+<ul>
+<li>No Spark cluster management (driver/worker node tuning, failure recovery and so on)</li>
+<li>ClickPipes' managed ingestion removes the need to run a separate Kafka consumer</li>
+</ul>
+<p><strong>Resource efficiency</strong>:</p>
+<ul>
+<li>ClickHouse's high compression ratio reduces storage cost</li>
+<li>Columnar storage scans only the data a query needs</li>
+<li>Autoscaling minimizes idle resources</li>
+</ul>
+<p><strong>Lower operating cost</strong>:</p>
+<ul>
+<li>Less dependence on specialized Spark engineers</li>
+<li>Simpler monitoring and alert setup</li>
+</ul>
+<blockquote>
+<p>📌 Recommendation: Before an actual migration, analyze your current Databricks bill and run a PoC on ClickHouse Cloud with the same workload to compare real costs.</p>
+</blockquote>
+<hr />
+<h3 id="5-spark--clickhouse-function-mapping-reference">5. Spark → ClickHouse function mapping reference</h3>
+<table>
+<thead>
+<tr>
+<th>Spark function</th>
+<th>ClickHouse function</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>to_timestamp(col, fmt)</code></td>
+<td><code>parseDateTime64BestEffort(col)</code></td>
+<td>Automatic format detection</td>
+</tr>
+<tr>
+<td><code>from_utc_timestamp(col, tz)</code></td>
+<td><code>toTimezone(col, tz)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>to_date(col)</code></td>
+<td><code>toDate(col)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>date_format(col, 'yyyyMM')</code></td>
+<td><code>formatDateTime(col, '%Y%m')</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>date_format(col, 'HH')</code></td>
+<td><code>formatDateTime(col, '%H')</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>date_format(col, 'mm')</code></td>
+<td><code>formatDateTime(col, '%i')</code></td>
+<td><code>%M</code> is the month name</td>
+</tr>
+<tr>
+<td><code>when(cond, val).otherwise(default)</code></td>
+<td><code>if(cond, val, default)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>coalesce(a, b, c)</code></td>
+<td><code>coalesce(a, b, c)</code></td>
+<td>Same</td>
+</tr>
+<tr>
+<td><code>explode_outer(arr)</code></td>
+<td><code>ARRAY JOIN if(length(arr)&gt;0, arr, [default])</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>regexp_replace(col, pattern, repl)</code></td>
+<td><code>replaceAll(col, pattern, repl)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>col.cast('int')</code></td>
+<td><code>toInt32OrNull(col)</code></td>
+<td>Null-safe recommended</td>
+</tr>
+<tr>
+<td><code>col.isin([...])</code></td>
+<td><code>col IN [...]</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>~col.rlike(pattern)</code></td>
+<td><code>NOT match(col, pattern)</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="6-migration-checklist">6. Migration checklist</h3>
+<p>Things to check when migrating to ClickHouse Cloud.</p>
+<p><strong>Preparation</strong>:</p>
+<ul>
+<li>[ ]  Document the transformation logic in the current Spark code</li>
+<li>[ ]  Map each transformation function to its ClickHouse counterpart and test it</li>
+<li>[ ]  Measure the current data volume and TPS</li>
+<li>[ ]  Analyze the current Databricks cost in detail</li>
+<li>[ ]  Choose a ClickHouse Cloud region (close to the data source)</li>
+</ul>
+<p><strong>ClickPipes setup</strong>:</p>
+<ul>
+<li>[ ]  Configure the Kafka connection information</li>
+<li>[ ]  Write the Transform expressions and test each function individually</li>
+<li>[ ]  Design the staging table schema</li>
+<li>[ ]  Optimize the partition key and ORDER BY</li>
+</ul>
+<p><strong>Materialized View implementation</strong>:</p>
+<ul>
+<li>[ ]  Implement and verify the ARRAY JOIN logic</li>
+<li>[ ]  Test the correctness of the filter conditions</li>
+<li>[ ]  Design the target table schema</li>
+<li>[ ]  Set the TTL and retention policy</li>
+</ul>
+<p><strong>Verification and monitoring</strong>:</p>
+<ul>
+<li>[ ]  Write data consistency check queries (compare with the Spark results)</li>
+<li>[ ]  Set up processing lag monitoring</li>
+<li>[ ]  Set alert thresholds</li>
+<li>[ ]  Prepare a rollback plan</li>
+</ul>
+<hr />
+<h3 id="7-conclusion">7. Conclusion</h3>
+<p>Spark Streaming offers powerful stream processing, but the operational complexity and cost in production are a burden that cannot be ignored. For a streaming pipeline that runs 24/7 in particular, cost keeps accumulating.</p>
+<p>The <strong>ClickPipes + Materialized View</strong> combination in ClickHouse Cloud can be an effective alternative to these problems. Most Spark transformation functions map one-to-one to ClickHouse native functions, so you can improve cost efficiency while enjoying the benefits of a managed service.</p>
+<p>Of course, not every workload is suited to migration. If you have a complex ML pipeline, multi-stream joins or a deep dependency on specific libraries in the Spark ecosystem, careful review is needed. But for a pipeline made up mostly of common ETL transformations such as <strong>JSON parsing, type conversion, array expansion and filtering</strong>, a move to ClickHouse Cloud is worth considering.</p>
+<hr />
+<p><em>The transformation functions covered in this article were verified through actual testing in a ClickHouse Cloud environment. If you are considering an actual migration, first validate the architecture best suited to your workload with a small pilot, and compare costs precisely.</em></p>
+<p><a href="https://github.com/litkhai/clickhouse-hols/tree/main/usecase/json-explode-confluent-clickpipes">clickhouse-hols/usecase/json-explode-confluent-clickpipes at main · litkhai/clickhouse-hols</a></p>
+<p>This is the demo code written for the webinar.</p>
+<hr /></div>
+  <div class="readme ko" id="한국어"><blockquote>
+<p><strong>이관본, 미검증.</strong> 2026-10-06 작성자의 노트 사이트(clickhouse.kr)에서 원문 그대로 옮겼습니다. 이 저장소에서 단계와 수치를 다시 실행하지 않았습니다. 영어본은 한국어 원문을 LLM 도움으로 번역한 것입니다.</p>
+</blockquote>
+<p><img alt="image.png" src="images/spark-streaming-conversion-1.png" /></p>
+<p>ClickHouse Cloud의 Clickpipes와 MView 기능의 조합은 실시간 데이터 파이프라인의 비용 효율적 전환 대안이 될 수 있습니다.</p>
+<hr />
+<h3 id="1-spark-streaming-개요">1. Spark Streaming 개요</h3>
+<p>Apache Spark Structured Streaming은 Apache Spark 2.0에서 도입된 스트림 처리 엔진으로, Spark SQL 엔진 위에 구축되어 배치 처리와 동일한 DataFrame/Dataset API로 스트리밍 데이터를 처리할 수 있습니다. 많은 기업들이 Kafka, Kinesis 등의 메시지 큐에서 실시간 데이터를 수집하고, 복잡한 ETL 변환을 수행한 후 데이터 웨어하우스나 분석 시스템에 적재하는 파이프라인으로 Spark Streaming을 활용하고 있습니다.</p>
+<h4 id="11-spark-streaming의-장점">1.1 Spark Streaming의 장점</h4>
+<p><strong>통합된 배치-스트리밍 API</strong>: Spark Structured Streaming의 가장 큰 강점은 배치와 스트리밍 처리에 동일한 DataFrame API를 사용할 수 있다는 점입니다. 개발자는 별도의 기술 스택을 유지할 필요 없이 익숙한 Spark SQL 문법으로 스트리밍 애플리케이션을 개발할 수 있습니다.</p>
+<p><strong>풍부한 변환 기능</strong>: JSON 파싱, 타임스탬프 변환, 배열 전개(explode), 윈도우 함수, 조인 등 복잡한 데이터 변환을 선언적으로 표현할 수 있습니다. Python, Scala, Java, R 등 다양한 언어를 지원하며, UDF(User Defined Function)를 통해 커스텀 로직도 쉽게 구현할 수 있습니다.</p>
+<p><strong>내결함성(Fault Tolerance)</strong>: 체크포인팅과 Write-Ahead Log를 통해 장애 발생 시에도 데이터 손실 없이 정확히 한 번(exactly-once) 처리를 보장합니다. 이는 금융, 이커머스 등 데이터 정합성이 중요한 도메인에서 필수적인 기능입니다.</p>
+<p><strong>확장성</strong>: 클러스터 리소스를 동적으로 조절하여 데이터 볼륨 변화에 대응할 수 있으며, Kafka 파티션과 Spark 파티션을 매핑하여 병렬 처리 성능을 극대화할 수 있습니다.</p>
+<h4 id="12-운영-시-직면하는-이슈들">1.2 운영 시 직면하는 이슈들</h4>
+<p>그러나 프로덕션 환경에서 Spark Streaming을 운영하다 보면 여러 현실적인 문제들에 직면하게 됩니다.</p>
+<p><strong>복잡한 인프라 관리</strong>: Spark 클러스터는 Driver 노드와 다수의 Worker 노드로 구성되며, 각 노드의 메모리, CPU, 셔플 파티션 수 등을 워크로드에 맞게 튜닝해야 합니다. 24/7 운영되는 스트리밍 잡의 경우, 클러스터 장애 복구, 스케일링, 버전 업그레이드 등의 운영 부담이 상당합니다.</p>
+<p><strong>상태 관리의 어려움</strong>: Stateful 연산(aggregation, windowing, deduplication)을 사용할 경우 State Store의 크기가 지속적으로 증가할 수 있으며, 워터마크 설정이 적절하지 않으면 메모리 압박이 발생합니다. 체크포인트 디렉토리 관리와 스키마 변경 시 호환성 문제도 주의가 필요합니다.</p>
+<p><strong>모니터링의 복잡성</strong>: 스트리밍 애플리케이션은 배치 잡과 달리 지속적으로 실행되므로, 처리 지연(processing lag), 배치 지속 시간, 입력/출력 비율 등을 실시간으로 모니터링해야 합니다. Spark UI만으로는 한계가 있어 별도의 메트릭 수집 및 대시보드 구축이 필요한 경우가 많습니다.</p>
+<h4 id="13-비용-문제-가장-큰-고민거리">1.3 비용 문제: 가장 큰 고민거리</h4>
+<p>Spark Streaming 운영에서 가장 현실적인 고민은 <strong>비용</strong>입니다. 특히 Databricks와 같은 관리형 Spark 서비스를 사용할 경우, 비용 구조를 정확히 이해하고 관리하는 것이 중요합니다.</p>
+<p><strong>Databricks 비용 구조</strong>: Databricks는 DBU(Databricks Unit)라는 처리 단위로 과금합니다. DBU 단가는 클러스터 유형, 플랜(Standard/Premium/Enterprise), 클라우드 제공자에 따라 달라지며, 여기에 클라우드 인프라 비용(EC2, EBS 등)이 추가됩니다.</p>
+<p><strong>24/7 스트리밍의 비용 부담</strong>: 스트리밍 워크로드는 "항상 켜져 있는" 특성 때문에 비용이 빠르게 누적됩니다. 아래는 10K-15K TPS 워크로드에 대한 <strong>예상 비용 범위</strong>입니다. 실제 비용은 클러스터 구성, 리전, 데이터 복잡도 등에 따라 크게 달라질 수 있습니다.</p>
+<table>
+<thead>
+<tr>
+<th>비용 항목</th>
+<th>월 예상 비용 (USD)</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Databricks DBU</td>
+<td>$2,000 ~ $4,000</td>
+<td>Jobs Compute 기준, Premium 플랜 시 상승</td>
+</tr>
+<tr>
+<td>Cloud Compute (EC2 등)</td>
+<td>$3,000 ~ $6,000</td>
+<td>Worker 8-12대 기준, 인스턴스 타입에 따라 변동</td>
+</tr>
+<tr>
+<td>Storage &amp; Network</td>
+<td>$300 ~ $800</td>
+<td>EBS, 데이터 전송 비용</td>
+</tr>
+<tr>
+<td><strong>추정 합계</strong></td>
+<td><strong>$5,000 ~ $11,000</strong></td>
+<td><em>실제 비용은 환경에 따라 다름</em></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️ 주의: 위 수치는 일반적인 구성을 가정한 추정치입니다. 정확한 비용은 Databricks 가격 계산기와 실제 사용량을 기반으로 산정해야 합니다. 피크 시간 오토스케일링, 개발/테스트 클러스터, 모니터링 도구 비용 등은 포함되지 않았습니다.</p>
+</blockquote>
+<hr />
+<h3 id="2-clickhouse-cloud로의-전환-가능성">2. ClickHouse Cloud로의 전환 가능성</h3>
+<p>이러한 비용 문제를 해결하기 위한 대안으로 <strong>ClickHouse Cloud</strong>를 고려해볼 수 있습니다. ClickHouse는 실시간 분석에 특화된 컬럼 기반 데이터베이스로, 뛰어난 압축률과 쿼리 성능을 제공합니다.</p>
+<h4 id="21-clickpipes-관리형-데이터-수집">2.1 ClickPipes: 관리형 데이터 수집</h4>
+<p><strong>ClickPipes</strong>는 ClickHouse Cloud에서 제공하는 관리형 데이터 수집 서비스입니다. Kafka, Confluent Cloud, Amazon MSK, Kinesis 등의 스트리밍 소스에서 직접 데이터를 수집하여 ClickHouse 테이블에 적재할 수 있습니다.</p>
+<p><strong>ClickPipes의 변환 기능</strong>:</p>
+<p>ClickPipes는 단순한 데이터 복사가 아닌, 수집 단계에서 다양한 변환을 수행할 수 있습니다.</p>
+<table>
+<thead>
+<tr>
+<th>변환 유형</th>
+<th>ClickPipes 표현식</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>타임스탬프 파싱</td>
+<td><code>parseDateTime64BestEffort(field)</code></td>
+<td>다양한 형식의 문자열을 DateTime으로 변환</td>
+</tr>
+<tr>
+<td>타임존 변환</td>
+<td><code>toTimezone(dt, 'Asia/Seoul')</code></td>
+<td>UTC를 로컬 타임존으로 변환</td>
+</tr>
+<tr>
+<td>날짜 추출</td>
+<td><code>toDate(dt)</code></td>
+<td>DateTime에서 Date 추출</td>
+</tr>
+<tr>
+<td>문자열 포맷팅</td>
+<td><code>formatDateTime(dt, '%Y%m')</code></td>
+<td>날짜를 원하는 형식의 문자열로 변환</td>
+</tr>
+<tr>
+<td>NULL 치환</td>
+<td><code>nullIf(field, '(not set)')</code></td>
+<td>특정 값을 NULL로 변환</td>
+</tr>
+<tr>
+<td>조건부 변환</td>
+<td><code>if(cond, val1, val2)</code></td>
+<td>조건에 따른 값 선택</td>
+</tr>
+<tr>
+<td>문자열 치환</td>
+<td><code>replaceAll(field, ',', '')</code></td>
+<td>콤마 제거 등 문자열 정리</td>
+</tr>
+<tr>
+<td>타입 변환</td>
+<td><code>toInt32OrNull(field)</code></td>
+<td>안전한 정수 변환</td>
+</tr>
+<tr>
+<td>기본값 처리</td>
+<td><code>coalesce(a, b, c)</code></td>
+<td>첫 번째 non-null 값 선택</td>
+</tr>
+<tr>
+<td>JSON 파싱</td>
+<td><code>JSONExtractString(json, 'key')</code></td>
+<td>JSON 필드 추출</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ClickPipes의 장점</strong>:</p>
+<ul>
+<li>별도의 인프라 관리 불필요</li>
+<li>자동 스케일링으로 트래픽 변화에 대응</li>
+<li>수집과 동시에 변환 처리로 downstream 부하 감소</li>
+<li>GB당 $0.04의 예측 가능한 비용 구조</li>
+</ul>
+<h4 id="22-materialized-view-실시간-데이터-변환">2.2 Materialized View: 실시간 데이터 변환</h4>
+<p>ClickPipes로 처리하기 어려운 복잡한 변환, 특히 배열 전개(Array Explosion)은 Materialized View(MV)를 활용합니다.</p>
+<p><strong>Materialized View의 특징</strong>:</p>
+<ul>
+<li>INSERT 시점에 트리거되어 실시간 변환 수행</li>
+<li>별도의 스케줄링이나 배치 작업 불필요</li>
+<li>원본 데이터와 변환된 데이터를 독립적으로 관리</li>
+<li>SQL 기반으로 복잡한 변환 로직 표현 가능</li>
+</ul>
+<p><strong>MV로 가능한 변환</strong>:</p>
+<pre><code class="language-sql">-- ARRAY JOIN을 활용한 배열 전개
+SELECT
+    order_id,
+    customer_id,
+    JSONExtractString(line, 'sku') AS product_sku,
+    JSONExtractString(line, 'name') AS product_name,
+    toDecimal64OrNull(JSONExtractString(line, 'unit_price'), 2) AS unit_price
+FROM orders_staging
+ARRAY JOIN JSONExtractArrayRaw(order_lines_json) AS line
+
+</code></pre>
+<hr />
+<h3 id="3-실제-변환-예시">3. 실제 변환 예시</h3>
+<h4 id="31-샘플-spark-streaming-코드">3.1 샘플 Spark Streaming 코드</h4>
+<p>다음은 온라인 주문 데이터를 처리하는 전형적인 Spark Streaming 코드입니다. 주문 이벤트를 수집하고, 주문 라인(order lines) 배열을 개별 행으로 전개시켜 분석용 테이블에 적재합니다.</p>
+<pre><code class="language-python">from pyspark.sql import SparkSession
+from pyspark.sql.functions import *
+
+def process_order_events(spark, kafka_options, clickhouse_options):
+    &quot;&quot;&quot;온라인 주문 이벤트 스트림 처리&quot;&quot;&quot;
+
+    # Kafka에서 스트림 읽기
+    df = (spark.readStream
+          .format(&quot;kafka&quot;)
+          .options(**kafka_options)
+          .load())
+
+    # JSON 파싱
+    schema = &quot;order_id STRING, order_status STRING, created_at STRING, ...&quot;
+    orders = df.select(from_json(col(&quot;value&quot;).cast(&quot;string&quot;), schema).alias(&quot;data&quot;)).select(&quot;data.*&quot;)
+
+    # 주문 상태별 필터링
+    valid_statuses = ['completed', 'processing', 'shipped', 'delivered']
+
+    processed = (orders
+        # 취소/반품 주문의 order_lines를 null 처리
+        .withColumn(&quot;order_lines&quot;,
+            when(col(&quot;order_status&quot;).isin(&quot;cancelled&quot;, &quot;returned&quot;), None)
+            .otherwise(col(&quot;order_lines&quot;)))
+
+        # 타임스탬프 변환 (문자열 -&gt; timestamp -&gt; timezone 변환)
+        .withColumn(&quot;order_timestamp&quot;,
+            to_timestamp(col(&quot;created_at&quot;), &quot;yyyy-MM-dd HH:mm:ss.SSS&quot;))
+        .withColumn(&quot;order_timestamp_local&quot;,
+            from_utc_timestamp(col(&quot;order_timestamp&quot;), &quot;Asia/Seoul&quot;))
+
+        # 날짜 파생 컬럼 생성
+        .withColumn(&quot;order_date&quot;, to_date(col(&quot;order_timestamp_local&quot;)))
+        .withColumn(&quot;year_month&quot;, date_format(col(&quot;order_timestamp_local&quot;), &quot;yyyyMM&quot;))
+        .withColumn(&quot;hour&quot;, date_format(col(&quot;order_timestamp_local&quot;), &quot;HH&quot;))
+        .withColumn(&quot;minute&quot;, date_format(col(&quot;order_timestamp_local&quot;), &quot;mm&quot;))
+
+        # 고객 정보 flatten
+        .withColumn(&quot;customer_id&quot;, col(&quot;customer.customer_id&quot;))
+        .withColumn(&quot;customer_email&quot;, col(&quot;customer.email&quot;))
+        .withColumn(&quot;customer_tier&quot;, col(&quot;customer.membership_tier&quot;))
+
+        # NULL 값 정리 (placeholder 값들을 NULL로 변환)
+        .withColumn(&quot;customer_id&quot;,
+            when(col(&quot;customer_id&quot;).isin(&quot;(not set)&quot;, &quot;undefined&quot;, &quot;&quot;, &quot;null&quot;), None)
+            .otherwise(col(&quot;customer_id&quot;)))
+
+        # 복합 ID 생성
+        .withColumn(&quot;tracking_id&quot;, coalesce(col(&quot;customer_id&quot;), col(&quot;session_id&quot;)))
+
+        # order_lines 배열 전개 (explode_outer로 빈 배열도 row 유지)
+        .select(&quot;*&quot;, explode_outer(col(&quot;order_lines&quot;)).alias(&quot;line_item&quot;))
+
+        # line item 필드 추출
+        .withColumn(&quot;product_sku&quot;, col(&quot;line_item.sku&quot;))
+        .withColumn(&quot;product_name&quot;, col(&quot;line_item.name&quot;))
+        .withColumn(&quot;product_category&quot;, col(&quot;line_item.category&quot;))
+
+        # 가격 정리 (콤마 제거 후 decimal 변환)
+        .withColumn(&quot;unit_price&quot;,
+            regexp_replace(col(&quot;line_item.unit_price&quot;), &quot;,&quot;, &quot;&quot;).cast(&quot;decimal(10,2)&quot;))
+        .withColumn(&quot;quantity&quot;, col(&quot;line_item.qty&quot;).cast(&quot;int&quot;))
+        .withColumn(&quot;line_total&quot;,
+            col(&quot;unit_price&quot;) * col(&quot;quantity&quot;))
+
+        # 유효성 필터: 유효 상태의 주문만 처리
+        .filter(col(&quot;order_status&quot;).isin(valid_statuses))
+
+        # 불필요한 컬럼 제거
+        .drop(&quot;line_item&quot;, &quot;order_lines&quot;, &quot;customer&quot;)
+    )
+
+    # ClickHouse에 쓰기
+    query = (processed.writeStream
+        .foreachBatch(lambda df, id: write_to_clickhouse(df, clickhouse_options))
+        .option(&quot;checkpointLocation&quot;, &quot;/checkpoints/orders&quot;)
+        .trigger(processingTime=&quot;10 seconds&quot;)
+        .start())
+
+    return query
+
+def write_to_clickhouse(batch_df, options):
+    &quot;&quot;&quot;배치를 ClickHouse에 적재&quot;&quot;&quot;
+    (batch_df.write
+        .format(&quot;jdbc&quot;)
+        .options(**options)
+        .option(&quot;dbtable&quot;, &quot;analytics.order_lines_fact&quot;)
+        .option(&quot;batchsize&quot;, 10000)
+        .mode(&quot;append&quot;)
+        .save())
+
+</code></pre>
+<h4 id="32-clickhouse-cloud-아키텍처로-변환">3.2 ClickHouse Cloud 아키텍처로 변환</h4>
+<p>위의 Spark 코드를 ClickHouse Cloud로 마이그레이션할 때, 두 가지 아키텍처 옵션을 고려할 수 있습니다.</p>
+<h4 id="option-a-clickpipes-변환--mv-explode-권장">Option A: ClickPipes 변환 + MV Explode (권장)</h4>
+<pre><code class="language-text">Kafka → ClickPipes (Transform) → Staging Table → MV (ARRAY JOIN) → Final Table
+
+</code></pre>
+<p><strong>Staging 테이블</strong> (ClickPipes 대상):</p>
+<pre><code class="language-sql">CREATE TABLE analytics.orders_staging
+(
+    order_id String,
+    order_status LowCardinality(String),
+
+    -- ClickPipes에서 변환 완료
+    order_timestamp DateTime64(3),
+    order_timestamp_local DateTime64(3),
+    order_date Date,
+    year_month String,
+    hour String,
+    minute String,
+
+    -- 고객 정보 (flatten, null 치환 완료)
+    customer_id Nullable(String),
+    customer_email Nullable(String),
+    customer_tier LowCardinality(Nullable(String)),
+    session_id Nullable(String),
+    tracking_id String,
+
+    -- order_lines JSON (배열 상태 유지)
+    order_lines String,
+
+    _timestamp DateTime DEFAULT now()
+)
+ENGINE = MergeTree()
+PARTITION BY toYYYYMM(order_date)
+ORDER BY (order_date, order_status, tracking_id)
+TTL order_date + INTERVAL 7 DAY;
+
+</code></pre>
+<p><strong>ClickPipes Transform 설정</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Target Column</th>
+<th>Transform Expression</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>order_timestamp</td>
+<td><code>parseDateTime64BestEffort(created_at)</code></td>
+</tr>
+<tr>
+<td>order_timestamp_local</td>
+<td><code>toTimezone(parseDateTime64BestEffort(created_at), 'Asia/Seoul')</code></td>
+</tr>
+<tr>
+<td>order_date</td>
+<td><code>toDate(toTimezone(parseDateTime64BestEffort(created_at), 'Asia/Seoul'))</code></td>
+</tr>
+<tr>
+<td>year_month</td>
+<td><code>formatDateTime(toTimezone(parseDateTime64BestEffort(created_at), 'Asia/Seoul'), '%Y%m')</code></td>
+</tr>
+<tr>
+<td>hour</td>
+<td><code>formatDateTime(toTimezone(parseDateTime64BestEffort(created_at), 'Asia/Seoul'), '%H')</code></td>
+</tr>
+<tr>
+<td>minute</td>
+<td><code>formatDateTime(toTimezone(parseDateTime64BestEffort(created_at), 'Asia/Seoul'), '%i')</code></td>
+</tr>
+<tr>
+<td>order_lines</td>
+<td><code>if(order_status IN ('cancelled', 'returned'), '[]', order_lines)</code></td>
+</tr>
+<tr>
+<td>customer_id</td>
+<td><code>nullIf(nullIf(nullIf(nullIf(customer_id, '(not set)'), 'undefined'), ''), 'null')</code></td>
+</tr>
+<tr>
+<td>tracking_id</td>
+<td><code>coalesce(nullIf(customer_id, ''), session_id)</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Materialized View</strong> (ARRAY JOIN만 담당):</p>
+<pre><code class="language-sql">CREATE MATERIALIZED VIEW analytics.order_lines_mv
+TO analytics.order_lines_fact
+AS
+WITH
+    ['completed', 'processing', 'shipped', 'delivered'] AS valid_statuses
+SELECT
+    -- 기존 컬럼 전달
+    order_id,
+    order_status,
+    order_timestamp,
+    order_timestamp_local,
+    order_date,
+    year_month,
+    hour,
+    minute,
+    customer_id,
+    customer_email,
+    customer_tier,
+    tracking_id,
+
+    -- order_lines 전개 + 필드 추출
+    JSONExtractString(line, 'sku') AS product_sku,
+    JSONExtractString(line, 'name') AS product_name,
+    JSONExtractString(line, 'category') AS product_category,
+    toDecimal64OrNull(replaceAll(JSONExtractString(line, 'unit_price'), ',', ''), 2) AS unit_price,
+    toInt32OrNull(JSONExtractString(line, 'qty')) AS quantity,
+    toDecimal64OrNull(replaceAll(JSONExtractString(line, 'unit_price'), ',', ''), 2)
+        * toInt32OrNull(JSONExtractString(line, 'qty')) AS line_total
+
+FROM analytics.orders_staging
+
+-- explode_outer 구현: 빈 배열이면 빈 객체로 row 유지
+ARRAY JOIN
+    if(JSONLength(order_lines) &gt; 0, JSONExtractArrayRaw(order_lines), ['{}']) AS line
+
+-- 유효한 주문 상태만 필터
+WHERE order_status IN valid_statuses;
+
+</code></pre>
+<h4 id="option-b-mv-집중-처리">Option B: MV 집중 처리</h4>
+<pre><code class="language-text">Kafka → ClickPipes (Minimal) → Raw Table → MV (All Transforms) → Final Table
+
+</code></pre>
+<p>이 방식은 ClickPipes에서 JSON 파싱만 수행하고, 모든 변환을 MV에서 처리합니다. 구현은 단순하지만 ClickHouse에 부하가 집중됩니다.</p>
+<h4 id="33-벤치마크-결과">3.3 벤치마크 결과</h4>
+<p>실제 벤치마크 테스트 결과, <strong>Option A가 모든 지표에서 우수</strong>한 성능을 보였습니다.</p>
+<table>
+<thead>
+<tr>
+<th>지표</th>
+<th>Option A (ClickPipes 변환)</th>
+<th>Option B (MV 집중)</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raw Table 크기</td>
+<td>84.32 KiB</td>
+<td>181.63 KiB</td>
+<td><strong>53% 감소</strong></td>
+</tr>
+<tr>
+<td>Total 디스크 사용</td>
+<td>163.40 KiB</td>
+<td>264.99 KiB</td>
+<td><strong>38% 절약</strong></td>
+</tr>
+<tr>
+<td>MV 처리 연산 수</td>
+<td>1개 (ARRAY JOIN)</td>
+<td>4개+</td>
+<td><strong>4배 경량</strong></td>
+</tr>
+<tr>
+<td>ClickHouse CPU 부하</td>
+<td>낮음</td>
+<td>높음</td>
+<td>A 우수</td>
+</tr>
+<tr>
+<td>확장성</td>
+<td>우수</td>
+<td>제한적</td>
+<td>A 우수</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Option A 권장 이유</strong>:</p>
+<ul>
+<li>ClickPipes에서 변환 처리 → 타입 변환된 작은 데이터 저장</li>
+<li>MV는 ARRAY JOIN만 담당 → ClickHouse 부하 최소화</li>
+<li>부하 분산으로 병목 현상 방지</li>
+<li>Raw Table 크기가 절반으로 감소하여 스토리지 비용 절감</li>
+</ul>
+<hr />
+<h3 id="4-비용-절감-효과-추정">4. 비용 절감 효과 (추정)</h3>
+<blockquote>
+<p>⚠️ 중요 고지: 아래 비용 비교는 일반적인 워크로드를 가정한 추정치입니다. 실제 비용은 데이터 볼륨, 쿼리 패턴, 클러스터 구성, 리전 등에 따라 크게 달라질 수 있습니다. 정확한 비용 산정을 위해서는 각 서비스의 공식 가격 계산기를 사용하고, 파일럿 테스트를 통해 실제 사용량을 측정하시기 바랍니다.</p>
+</blockquote>
+<h4 id="41-예상-비용-비교">4.1 예상 비용 비교</h4>
+<p>10K-15K TPS 워크로드 기준 <strong>추정</strong> 월 비용:</p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>Databricks Spark (추정)</th>
+<th>ClickHouse Cloud (추정)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compute</td>
+<td>$4,000 ~ $8,000</td>
+<td>$1,000 ~ $3,000</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>$200 ~ $500</td>
+<td>$300 ~ $800</td>
+</tr>
+<tr>
+<td>Data Ingestion</td>
+<td>포함</td>
+<td>ClickPipes 별도</td>
+</tr>
+<tr>
+<td><strong>월 추정 합계</strong></td>
+<td><strong>$5,000 ~ $11,000</strong></td>
+<td><strong>$1,500 ~ $4,500</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>비용 추정 시 고려 사항</strong>:</p>
+<ul>
+<li>Databricks: DBU 단가는 $0.15~$0.75로 플랜과 컴퓨트 타입에 따라 5배 차이</li>
+<li>ClickHouse Cloud: 컴퓨트 단위당 시간 요금제, 자동 스케일링으로 유휴 시간 비용 절감</li>
+<li>두 서비스 모두 리전, 클라우드 제공자에 따라 가격 상이</li>
+</ul>
+<h4 id="42-비용-절감-가능성">4.2 비용 절감 가능성</h4>
+<p>ClickHouse Cloud로의 전환 시 비용 절감이 기대되는 주요 요인:</p>
+<p><strong>인프라 단순화</strong>:</p>
+<ul>
+<li>Spark 클러스터 관리 불필요 (Driver/Worker 노드 튜닝, 장애 복구 등)</li>
+<li>ClickPipes의 관리형 수집으로 별도 Kafka Consumer 운영 불필요</li>
+</ul>
+<p><strong>리소스 효율성</strong>:</p>
+<ul>
+<li>ClickHouse의 높은 압축률로 스토리지 비용 절감</li>
+<li>컬럼 기반 저장으로 쿼리 시 필요한 데이터만 스캔</li>
+<li>자동 스케일링으로 유휴 리소스 최소화</li>
+</ul>
+<p><strong>운영 비용 감소</strong>:</p>
+<ul>
+<li>전문 Spark 엔지니어 의존도 감소</li>
+<li>모니터링 및 알럿 설정 간소화</li>
+</ul>
+<blockquote>
+<p>📌 권장사항: 실제 마이그레이션 전에 현재 Databricks 청구서를 분석하고, ClickHouse Cloud에서 동일 워크로드로 PoC를 진행하여 실제 비용을 비교해보시기 바랍니다.</p>
+</blockquote>
+<hr />
+<h3 id="5-spark--clickhouse-함수-매핑-참조">5. Spark → ClickHouse 함수 매핑 참조</h3>
+<table>
+<thead>
+<tr>
+<th>Spark 함수</th>
+<th>ClickHouse 함수</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>to_timestamp(col, fmt)</code></td>
+<td><code>parseDateTime64BestEffort(col)</code></td>
+<td>자동 포맷 인식</td>
+</tr>
+<tr>
+<td><code>from_utc_timestamp(col, tz)</code></td>
+<td><code>toTimezone(col, tz)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>to_date(col)</code></td>
+<td><code>toDate(col)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>date_format(col, 'yyyyMM')</code></td>
+<td><code>formatDateTime(col, '%Y%m')</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>date_format(col, 'HH')</code></td>
+<td><code>formatDateTime(col, '%H')</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>date_format(col, 'mm')</code></td>
+<td><code>formatDateTime(col, '%i')</code></td>
+<td><code>%M</code>은 월 이름</td>
+</tr>
+<tr>
+<td><code>when(cond, val).otherwise(default)</code></td>
+<td><code>if(cond, val, default)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>coalesce(a, b, c)</code></td>
+<td><code>coalesce(a, b, c)</code></td>
+<td>동일</td>
+</tr>
+<tr>
+<td><code>explode_outer(arr)</code></td>
+<td><code>ARRAY JOIN if(length(arr)&gt;0, arr, [default])</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>regexp_replace(col, pattern, repl)</code></td>
+<td><code>replaceAll(col, pattern, repl)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>col.cast('int')</code></td>
+<td><code>toInt32OrNull(col)</code></td>
+<td>Null-safe 권장</td>
+</tr>
+<tr>
+<td><code>col.isin([...])</code></td>
+<td><code>col IN [...]</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>~col.rlike(pattern)</code></td>
+<td><code>NOT match(col, pattern)</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="6-마이그레이션-체크리스트">6. 마이그레이션 체크리스트</h3>
+<p>ClickHouse Cloud로 마이그레이션을 진행할 때 확인해야 할 사항들입니다.</p>
+<p><strong>사전 준비</strong>:</p>
+<ul>
+<li>[ ]  현재 Spark 코드의 변환 로직 문서화</li>
+<li>[ ]  각 변환 함수의 ClickHouse 대응 함수 매핑 및 테스트</li>
+<li>[ ]  현재 데이터 볼륨 및 TPS 측정</li>
+<li>[ ]  현재 Databricks 비용 상세 분석</li>
+<li>[ ]  ClickHouse Cloud 리전 선택 (데이터 소스와 가까운 곳)</li>
+</ul>
+<p><strong>ClickPipes 설정</strong>:</p>
+<ul>
+<li>[ ]  Kafka 연결 정보 구성</li>
+<li>[ ]  Transform 표현식 작성 및 개별 함수 테스트</li>
+<li>[ ]  Staging 테이블 스키마 설계</li>
+<li>[ ]  파티션 키 및 ORDER BY 최적화</li>
+</ul>
+<p><strong>Materialized View 구현</strong>:</p>
+<ul>
+<li>[ ]  ARRAY JOIN 로직 구현 및 검증</li>
+<li>[ ]  필터 조건 정확성 테스트</li>
+<li>[ ]  Target 테이블 스키마 설계</li>
+<li>[ ]  TTL 및 보관 정책 설정</li>
+</ul>
+<p><strong>검증 및 모니터링</strong>:</p>
+<ul>
+<li>[ ]  데이터 정합성 검증 쿼리 작성 (Spark 결과와 비교)</li>
+<li>[ ]  처리 지연 모니터링 설정</li>
+<li>[ ]  알럿 임계값 설정</li>
+<li>[ ]  롤백 계획 수립</li>
+</ul>
+<hr />
+<h3 id="7-결론">7. 결론</h3>
+<p>Spark Streaming은 강력한 스트림 처리 기능을 제공하지만, 프로덕션 환경에서의 운영 복잡성과 비용은 무시할 수 없는 부담입니다. 특히 24/7 운영되는 스트리밍 파이프라인의 경우, 비용이 지속적으로 누적됩니다.</p>
+<p>ClickHouse Cloud의 <strong>ClickPipes + Materialized View</strong> 조합은 이러한 문제에 대한 효과적인 대안이 될 수 있습니다. 대부분의 Spark 변환 함수는 ClickHouse의 네이티브 함수로 1:1 매핑이 가능하며, 관리형 서비스의 이점을 누리면서 비용 효율성을 개선할 수 있습니다.</p>
+<p>물론 모든 워크로드가 마이그레이션에 적합한 것은 아닙니다. 복잡한 ML 파이프라인, 다중 스트림 조인, 또는 Spark 생태계의 특정 라이브러리에 깊이 의존하는 경우라면 신중한 검토가 필요합니다. 그러나 <strong>JSON 파싱, 타입 변환, 배열 전개, 필터링</strong> 등 일반적인 ETL 변환이 주를 이루는 파이프라인이라면, ClickHouse Cloud로의 전환을 검토해볼 가치가 있습니다.</p>
+<hr />
+<p><em>이 글에서 다룬 변환 함수들은 ClickHouse Cloud 환경에서 실제 테스트를 거쳐 검증되었습니다. 실제 마이그레이션을 고려하신다면, 먼저 소규모 파일럿으로 워크로드 특성에 맞는 최적의 아키텍처를 검증하고, 비용을 정확히 비교해보시길 권장합니다.</em></p>
+<p><a href="https://github.com/litkhai/clickhouse-hols/tree/main/usecase/json-explode-confluent-clickpipes">clickhouse-hols/usecase/json-explode-confluent-clickpipes at main · litkhai/clickhouse-hols</a></p>
+<p>웨비나를 위해서 작성한 데모코드 입니다</p></div>
+  <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/chc/spark-streaming-conversion"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
+  <nav class="pager"><a class="step prev" href="../../../labs/chc/metabase/index.html"><span class="dir"><span class="en">← Previous</span><span class="ko">← 이전</span></span><span class="what">Metabase Pro Integration with ClickHouse Cloud</span></a><a class="step next" href="../../../labs/local/oss-single-node-analytics/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">Starting Analytics on a Single-Node ClickHouse OSS</span></a></nav>
+</main>
+
+<footer class="wrap">
+  <p><span class="en">Generated from the repository by <code>.github/scripts/build_site.py</code>. <a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a>, except where a directory says otherwise. <a href="https://github.com/litkhai/clickhouse-hols">Source on GitHub</a>.</span><span class="ko">저장소 내용에서 <code>.github/scripts/build_site.py</code>로 생성됩니다. <a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a>, 디렉토리에 별도 표기가 있는 경우는 예외입니다. <a href="https://github.com/litkhai/clickhouse-hols">GitHub 저장소</a>.</span></p>
+</footer>
+</body>
+</html>
