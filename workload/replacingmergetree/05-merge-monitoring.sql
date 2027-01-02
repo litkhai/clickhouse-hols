@@ -29,6 +29,9 @@ SELECT
 FROM system.merges
 WHERE database = 'blog_test';
 
+-- system.*_log는 첫 flush 때 만들어진다. 새 서버에서도 아래 조회가 되도록 먼저 flush
+SYSTEM FLUSH LOGS;
+
 -- Merge 히스토리 확인
 SELECT
     event_type,

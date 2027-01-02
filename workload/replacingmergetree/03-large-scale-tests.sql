@@ -6,13 +6,15 @@
 -- 테이블 초기화
 TRUNCATE TABLE blog_test.user_events_large;
 
--- 배치 1: 100,000건의 초기 데이터 (user_id 0~99,999)
+-- 배치 1: 1,000,000행 삽입, 키 100,000개 (user_id 0~99,999)
+-- 한 INSERT 블록 안의 중복은 optimize_on_insert(기본 1)가 쓰기 전에 합치므로 파트에는 100,000행만 남는다
+-- 배치마다 updated_at을 1시간 이상 벌려, 어떤 버전이 최신인지 항상 정해지게 한다
 INSERT INTO blog_test.user_events_large (user_id, event_type, event_value, updated_at, insert_batch)
 SELECT
     number % 100000 as user_id,
     'login' as event_type,
     rand() % 1000 as event_value,
-    now() - INTERVAL (rand() % 86400) SECOND as updated_at,
+    now() - INTERVAL 2 HOUR - INTERVAL (rand() % 86400) SECOND as updated_at,
     1 as insert_batch
 FROM numbers(1000000);
 
@@ -27,17 +29,17 @@ WHERE database = 'blog_test'
     AND table = 'user_events_large'
     AND active = 1;
 
--- 배치 2: 동일 user_id에 대한 업데이트 (50,000건)
+-- 배치 2: 동일 user_id에 대한 업데이트 (500,000행 삽입, 키 50,000개)
 INSERT INTO blog_test.user_events_large (user_id, event_type, event_value, updated_at, insert_batch)
 SELECT
     number % 50000 as user_id,
     'login' as event_type,
     rand() % 1000 + 1000 as event_value,
-    now() as updated_at,
+    now() - INTERVAL 1 HOUR as updated_at,
     2 as insert_batch
 FROM numbers(500000);
 
--- 배치 3: 또 다른 업데이트 (10,000건)
+-- 배치 3: 또 다른 업데이트 (100,000행 삽입, 키 10,000개)
 INSERT INTO blog_test.user_events_large (user_id, event_type, event_value, updated_at, insert_batch)
 SELECT
     number % 10000 as user_id,

@@ -408,7 +408,7 @@
       <section class="area">
         <h3><span class="en">🔬 Workloads (`workload/`)</span><span class="ko">🔬 워크로드 (`workload/`)</span></h3>
         <ul class="cards">
-          <li data-kw="argmax blog_test checks.sql cleanup.sql event_type final monitoring.sql operations.sql optimization.sql optimize query_log replacingmergetree setup.sql system.merges system.part_log system.parts tests.sql updated_at user_id">
+          <li data-kw="argmax blog_test checks.sql cleanup.sql event_type final flush logs monitoring.sql operations.sql optimization.sql optimize optimize_on_insert query_log replacingmergetree setup.sql system system.merges system.part_log system.parts system.query_log tests.sql updated_at user_id">
             <a href="labs/workload/replacingmergetree/index.html"><code>workload/replacingmergetree</code></a>
             <p><span class="en"><code>FINAL</code>, merge timing and the <code>argMax</code> alternative</span><span class="ko"><code>FINAL</code>, 머지 시점, <code>argMax</code> 대안</span></p>
           </li>
@@ -448,7 +448,7 @@
             <a href="labs/workload/mv-uniq-state-size/index.html"><code>workload/mv-uniq-state-size</code></a>
             <p><span class="en">Distinct-count state size in 1-minute and cascading 10-minute rollups: <code>uniq</code> · <code>uniqCombined</code> · <code>uniqHLL12</code> · <code>uniqExact</code> bytes, error and Top/Bottom-N time</span><span class="ko">1분 롤업과 cascading 10분 롤업에서 고유 수 상태의 크기: <code>uniq</code> · <code>uniqCombined</code> · <code>uniqHLL12</code> · <code>uniqExact</code>의 바이트, 오차, Top/Bottom N 시간</span></p>
           </li>
-          <li data-kw="allow_experimental_projection_optimization brand_daily_stats category_analysis max_memory_usage projection_test sales_events">
+          <li data-kw="brand_daily_stats category_analysis distinct event_time max_memory_usage mutations_sync optimize_time_filter_with_preimage optimize_use_projections projection_test sales_events toyyyymm">
             <a href="labs/workload/projection/index.html"><code>workload/projection</code></a>
             <p><span class="en">Projections for read patterns one sort key cannot serve</span><span class="ko">단일 정렬 키로 커버되지 않는 읽기 패턴용 프로젝션</span></p>
           </li>

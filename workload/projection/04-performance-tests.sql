@@ -4,6 +4,23 @@
 -- ============================================
 
 -- Test 1: Projection 활성화 (자동 최적화)
+-- 필터를 IN (202401)으로 쓴다. `= 202401`은 optimize_time_filter_with_preimage(기본 1)가
+-- event_time 범위 조건으로 바꾸는데, event_time은 projection에 없어 projection이 선택되지 않는다 (Test 1b)
+SELECT
+    category,
+    country,
+    sum(revenue) as total_revenue,
+    sum(quantity) as total_quantity,
+    count() as events
+FROM projection_test.sales_events
+WHERE toYYYYMM(event_time) IN (202401)
+GROUP BY category, country
+ORDER BY total_revenue DESC
+LIMIT 10
+SETTINGS optimize_use_projections = 1;
+
+
+-- Test 1b: 같은 쿼리를 `=`로. 결과는 같지만 projection을 쓰지 않고 원본을 읽는다
 SELECT
     category,
     country,
@@ -15,8 +32,7 @@ WHERE toYYYYMM(event_time) = 202401
 GROUP BY category, country
 ORDER BY total_revenue DESC
 LIMIT 10
-SETTINGS allow_experimental_projection_optimization = 1;
-
+SETTINGS optimize_use_projections = 1;
 
 -- Test 2: Projection 비활성화 (원본 테이블만 사용)
 SELECT
@@ -26,11 +42,11 @@ SELECT
     sum(quantity) as total_quantity,
     count() as events
 FROM projection_test.sales_events
-WHERE toYYYYMM(event_time) = 202401
+WHERE toYYYYMM(event_time) IN (202401)
 GROUP BY category, country
 ORDER BY total_revenue DESC
 LIMIT 10
-SETTINGS allow_experimental_projection_optimization = 0;
+SETTINGS optimize_use_projections = 0;
 
 
 -- Test 3: Materialized View 사용
@@ -58,8 +74,21 @@ WHERE toDate(event_time) BETWEEN '2024-01-01' AND '2024-01-31'
 GROUP BY brand, customer_segment
 ORDER BY total_revenue DESC
 LIMIT 10
-SETTINGS allow_experimental_projection_optimization = 1;
+SETTINGS optimize_use_projections = 1;
 
+
+-- Test 4b: 같은 쿼리, Projection 비활성화
+SELECT
+    brand,
+    customer_segment,
+    sum(revenue) as total_revenue,
+    count(DISTINCT user_id) as unique_users
+FROM projection_test.sales_events
+WHERE toDate(event_time) BETWEEN '2024-01-01' AND '2024-01-31'
+GROUP BY brand, customer_segment
+ORDER BY total_revenue DESC
+LIMIT 10
+SETTINGS optimize_use_projections = 0;
 
 -- Test 5: 복잡한 다차원 분석
 SELECT
@@ -126,9 +155,9 @@ SELECT
     country,
     sum(revenue) as total_revenue
 FROM projection_test.sales_events
-WHERE toYYYYMM(event_time) = 202401
+WHERE toYYYYMM(event_time) IN (202401)
 GROUP BY category, country
-SETTINGS allow_experimental_projection_optimization = 1;
+SETTINGS optimize_use_projections = 1;
 
 
 -- Projection 미사용 시 실행 계획
@@ -138,6 +167,6 @@ SELECT
     country,
     sum(revenue) as total_revenue
 FROM projection_test.sales_events
-WHERE toYYYYMM(event_time) = 202401
+WHERE toYYYYMM(event_time) IN (202401)
 GROUP BY category, country
-SETTINGS allow_experimental_projection_optimization = 0;
+SETTINGS optimize_use_projections = 0;
