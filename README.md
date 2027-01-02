@@ -12,15 +12,15 @@ A collection of practical, hands-on laboratory exercises for learning and explor
 
 ### 🎯 Purpose
 
-These labs cover both **ClickHouse OSS** and **ClickHouse Cloud**, from a first local install to release-by-release feature testing, cloud integrations, workload benchmarks and full workshops. Each lab is self-contained: it brings up what it needs, generates its own data, and documents what to expect.
+These labs cover both **ClickHouse OSS** and **ClickHouse Cloud**, from a first local install to release-by-release feature testing, cloud integrations, end-to-end use cases and workload benchmarks. Each lab is self-contained: it brings up what it needs, generates its own data, and documents what to expect.
 
 ### 📁 Repository Structure
 
 ```
 clickhouse-hols/
 ├── local/            # Local Docker environments and per-release feature labs
-├── chc/              # ClickHouse Cloud integrations (API, ClickPipes, MySQL interface, cost tools)
-├── usecase/          # End-to-end use cases (analytics, search, geo, device PoC)
+├── chc/              # ClickHouse Cloud integrations (API, ClickPipes, SharedMergeTree and system tables, cost tools)
+├── usecase/          # End-to-end use cases (analytics, search, geo, Langfuse, AI tooling)
 └── workload/         # Focused performance and behaviour experiments
 ```
 
@@ -107,6 +107,24 @@ and [MOVED.md](MOVED.md).
 | [workload/bi-memory-guardrails](workload/bi-memory-guardrails/) | One replica shared by CDC, a FINAL + JOIN pipeline and BI: reproduce server-total memory errors, then per-user caps, spill and JOIN algorithm, a workload queue, and a result table refreshed by a refreshable MV, measured side by side |
 | [workload/join-across-versions](workload/join-across-versions/) | The same JOIN SQL on six ClickHouse versions: algorithm, memory, syntax and errors per version |
 
+### 📓 From the notes site
+
+Walkthroughs moved here on 2026-10-06 from the author's notes site. They have **not been re-run in this repository**; each opens with a banner saying so. `chc/getting-started` only points to its rewritten article.
+
+| Lab | What it covers |
+|-----|----------------|
+| [chc/getting-started](chc/getting-started/) | Moved to the notes site as a menu-by-menu console guide, checked on 2026-11-07. |
+| [chc/clickpipes-kafka](chc/clickpipes-kafka/) | Ingesting a Confluent Kafka topic into ClickHouse Cloud with ClickPipes, plus a comparison of the three ways to ingest Kafka data into ClickHouse. |
+| [chc/elasticity-idling](chc/elasticity-idling/) | Trying ClickHouse Cloud autoscaling, manual replica scaling and automatic idle mode under a clickhouse-benchmark workload. |
+| [chc/mcp-claude-desktop](chc/mcp-claude-desktop/) | A walkthrough of setting up an MCP server for ClickHouse Cloud and analysing data in natural language from Claude Desktop. |
+| [chc/metabase](chc/metabase/) | How to connect ClickHouse Cloud to Metabase Pro as a database and use queries, dashboards and permission management, with screenshots. |
+| [chc/spark-streaming-conversion](chc/spark-streaming-conversion/) | Moving Spark Structured Streaming transformations to ClickPipes and Materialized Views: two architecture options, a benchmark, a function mapping and a checklist. |
+| [local/oss-single-node-analytics](local/oss-single-node-analytics/) | When a single ClickHouse OSS node is enough for small-team analytics, typical use cases, and when to move to a cluster or ClickHouse Cloud. |
+| [usecase/json-survey-consolidation](usecase/json-survey-consolidation/) | Migrating per-survey tables into one unified table with a JSON column on ClickHouse Cloud, with query patterns, MV/View use and migration steps. |
+| [usecase/url-webhook-slack-alert](usecase/url-webhook-slack-alert/) | Send Slack alerts straight from ClickHouse with the url() table function and Refreshable Materialized Views, including limits such as no retry. |
+| [workload/cascading-mv-ttl](workload/cascading-mv-ttl/) | How to manage hourly and daily aggregation and retention of log data automatically with Cascading Materialized Views and TTL. |
+| [workload/mv-chain-failure](workload/mv-chain-failure/) | An experiment on where data survives when an error hits the middle of a Materialized View chain: partial success within and across chains. |
+
 ### 🔗 Related repositories
 
 Labs that grew into their own repositories. Each kept its git history; the last
@@ -120,6 +138,13 @@ version here is at the `pre-split-2026-10` tag.
 | [clickhouse-cloud-aws-hols](https://github.com/litkhai/clickhouse-cloud-aws-hols) | Terraform on AWS for ClickHouse Cloud: Confluent Kafka, MinIO/Glue lakes, secure S3 |
 | [tpcds-scripts](https://github.com/litkhai/tpcds-scripts) | Multi-engine TPC-DS scripts (successor to the old `tpcds/` lab) |
 | [citi-bike-workshop](https://github.com/litkhai/citi-bike-workshop) | Self-service workshop: a live Citi Bike feed across Managed Postgres and ClickHouse |
+
+Labs that started in a repository of their own:
+
+| Repository | What it covers |
+|------------|----------------|
+| [runreveal-hols](https://github.com/litkhai/runreveal-hols) | ClickHouse Security (RunReveal) seen from the ClickHouse side: schema, ingest, query shapes, access |
+| [xata-hols](https://github.com/litkhai/xata-hols) | Open-source Xata: Postgres branching on a local kind cluster, scale-to-zero, pgroll, agent fan-out |
 
 ### 🛠 Prerequisites
 
@@ -245,15 +270,15 @@ ClickHouse를 학습하고 탐색하기 위한 실습(Hands-On Lab) 모음입니
 
 ### 🎯 목적
 
-**ClickHouse OSS**와 **ClickHouse Cloud**를 모두 다룹니다. 첫 로컬 설치부터 릴리스별 신기능 테스트, 클라우드 통합, 워크로드 벤치마크, 종합 워크숍까지 포함합니다. 각 실습은 독립적입니다 — 필요한 환경을 스스로 띄우고, 테스트 데이터를 직접 생성하며, 기대 결과를 문서화합니다.
+**ClickHouse OSS**와 **ClickHouse Cloud**를 모두 다룹니다. 첫 로컬 설치부터 릴리스별 신기능 테스트, 클라우드 통합, 엔드투엔드 활용 사례, 워크로드 벤치마크까지 포함합니다. 각 실습은 독립적입니다 — 필요한 환경을 스스로 띄우고, 테스트 데이터를 직접 생성하며, 기대 결과를 문서화합니다.
 
 ### 📁 저장소 구조
 
 ```
 clickhouse-hols/
 ├── local/            # 로컬 Docker 환경 및 릴리스별 기능 랩
-├── chc/              # ClickHouse Cloud 통합 (API, ClickPipes, MySQL 인터페이스, 비용 도구)
-├── usecase/          # 엔드투엔드 활용 사례 (분석, 검색, 지리, 디바이스 PoC)
+├── chc/              # ClickHouse Cloud 통합 (API, ClickPipes, SharedMergeTree·system 테이블, 비용 도구)
+├── usecase/          # 엔드투엔드 활용 사례 (분석, 검색, 지리, Langfuse, AI 도구)
 └── workload/         # 집중 성능·동작 실험
 ```
 
@@ -339,6 +364,24 @@ Managed Postgres, ClickStack/관측성, Langfuse, AWS Terraform 실습은 각자
 | [workload/bi-memory-guardrails](workload/bi-memory-guardrails/) | CDC · FINAL + JOIN 파이프라인 · BI가 레플리카 하나를 나눠 쓸 때: 서버 전체 메모리 오류 재현, 사용자별 한도 · spill · JOIN 알고리즘, workload 대기, refreshable MV 결과 테이블을 나란히 측정 |
 | [workload/join-across-versions](workload/join-across-versions/) | 같은 JOIN SQL을 ClickHouse 여섯 버전에서 실행: 버전별 알고리즘, 메모리, 문법, 오류 |
 
+### 📓 노트 사이트에서 옮긴 글
+
+2026-10-06에 작성자의 노트 사이트에서 옮긴 따라하기 글입니다. **이 저장소에서 다시 실행해 검증하지는 않았으며**, 각 글 맨 위 배너에 적혀 있습니다. `chc/getting-started`는 새로 쓴 글로 가는 안내만 있습니다.
+
+| 실습 | 내용 |
+|------|------|
+| [chc/getting-started](chc/getting-started/) | 가입부터 콘솔 메뉴 전체까지 다루는 노트 사이트 글로 옮겼습니다(2026-11-07 콘솔로 확인). |
+| [chc/clickpipes-kafka](chc/clickpipes-kafka/) | ClickHouse Cloud의 ClickPipes로 Confluent Kafka 토픽을 입수하는 과정과 Kafka 입수 방식 세 가지 비교. |
+| [chc/elasticity-idling](chc/elasticity-idling/) | ClickHouse Cloud의 자동 확장과 자동 유휴 모드를 click-benchmark 부하로 확인한 실습. |
+| [chc/mcp-claude-desktop](chc/mcp-claude-desktop/) | ClickHouse Cloud에 MCP 서버를 설정하고 Claude Desktop에서 자연어로 데이터를 분석하는 실습 |
+| [chc/metabase](chc/metabase/) | Metabase Pro에서 ClickHouse Cloud를 데이터베이스로 연결하고 질의, 대시보드, 권한 관리를 쓰는 과정을 화면과 함께 정리했습니다. |
+| [chc/spark-streaming-conversion](chc/spark-streaming-conversion/) | Spark Structured Streaming 변환 코드를 ClickPipes 변환과 Materialized View로 옮기는 방법, 비교 결과, 함수 매핑, 체크리스트를 다룹니다. |
+| [local/oss-single-node-analytics](local/oss-single-node-analytics/) | 소규모 팀이 ClickHouse OSS 싱글 노드로 분석을 시작하는 방법과 클러스터 및 Cloud로 넘어갈 시점을 정리한 글. |
+| [usecase/json-survey-consolidation](usecase/json-survey-consolidation/) | 설문마다 테이블을 만들던 구조를 JSON 컬럼 하나의 통합 테이블로 옮기는 과정과 쿼리 패턴을 ClickHouse Cloud에서 검증한 사례. |
+| [usecase/url-webhook-slack-alert](usecase/url-webhook-slack-alert/) | url() 테이블 함수와 Refreshable Materialized View로 ClickHouse에서 바로 Slack 알림을 보내는 방법과 한계를 정리했습니다. |
+| [workload/cascading-mv-ttl](workload/cascading-mv-ttl/) | Cascading Materialized View와 TTL로 로그 데이터의 시간별·일별 집계와 보관 기간을 자동으로 관리하는 방법 |
+| [workload/mv-chain-failure](workload/mv-chain-failure/) | Materialized View 체인 중간에서 에러가 나면 데이터가 어디까지 남는지, 체인 안과 체인 사이의 부분 성공을 확인한 실험 |
+
 ### 🔗 관련 저장소
 
 독립 저장소로 옮긴 실습들입니다. 모두 git 히스토리를 그대로 가지고 갔고, 이 저장소의
@@ -352,6 +395,13 @@ Managed Postgres, ClickStack/관측성, Langfuse, AWS Terraform 실습은 각자
 | [clickhouse-cloud-aws-hols](https://github.com/litkhai/clickhouse-cloud-aws-hols) | ClickHouse Cloud를 위한 AWS Terraform: Confluent Kafka, MinIO/Glue 레이크, 보안 S3 |
 | [tpcds-scripts](https://github.com/litkhai/tpcds-scripts) | 여러 엔진용 TPC-DS 스크립트 (옛 `tpcds/` 실습의 후속) |
 | [citi-bike-workshop](https://github.com/litkhai/citi-bike-workshop) | 셀프 워크숍: Managed Postgres와 ClickHouse에 걸친 Citi Bike 실시간 피드 |
+
+처음부터 별도 저장소로 시작한 실습:
+
+| 저장소 | 내용 |
+|--------|------|
+| [runreveal-hols](https://github.com/litkhai/runreveal-hols) | ClickHouse 쪽에서 본 ClickHouse Security(RunReveal): 스키마, 수집, 쿼리 형태, 접근 권한 |
+| [xata-hols](https://github.com/litkhai/xata-hols) | 오픈소스 Xata: 로컬 kind 클러스터의 Postgres 브랜칭, scale-to-zero, pgroll, 에이전트 병렬 실행 |
 
 ### 🛠 사전 요구사항
 
@@ -408,7 +458,7 @@ cd clickhouse-hols
 
 ### ✅ 저장소 검사
 
-push와 pull request마다 CI가 실행됩니다 ([`.github/workflows/checks.yml`](.github/workflows/checks.yml)).
+pull request마다 CI가 실행됩니다 ([`.github/workflows/checks.yml`](.github/workflows/checks.yml)).
 
 | Job | 검사 내용 |
 |-----|-----------|
@@ -435,6 +485,10 @@ git config core.hooksPath .githooks
 ### 🤝 기여
 
 이슈와 풀 리퀘스트를 환영합니다.
+
+- [AGENTS.md](AGENTS.md) — 디렉터리만 봐서는 알 수 없는 규칙. 특히 공개 사이트는 위의 표에서
+  *생성*되므로, 표에 행이 없는 실습은 페이지가 만들어지지 않습니다
+- [STATUS.md](STATUS.md) — 현재 CI 상태, 실습 목록, 알려진 빈틈
 
 ### 📝 라이선스
 

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClickHouse MCP with Claude Desktop (feat. Claude) · ClickHouse HOLs</title>
+<meta name="description" content="ClickHouse MCP with Claude Desktop (feat. Claude) — hands-on ClickHouse lab.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' fill='%23faff69'/><g fill='%23000'><rect x='10' y='12' width='8' height='40'/><rect x='22' y='12' width='8' height='40'/><rect x='34' y='12' width='8' height='40'/><rect x='46' y='28' width='8' height='8'/></g></svg>">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../../index.html">
+      <span class="mark" aria-hidden="true"></span>ClickHouse HOLs
+    </a>
+    <div class="spacer"></div>
+    <div class="switch" role="group" aria-label="Language">
+      <button type="button" data-set-lang="ko" aria-pressed="false">KO</button>
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+    </div>
+    <div class="switch" role="group" aria-label="Theme">
+      <button type="button" data-set-theme="light" title="Light" aria-pressed="false">☀</button>
+      <button type="button" data-set-theme="auto" title="System" aria-pressed="true">◐</button>
+      <button type="button" data-set-theme="dark" title="Dark" aria-pressed="false">☾</button>
+    </div>
+    <a class="ghlink" href="https://github.com/litkhai/clickhouse-hols">GitHub</a>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <nav class="crumbs">
+    <a href="../../../index.html"><span class="en">All labs</span><span class="ko">전체 실습</span></a>
+    <span aria-hidden="true">/</span><code>chc/mcp-claude-desktop</code>
+    
+  </nav>
+  <div class="readme en" id="english"><h1 id="clickhouse-mcp-with-claude-desktop-feat-claude">ClickHouse MCP with Claude Desktop (feat. Claude)</h1>
+<hr />
+<blockquote>
+<p><strong>Migrated, not verified.</strong> Moved on 2026-10-06 from the author's notes site (clickhouse.kr), as written there. The steps and numbers have not been re-run in this repository. The English text is an LLM-assisted translation of the Korean original.</p>
+<p><strong>Related notes</strong> (Korean): <a href="https://clickhouse.litkhai.dev/articles/feature/clickhouse-ai-agent-facing-analytics/">ClickHouse AI: Agent-Facing Analytics</a> · <a href="https://clickhouse.litkhai.dev/articles/customer-story/anthropic-ai/">Anthropic: AI 모니터링 스케일링</a></p>
+</blockquote>
+<p>This document is a hands-on guide to the whole process of setting up an MCP (Model Context Protocol) server in a ClickHouse Cloud environment, connecting it to the database and running it properly.</p>
+<hr />
+<h3 id="1-clickhouse-mcp-overview">1. ClickHouse MCP overview</h3>
+<h4 id="11-what-is-mcp-model-context-protocol">1.1. What is MCP (Model Context Protocol)?</h4>
+<p>MCP (Model Context Protocol) is a standard protocol that supports safe reading, creating and updating of data between AI tools (for example ChatGPT, Claude) and external systems (for example Notion, ClickHouse). Through an MCP server, the AI can read and write the contents of a database directly, which makes integration with many data sources easier.</p>
+<h4 id="12-why-is-clickhouse-mcp-needed">1.2. Why is ClickHouse MCP needed?</h4>
+<p>ClickHouse MCP enables fast and efficient data management and analysis through tight integration between the database and AI tools. This simplifies complex links between data sources and strengthens AI-based decision support. It is becoming an important tool above all because it provides both performance and scalability for large-scale data processing.</p>
+<h4 id="13-use-cases-based-on-clickhouse-mcp">1.3. Use cases based on ClickHouse MCP</h4>
+<ul>
+<li><strong>CDC (Change Data Capture):</strong> With ClickPipes you can track changes in a database in real time and, on top of that, analyse data in real time through a natural-language model. For example, you can extract key keywords from customer support records, or support immediate decisions through trend analysis.</li>
+<li><strong>Large-scale data integration for AI chatbots</strong>: Based on ClickHouse MCP you can integrate various data sources (for example CRM data and log data) to raise the answer accuracy of an AI chatbot. It can be used to quickly retrieve data that matches a user question and turn it into natural language for a real-time response.</li>
+<li><strong>Data-driven recommendation systems</strong>: With ClickHouse MCP you can analyse user behaviour data in real time and build a personalised recommendation system on it. For example, an e-commerce platform can offer product recommendations in real time, or a streaming service can recommend content based on a user's viewing history.</li>
+</ul>
+<hr />
+<h3 id="2-preparing-the-clickhouse-cloud-environment">2. Preparing the ClickHouse Cloud environment</h3>
+<h4 id="21-creating-a-clickhouse-cloud-account-and-preparing-data">2.1 Creating a ClickHouse Cloud account and preparing data</h4>
+<p>We use the ClickHouse Cloud trial introduced earlier. (Go to <a href="https://clickhouse.com/">https://clickhouse.com</a> and sign up to get an environment.)</p>
+<p><img alt="Use the Predefined Sample Data" src="images/step-01.png" /></p>
+<p>Use the Predefined Sample Data</p>
+<p><img alt="Load all of the data" src="images/step-02.png" /></p>
+<p>Load all of the data</p>
+<p><img alt="You can see a screen like the one above" src="images/step-03.png" /></p>
+<p>You can see a screen like the one above</p>
+<h4 id="22-checking-the-database-connection-details">2.2 Checking the database connection details</h4>
+<p>ClickHouse Cloud makes the information needed to connect remotely easy to get.</p>
+<p><img alt="Connection details" src="images/step-04.png" /></p>
+<p>If you do not know the connection details, use "reset it" to generate them again and save them.</p>
+<p>You can check them as in the example below.</p>
+<pre><code class="language-bash">
+curl --user 'default:&lt;your-password&gt;' --data-binary 'SELECT 1' https://&lt;your-service-host&gt;.clickhouse.cloud:8443
+
+1
+</code></pre>
+<hr />
+<h3 id="3-mcp-configuration">3. MCP configuration</h3>
+<p>An MCP server enables communication between an AI tool and a database and plays an important role in handling and managing data safely. A typical MCP configuration consists of the following elements:</p>
+<ul>
+<li>Server settings: configuring the HTTP/HTTPS endpoint and the authentication mechanism</li>
+<li>Data source connections: configuring connections to various databases and APIs</li>
+<li>Permission management: setting access permissions per AI model and user</li>
+<li>Logging and monitoring: configuring a system to trace requests and responses</li>
+</ul>
+<p>In this hands-on, we learn step by step how to configure and operate such an MCP server effectively using Claude.</p>
+<h4 id="31-using-claude-pro-version">3.1 Using Claude (Pro version)</h4>
+<p><img alt="Claude" src="images/step-05.png" /></p>
+<p>Claude is currently the most widely used tool for MCP hands-ons. However, it appears that the Pro version is required.</p>
+<p><img alt="Claude plan" src="images/step-06.png" /></p>
+<h4 id="3-2-installing-the-uv-package">3-2. Installing the UV package</h4>
+<p>Installing <code>uv</code> is essential for handling asynchronous I/O efficiently in systems such as an MCP server and ClickHouse Cloud. <code>uv</code> is based on libuv, an asynchronous I/O library, and helps perform asynchronous work such as network requests, file I/O and timers quickly and reliably. This optimises the communication speed between the MCP server and the database and prevents performance degradation even in large-scale data processing.</p>
+<p><strong>Windows users:</strong></p>
+<pre><code class="language-powershell"># Run PowerShell as administrator
+powershell -ExecutionPolicy ByPass -c &quot;irm https://astral.sh/uv/install.ps1 | iex&quot;
+</code></pre>
+<p><strong>macOS users:</strong></p>
+<pre><code class="language-bash"># Run in Terminal
+brew install uv
+</code></pre>
+<p><strong>Verify the installation:</strong></p>
+<pre><code class="language-text">PS C:\Users\&lt;user&gt;&gt; uv --version
+uv 0.8.13 (ede75fe62 2025-08-21)
+</code></pre>
+<h4 id="3-3-clickhouse-playground">3-3. ClickHouse Playground</h4>
+<p>You can run the Playground as follows. First, set the environment variables in the shell.</p>
+<p><strong>Windows users:</strong></p>
+<pre><code class="language-powershell">$env:CLICKHOUSE_HOST = &quot;&lt;your-service-host&gt;.clickhouse.cloud&quot;
+$env:CLICKHOUSE_PORT = &quot;8443&quot;
+$env:CLICKHOUSE_USER = &quot;default&quot;
+$env:CLICKHOUSE_PASSWORD = &quot;&lt;your-password&gt;&quot;
+$env:CLICKHOUSE_SECURE = &quot;true&quot;
+</code></pre>
+<p><strong>macOS users:</strong></p>
+<pre><code class="language-bash">export CLICKHOUSE_HOST=&quot;&lt;your-service-host&gt;.clickhouse.cloud&quot;
+export CLICKHOUSE_PORT=&quot;8443&quot;
+export CLICKHOUSE_USER=&quot;default&quot;
+export CLICKHOUSE_PASSWORD=&quot;&lt;your-password&gt;&quot;
+export CLICKHOUSE_SECURE=&quot;true&quot;
+</code></pre>
+<p>You can run the Playground as follows</p>
+<pre><code class="language-bash">uv run --with mcp-clickhouse --python 3.13 mcp-clickhouse
+</code></pre>
+<p><img alt="Running the Playground" src="images/step-07.png" /></p>
+<hr />
+<h3 id="4-connecting-claude-and-clickhouse-cloud">4. Connecting Claude and ClickHouse Cloud</h3>
+<h4 id="41-editing-or-creating-the-configuration-file-at-the-right-location">4.1 Editing or creating the configuration file at the right location</h4>
+<p><strong>Windows:</strong></p>
+<ol>
+<li>Press <code>Win+R</code> → type <code>%APPDATA%\Claude</code> and press Enter</li>
+<li>If the folder does not exist, start Claude Desktop once and try again</li>
+</ol>
+<p><strong>macOS:</strong></p>
+<ol>
+<li>In Finder, press <code>Cmd+Shift+G</code></li>
+<li>Type <code>~/Library/Application Support/Claude</code></li>
+</ol>
+<p>If the <code>claude_desktop_config.json</code> file does not exist, create it and enter the following.</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;clickhouse&quot;: {
+      &quot;command&quot;: &quot;uv&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;--with&quot;,
+        &quot;mcp-clickhouse&quot;,
+        &quot;--python&quot;,
+        &quot;3.13&quot;,
+        &quot;mcp-clickhouse&quot;
+      ],
+      &quot;env&quot;: {
+        &quot;CLICKHOUSE_HOST&quot;: &quot;&lt;your-service-host&gt;.clickhouse.cloud&quot;,
+        &quot;CLICKHOUSE_PORT&quot;: &quot;8443&quot;,
+        &quot;CLICKHOUSE_USER&quot;: &quot;default&quot;,
+        &quot;CLICKHOUSE_PASSWORD&quot;: &quot;&lt;your-password&gt;&quot;,
+        &quot;CLICKHOUSE_SECURE&quot;: &quot;true&quot;
+      }
+    }
+  }
+}
+</code></pre>
+<p><img alt="The configuration file" src="images/step-08.png" /></p>
+<h4 id="42-restart-claude-and-try-a-query">4.2 Restart Claude and try a query</h4>
+<p>Quit Claude completely and restart it.</p>
+<p>If the connection did not work properly, a screen like the following appears.</p>
+<p><img alt="Connection failed" src="images/step-09.png" /></p>
+<p>If it connected properly, you can see it respond immediately, as follows.</p>
+<p><img alt="Connected" src="images/step-10.png" /></p>
+<hr />
+<h3 id="5-running-natural-language-queries">5. Running natural-language queries</h3>
+<p>Let's run queries in natural language. Since we have UK real-estate data, we will use it to get the answers we want.</p>
+<h4 id="5-1-asking-for-a-trend-analysis">5-1. Asking for a trend analysis</h4>
+<p><img alt="Asking for a trend analysis" src="images/step-11.png" /></p>
+<p>When you ask for a trend analysis as above, it generates the SQL it needs automatically.</p>
+<p><img alt="Generated queries" src="images/step-12.png" /></p>
+<p>Click a detail item to see the query.</p>
+<p>As a result, you can get content like the following. (The response is in Korean, as Claude produced it.)</p>
+<pre><code class="language-text">영국 부동산 거래 트렌드 분석
+📊 전체 시장 개요
+
+데이터 기간: 1995년 1월 ~ 2024년 1월 (29년간)
+총 거래량: 2,892만 건
+전체 평균 가격: £222,552
+중간값: £150,000
+
+📈 장기 가격 트렌드 (2000-2023)
+가격 상승 패턴:
+
+2000년: £107,496 → 2023년: £381,322 (255% 상승)
+가장 큰 상승기: 2000-2007년 (연평균 12-15% 상승)
+2008 금융위기: 가격 정체 및 소폭 하락
+2010년대: 점진적 회복 및 상승
+최고점: 2022년 £408,154
+
+🏠 부동산 유형별 특성
+
+연립주택 (Terraced): 864만 건, 평균 £161,615
+반독립주택 (Semi-detached): 790만 건, 평균 £177,121
+독립주택 (Detached): 667만 건, 평균 £296,001
+아파트 (Flat): 520만 건, 평균 £204,502
+기타 (Other): 50만 건, 평균 £1,211,540
+
+🌍 지역별 가격 순위 (2019-2023)
+최고가 지역:
+
+런던 (Greater London): £829,970
+윈저 앤 메이든헤드: £712,388
+서리 (Surrey): £657,801
+버킹엄셔: £564,038
+하트퍼드셔: £553,986
+
+🦠 COVID-19 영향 분석
+2020년 팬데믹 시기:
+
+거래량 급감: 2020년 4-5월 최저점
+2020년 하반기: 급속한 회복 및 가격 상승
+2021년 붐: 거래량 126만 건으로 급증
+스탬프 듀티 홀리데이 효과: 2021년 3월, 6월 거래 급증
+
+💡 주요 트렌드 포인트
+
+계절성: 여름(6-8월)에 거래량 증가, 12월-1월 상대적 저조
+최근 둔화: 2023년 거래량 58만 건으로 급감 (금리 상승 영향)
+가격 조정: 2023년 평균가격 £381,322로 전년 대비 6.6% 하락
+지역 격차 확대: 런던과 지방의 가격 격차 지속 확대
+
+🔮 시장 전망 시사점
+
+금리 상승으로 인한 거래량 감소 지속
+어포더빌리티 크라이시스로 첫 주택 구매자들의 시장 진입 어려움
+지역별 양극화 심화: 런던 및 남동부 vs 북부/중부 지역
+2024년 초: 시장 안정화 조짐 (소량 데이터로 판단 제한적)
+
+영국 부동산 시장은 장기적으로 꾸준한 상승세를 보이고 있으나, 최근 금리 인상과 경제 불확실성으로 조정 국면에 있습니다.
+</code></pre>
+<h4 id="5-2-asking-for-a-visualisation">5-2 Asking for a visualisation</h4>
+<p><img alt="Asking for a visualisation" src="images/step-13.png" /></p>
+<p>Claude immediately starts drawing a visualised graph.</p>
+<p><img alt="The visualised graph" src="images/step-14.png" /></p>
+<p>In this way you can get responses from natural-language queries right away.</p>
+<hr />
+<h3 id="conclusion">Conclusion</h3>
+<p>This hands-on guide covered in detail the whole process of connecting ClickHouse Cloud and MCP (Model Context Protocol) to build an environment in which an AI tool can interact with the database directly. It presented every step as a hands-on: from MCP server setup, to connecting with Claude, to natural-language data analysis.</p>
+<p>With this, users can ask for a trend analysis or visualisation of the UK real-estate data in natural language, without writing complex SQL queries, and get instant insight. This kind of AI-based data processing and analysis environment can greatly simplify data engineering and analysis, and can significantly improve the speed and efficiency of a company's decision-making.</p>
+<hr />
+<h3 id="addendum-resolving-the-mcp-clickhouse-fastmcp-version-conflict">Addendum: resolving the mcp-clickhouse FastMCP version conflict</h3>
+<p><strong>Problem</strong></p>
+<pre><code class="language-text">TypeError: FastMCP.__init__() got an unexpected keyword argument 'dependencies'
+
+</code></pre>
+<p>The mcp-clickhouse package can be incompatible with the latest FastMCP version.</p>
+<p><strong>Cause</strong></p>
+<ul>
+<li>mcp-clickhouse uses the <code>dependencies</code> parameter of the older FastMCP</li>
+<li>the latest FastMCP removed this parameter</li>
+<li>uv installs the latest version by default, which causes the conflict</li>
+</ul>
+<p><strong>Fix</strong></p>
+<p><strong>Edit the Claude Desktop configuration</strong></p>
+<p><code>~/Library/Application Support/Claude/claude_desktop_config.json</code>:</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;mcp-clickhouse&quot;: {
+      &quot;command&quot;: &quot;uv&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;--with&quot;,
+        &quot;mcp-clickhouse&quot;,
+        &quot;--with&quot;,
+        &quot;fastmcp&lt;0.2.0&quot;,
+        &quot;--with&quot;,
+        &quot;pyarrow&quot;,
+        &quot;--python&quot;,
+        &quot;3.13&quot;,
+        &quot;mcp-clickhouse&quot;
+      ],
+      &quot;env&quot;: {
+        &quot;CLICKHOUSE_HOST&quot;: &quot;your-host.clickhouse.cloud&quot;,
+        &quot;CLICKHOUSE_USER&quot;: &quot;default&quot;,
+        &quot;CLICKHOUSE_PASSWORD&quot;: &quot;your-password&quot;,
+        &quot;CLICKHOUSE_DATABASE&quot;: &quot;default&quot;
+      }
+    }
+  }
+}
+
+</code></pre>
+<p>Key change</p>
+<p><strong>Before:</strong></p>
+<pre><code class="language-text">&quot;--with&quot;, &quot;mcp-clickhouse&quot;,
+&quot;--with&quot;, &quot;pyarrow&quot;,
+
+</code></pre>
+<p><strong>After:</strong></p>
+<pre><code class="language-jsonc">&quot;--with&quot;, &quot;mcp-clickhouse&quot;,
+&quot;--with&quot;, &quot;fastmcp&lt;0.2.0&quot;,  // added
+&quot;--with&quot;, &quot;pyarrow&quot;,
+
+</code></pre>
+<p><strong>Order of steps</strong></p>
+<ol>
+<li>Edit the configuration file</li>
+<li>Quit Claude Desktop completely</li>
+<li>Restart Claude Desktop</li>
+<li>Check the connection</li>
+</ol>
+<p><strong>Verification</strong></p>
+<p>Test directly in a terminal:</p>
+<pre><code class="language-bash">uv run --with mcp-clickhouse --with &quot;fastmcp&lt;0.2.0&quot; --python 3.13 mcp-clickhouse
+
+</code></pre>
+<p>If it runs without errors and waits for input, it succeeded (exit with Ctrl+C).</p>
+<hr /></div>
+  <div class="readme ko" id="한국어"><blockquote>
+<p><strong>이관본, 미검증.</strong> 2026-10-06 작성자의 노트 사이트(clickhouse.kr)에서 원문 그대로 옮겼습니다. 이 저장소에서 단계와 수치를 다시 실행하지 않았습니다. 영어본은 한국어 원문을 LLM 도움으로 번역한 것입니다.</p>
+<p><strong>관련 글</strong>: <a href="https://clickhouse.litkhai.dev/articles/feature/clickhouse-ai-agent-facing-analytics/">ClickHouse AI: Agent-Facing Analytics</a> · <a href="https://clickhouse.litkhai.dev/articles/customer-story/anthropic-ai/">Anthropic: AI 모니터링 스케일링</a></p>
+</blockquote>
+<p>이 문서는 ClickHouse Cloud 환경에서 MCP(Model Context Protocol) 서버를 설정하고, 데이터베이스와 연동하여 정상적으로 운영하는 전 과정을 실습 형태로 안내합니다. </p>
+<hr />
+<h3 id="1-clickhouse-mcp-개요">1. ClickHouse MCP 개요</h3>
+<h4 id="11-mcpmodel-context-protocol란">1.1. MCP(Model Context Protocol)란?</h4>
+<p>MCP(Model Context Protocol)는 AI 도구(예: ChatGPT, Claude 등)와 외부 시스템(예: Notion, ClickHouse 등) 간의 안전한 데이터 참조, 생성, 업데이트를 지원하는 표준 프로토콜입니다. MCP 서버를 통해 AI가 직접 데이터베이스의 콘텐츠를 읽고 쓸 수 있으며, 다양한 데이터 소스와의 통합을 용이하게 합니다</p>
+<h4 id="12-왜-clickhouse-mcp가-필요한가">1.2. 왜 ClickHouse MCP가 필요한가?</h4>
+<p>ClickHouse MCP는 데이터베이스와 AI 도구 간의 긴밀한 통합을 통해 빠르고 효율적인 데이터 관리 및 분석을 가능하게 합니다. 이를 통해 데이터 소스 간의 복잡한 연계를 단순화하고, AI 기반의 의사결정 지원을 강화할 수 있습니다. 특히, 대규모 데이터 처리에서 성능과 확장성을 모두 확보할 수 있다는 점에서 중요한 도구로 자리잡고 있습니다.</p>
+<h4 id="13-clickhouse-mcp-기반-use-case">1.3. ClickHouse MCP 기반 Use-Case</h4>
+<ul>
+<li><strong>CDC(Change Data Capture):</strong> Clickpipe를 활용하면 데이터베이스에서 발생하는 변경 사항을 실시간으로 추적하고, 이를 기반으로 자연어 처리 모델을 통해 실시간 데이터 분석이 가능합니다. 예를 들어, 고객 지원 기록에서 주요 키워드를 추출하거나, 트렌드 분석을 통해 즉각적인 의사결정을 지원할 수 있습니다.</li>
+<li><strong>AI 챗봇을 위한 대규모 데이터 통합</strong>: ClickHouse MCP를 기반으로 다양한 데이터 소스(예: CRM 데이터, 로그 데이터 등)를 통합하여 AI 챗봇의 응답 정확도를 높일 수 있습니다. 사용자 질의에 맞는 데이터를 빠르게 검색하고, 이를 자연어로 변환하여 실시간 응답을 제공하는 데 활용할 수 있습니다.</li>
+<li><strong>데이터 기반 추천 시스템</strong>: ClickHouse MCP를 활용하여 사용자 행동 데이터를 실시간으로 분석하고, 이를 바탕으로 개인화된 추천 시스템을 구축할 수 있습니다. 예를 들어, e-커머스 플랫폼에서 실시간으로 상품 추천을 제공하거나, 스트리밍 서비스에서 사용자의 시청 이력을 기반으로 콘텐츠를 추천할 수 있습니다.</li>
+</ul>
+<hr />
+<h3 id="2-clickhouse-cloud-환경-준비">2. ClickHouse Cloud 환경 준비</h3>
+<h4 id="21-clickhouse-cloud-계정-생성-및-데이터-준비">2.1 ClickHouse Cloud 계정 생성 및 데이터 준비</h4>
+<p>이전에 소개한 ClickHouse Cloud 트라이얼을 사용할 것입니다. (<a href="https://clickhouse.com/">https://clickhouse.com</a> 접속 후 회원가입 을 통해 환경을 제공받을 수 있습니다)</p>
+<p><img alt="Predefined Sample Data를 사용합다" src="images/step-01.png" /></p>
+<p>Predefined Sample Data를 사용합다</p>
+<p><img alt="데이터를 모두 적재해봅니다" src="images/step-02.png" /></p>
+<p>데이터를 모두 적재해봅니다</p>
+<p><img alt="위와 같은 화면 확인이 가능합니다" src="images/step-03.png" /></p>
+<p>위와 같은 화면 확인이 가능합니다</p>
+<h4 id="22-데이터베이스-연결-정보-확인">2.2 데이터베이스 연결 정보 확인</h4>
+<p>ClickHouse Cloud 에서는 원격에서 접속하기 위한 정보를 손쉽게 제공하고 있습니다.</p>
+<p><img alt="image.png" src="images/step-04.png" /></p>
+<p>접속 정보를 모른다면, reset it 을 통하여 해당 정보를 새로 생성하고 저장합니다.</p>
+<p>아래 예시로 제공된 것 처럼 확인이 가능합니다.</p>
+<pre><code class="language-bash">
+curl --user 'default:&lt;your-password&gt;' --data-binary 'SELECT 1' https://&lt;your-service-host&gt;.clickhouse.cloud:8443
+
+1
+</code></pre>
+<hr />
+<h3 id="3-mcp-구성">3. MCP 구성</h3>
+<p>MCP 서버는 AI 도구와 데이터베이스 간의 통신을 가능하게 하며, 데이터를 안전하게 처리하고 관리하는 데 중요한 역할을 합니다. 일반적인 MCP 구성은 다음과 같은 요소로 이루어집니다:</p>
+<ul>
+<li>서버 설정: HTTP/HTTPS 엔드포인트 구성 및 인증 메커니즘 설정</li>
+<li>데이터 소스 연결: 다양한 데이터베이스 및 API 연결 설정</li>
+<li>권한 관리: 각 AI 모델 및 사용자별 접근 권한 설정</li>
+<li>로깅 및 모니터링: 요청 및 응답 추적을 위한 시스템 구성</li>
+</ul>
+<p>본 실습에서는 Claude를 활용하여 이러한 MCP 서버를 효과적으로 구성하고 운영하는 방법을 단계별로 학습합니다.</p>
+<h4 id="31-claude-활용-pro-version">3.1 Claude 활용 (Pro Version)</h4>
+<p><img alt="image.png" src="images/step-05.png" /></p>
+<p>Claude는 현재 다양한 MCP 실습에서 가장 널리 사용되고 있습니다. 단, Pro 버전이 필요한 것으로 확인됩니다.</p>
+<p><img alt="image.png" src="images/step-06.png" /></p>
+<h4 id="3-2-uv-패키지-설치하기">3-2. UV 패키지 설치하기</h4>
+<p><code>uv</code>를 설치하는 과정은 MCP 서버 및 ClickHouse Cloud와 같은 시스템에서 비동기 I/O 작업을 효율적으로 처리하기 위해 필수적입니다. <code>uv</code>는 libuv라는 비동기 I/O 라이브러리를 기반으로 하며, 네트워크 요청, 파일 I/O, 타이머 등 다양한 비동기 작업을 빠르고 안정적으로 수행할 수 있도록 지원합니다. 이를 통해 MCP 서버와 데이터베이스 간의 통신 속도를 최적화하고, 대규모 데이터 처리에서도 성능 저하를 방지할 수 있습니다.</p>
+<p><strong>Windows 사용자:</strong></p>
+<pre><code class="language-powershell"># PowerShell을 관리자 권한으로 실행
+powershell -ExecutionPolicy ByPass -c &quot;irm https://astral.sh/uv/install.ps1 | iex&quot;
+</code></pre>
+<p><strong>macOS 사용자:</strong></p>
+<pre><code class="language-bash"># Terminal에서 실행
+brew install uv
+</code></pre>
+<p><strong>설치 확인:</strong></p>
+<pre><code class="language-text">PS C:\Users\&lt;user&gt;&gt; uv --version
+uv 0.8.13 (ede75fe62 2025-08-21)
+</code></pre>
+<h4 id="3-3-clickhouse-playground-1">3-3. ClickHouse Playground</h4>
+<p>다음과 같이 입력하여 Playground 수행이 가능합니다. 먼저, 쉘에 환경 변수를 입력합니다.</p>
+<p><strong>Windows 사용자:</strong></p>
+<pre><code class="language-powershell">$env:CLICKHOUSE_HOST = &quot;&lt;your-service-host&gt;.clickhouse.cloud&quot;
+$env:CLICKHOUSE_PORT = &quot;8443&quot;
+$env:CLICKHOUSE_USER = &quot;default&quot;
+$env:CLICKHOUSE_PASSWORD = &quot;&lt;your-password&gt;&quot;
+$env:CLICKHOUSE_SECURE = &quot;true&quot;
+</code></pre>
+<p><strong>macOS 사용자:</strong></p>
+<pre><code class="language-bash">export CLICKHOUSE_HOST=&quot;&lt;your-service-host&gt;.clickhouse.cloud&quot;
+export CLICKHOUSE_PORT=&quot;8443&quot;
+export CLICKHOUSE_USER=&quot;default&quot;
+export CLICKHOUSE_PASSWORD=&quot;&lt;your-password&gt;&quot;
+export CLICKHOUSE_SECURE=&quot;true&quot;
+</code></pre>
+<p>다음과 같이 Playgroud를 실행할 수 있습니다</p>
+<pre><code class="language-bash">uv run --with mcp-clickhouse --python 3.13 mcp-clickhouse
+</code></pre>
+<p><img alt="image.png" src="images/step-07.png" /></p>
+<hr />
+<h3 id="4-claude와-clickhouse-cloud-연결">4. Claude와 ClickHouse Cloud 연결</h3>
+<h4 id="41-설정-파일-위치에-맞게-편집-또는-생성하기">4.1 설정 파일 위치에 맞게 편집 또는 생성하기</h4>
+<p><strong>Windows:</strong></p>
+<ol>
+<li><code>Win+R</code> → <code>%APPDATA%\Claude</code> 입력 후 엔터</li>
+<li>폴더가 없으면 Claude Desktop 한 번 실행 후 다시 시도</li>
+</ol>
+<p><strong>macOS:</strong></p>
+<ol>
+<li>Finder에서 <code>Cmd+Shift+G</code></li>
+<li><code>~/Library/Application Support/Claude</code> 입력</li>
+</ol>
+<p><code>claude_desktop_config.json</code> 파일이 없다면 생성 후 다음 내용을 입력합니다.</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;clickhouse&quot;: {
+      &quot;command&quot;: &quot;uv&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;--with&quot;,
+        &quot;mcp-clickhouse&quot;,
+        &quot;--python&quot;,
+        &quot;3.13&quot;,
+        &quot;mcp-clickhouse&quot;
+      ],
+      &quot;env&quot;: {
+        &quot;CLICKHOUSE_HOST&quot;: &quot;&lt;your-service-host&gt;.clickhouse.cloud&quot;,
+        &quot;CLICKHOUSE_PORT&quot;: &quot;8443&quot;,
+        &quot;CLICKHOUSE_USER&quot;: &quot;default&quot;,
+        &quot;CLICKHOUSE_PASSWORD&quot;: &quot;&lt;your-password&gt;&quot;,
+        &quot;CLICKHOUSE_SECURE&quot;: &quot;true&quot;
+      }
+    }
+  }
+}
+</code></pre>
+<p><img alt="image.png" src="images/step-08.png" /></p>
+<h4 id="42-claude-재시작-후-질의-시도">4.2 Claude 재시작 후 질의 시도</h4>
+<p>Caude를 완전히 재시작 합니다.</p>
+<p>만약 제대로 연결이 되지 않았다면 다음과 같은 화면이 나타납니다.</p>
+<p><img alt="image.png" src="images/step-09.png" /></p>
+<p>제대로 연결이 되었다면 다음과 같이 바로 응답하는 것을 확인할 수 있습니다.</p>
+<p><img alt="image.png" src="images/step-10.png" /></p>
+<hr />
+<h3 id="5-자연어-기반-질의-수행">5. 자연어 기반 질의 수행</h3>
+<p>자연어 기반으로 질의를 수행해보겠습니다. 영국 부동산 데이터가 있었으므로 이를 통해 원하는 답을 얻어보겠습니다.</p>
+<h4 id="5-1-트렌드-분석-의뢰하기">5-1. 트렌드 분석 의뢰하기</h4>
+<p><img alt="image.png" src="images/step-11.png" /></p>
+<p>위와 같이 트렌드 분석을 요청하면, 그에 따라 필요한 SQL들을 자동생성합니다.</p>
+<p><img alt="image.png" src="images/step-12.png" /></p>
+<p>세부 항목을 누르면 쿼리를 확인할 수 있습니다.</p>
+<p>결과로 다음과 같은 내용을 공유 받을 수 있습니다.</p>
+<pre><code class="language-text">영국 부동산 거래 트렌드 분석
+📊 전체 시장 개요
+
+데이터 기간: 1995년 1월 ~ 2024년 1월 (29년간)
+총 거래량: 2,892만 건
+전체 평균 가격: £222,552
+중간값: £150,000
+
+📈 장기 가격 트렌드 (2000-2023)
+가격 상승 패턴:
+
+2000년: £107,496 → 2023년: £381,322 (255% 상승)
+가장 큰 상승기: 2000-2007년 (연평균 12-15% 상승)
+2008 금융위기: 가격 정체 및 소폭 하락
+2010년대: 점진적 회복 및 상승
+최고점: 2022년 £408,154
+
+🏠 부동산 유형별 특성
+
+연립주택 (Terraced): 864만 건, 평균 £161,615
+반독립주택 (Semi-detached): 790만 건, 평균 £177,121
+독립주택 (Detached): 667만 건, 평균 £296,001
+아파트 (Flat): 520만 건, 평균 £204,502
+기타 (Other): 50만 건, 평균 £1,211,540
+
+🌍 지역별 가격 순위 (2019-2023)
+최고가 지역:
+
+런던 (Greater London): £829,970
+윈저 앤 메이든헤드: £712,388
+서리 (Surrey): £657,801
+버킹엄셔: £564,038
+하트퍼드셔: £553,986
+
+🦠 COVID-19 영향 분석
+2020년 팬데믹 시기:
+
+거래량 급감: 2020년 4-5월 최저점
+2020년 하반기: 급속한 회복 및 가격 상승
+2021년 붐: 거래량 126만 건으로 급증
+스탬프 듀티 홀리데이 효과: 2021년 3월, 6월 거래 급증
+
+💡 주요 트렌드 포인트
+
+계절성: 여름(6-8월)에 거래량 증가, 12월-1월 상대적 저조
+최근 둔화: 2023년 거래량 58만 건으로 급감 (금리 상승 영향)
+가격 조정: 2023년 평균가격 £381,322로 전년 대비 6.6% 하락
+지역 격차 확대: 런던과 지방의 가격 격차 지속 확대
+
+🔮 시장 전망 시사점
+
+금리 상승으로 인한 거래량 감소 지속
+어포더빌리티 크라이시스로 첫 주택 구매자들의 시장 진입 어려움
+지역별 양극화 심화: 런던 및 남동부 vs 북부/중부 지역
+2024년 초: 시장 안정화 조짐 (소량 데이터로 판단 제한적)
+
+영국 부동산 시장은 장기적으로 꾸준한 상승세를 보이고 있으나, 최근 금리 인상과 경제 불확실성으로 조정 국면에 있습니다.
+</code></pre>
+<h4 id="5-2-시각화-요청하기">5-2 시각화 요청하기</h4>
+<p><img alt="image.png" src="images/step-13.png" /></p>
+<p>Claude는 바로 시각화 된 그래프를 그리기 시작합니다.</p>
+<p><img alt="image.png" src="images/step-14.png" /></p>
+<p>이렇게 자연어 질의를 통한 응답을 바로 제공받을 수 있습니다.</p>
+<hr />
+<h3 id="결론">결론</h3>
+<p>본 실습 가이드는 ClickHouse Cloud와 MCP(Model Context Protocol)를 연동하여 AI 도구가 데이터베이스와 직접 상호작용할 수 있는 환경을 구축하는 전 과정을 상세히 다루었습니다. MCP 서버 설정부터 Claude와의 연결, 자연어 기반 데이터 분석까지 모든 단계를 실습 형태로 제시하였습니다. </p>
+<p>이를 통해 사용자는 복잡한 SQL 쿼리 작성 없이도 자연어로 영국 부동산 데이터의 트렌드 분석이나 시각화를 요청하고 즉각적인 인사이트를 얻을 수 있습니다. 이러한 AI 기반 데이터 처리 및 분석 환경은 데이터 엔지니어링과 분석 과정을 획기적으로 단순화하며, 기업의 의사결정 속도와 효율성을 크게 향상시킬 수 있습니다. </p>
+<hr />
+<h3 id="추가-mcp-clickhouse-fastmcp-버전-충돌-해결">추가: mcp-clickhouse FastMCP 버전 충돌 해결</h3>
+<p><strong>문제</strong></p>
+<pre><code class="language-text">TypeError: FastMCP.__init__() got an unexpected keyword argument 'dependencies'
+
+</code></pre>
+<p>mcp-clickhouse 패키지가 최신 FastMCP 버전과 호환되지 않는 문제가 발생할 수 있습니다</p>
+<p><strong>원인</strong></p>
+<ul>
+<li>mcp-clickhouse는 구버전 FastMCP의 <code>dependencies</code> 파라미터를 사용</li>
+<li>최신 FastMCP에서는 이 파라미터가 제거됨</li>
+<li>uv가 기본적으로 최신 버전을 설치하여 충돌 발생</li>
+</ul>
+<p><strong>해결 방법</strong></p>
+<p><strong>Claude Desktop 설정 수정</strong></p>
+<p><code>~/Library/Application Support/Claude/claude_desktop_config.json</code>:</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;mcp-clickhouse&quot;: {
+      &quot;command&quot;: &quot;uv&quot;,
+      &quot;args&quot;: [
+        &quot;run&quot;,
+        &quot;--with&quot;,
+        &quot;mcp-clickhouse&quot;,
+        &quot;--with&quot;,
+        &quot;fastmcp&lt;0.2.0&quot;,
+        &quot;--with&quot;,
+        &quot;pyarrow&quot;,
+        &quot;--python&quot;,
+        &quot;3.13&quot;,
+        &quot;mcp-clickhouse&quot;
+      ],
+      &quot;env&quot;: {
+        &quot;CLICKHOUSE_HOST&quot;: &quot;your-host.clickhouse.cloud&quot;,
+        &quot;CLICKHOUSE_USER&quot;: &quot;default&quot;,
+        &quot;CLICKHOUSE_PASSWORD&quot;: &quot;your-password&quot;,
+        &quot;CLICKHOUSE_DATABASE&quot;: &quot;default&quot;
+      }
+    }
+  }
+}
+
+</code></pre>
+<p>핵심 변경사항</p>
+<p><strong>Before:</strong></p>
+<pre><code class="language-text">&quot;--with&quot;, &quot;mcp-clickhouse&quot;,
+&quot;--with&quot;, &quot;pyarrow&quot;,
+
+</code></pre>
+<p><strong>After:</strong></p>
+<pre><code class="language-jsonc">&quot;--with&quot;, &quot;mcp-clickhouse&quot;,
+&quot;--with&quot;, &quot;fastmcp&lt;0.2.0&quot;,  // 추가
+&quot;--with&quot;, &quot;pyarrow&quot;,
+
+</code></pre>
+<p><strong>적용 순서</strong></p>
+<ol>
+<li>설정 파일 수정</li>
+<li>Claude Desktop 완전 종료</li>
+<li>Claude Desktop 재시작</li>
+<li>연결 확인</li>
+</ol>
+<p><strong>검증</strong></p>
+<p>터미널에서 직접 테스트:</p>
+<pre><code class="language-bash">uv run --with mcp-clickhouse --with &quot;fastmcp&lt;0.2.0&quot; --python 3.13 mcp-clickhouse
+
+</code></pre>
+<p>에러 없이 실행되고 입력을 기다리면 성공 (Ctrl+C로 종료)합니다.</p></div>
+  <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/chc/mcp-claude-desktop"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
+  <nav class="pager"><a class="step prev" href="../../../labs/chc/elasticity-idling/index.html"><span class="dir"><span class="en">← Previous</span><span class="ko">← 이전</span></span><span class="what">Elasticity and Idling in ClickHouse Cloud</span></a><a class="step next" href="../../../labs/chc/metabase/index.html"><span class="dir"><span class="en">Next →</span><span class="ko">다음 →</span></span><span class="what">Metabase Pro Integration with ClickHouse Cloud</span></a></nav>
+</main>
+
+<footer class="wrap">
+  <p><span class="en">Generated from the repository by <code>.github/scripts/build_site.py</code>. <a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a>, except where a directory says otherwise. <a href="https://github.com/litkhai/clickhouse-hols">Source on GitHub</a>.</span><span class="ko">저장소 내용에서 <code>.github/scripts/build_site.py</code>로 생성됩니다. <a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a>, 디렉토리에 별도 표기가 있는 경우는 예외입니다. <a href="https://github.com/litkhai/clickhouse-hols">GitHub 저장소</a>.</span></p>
+</footer>
+</body>
+</html>

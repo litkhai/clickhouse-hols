@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Failure Propagation in a ClickHouse Materialized View Chain · ClickHouse HOLs</title>
+<meta name="description" content="Failure Propagation in a ClickHouse Materialized View Chain — hands-on ClickHouse lab.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' fill='%23faff69'/><g fill='%23000'><rect x='10' y='12' width='8' height='40'/><rect x='22' y='12' width='8' height='40'/><rect x='34' y='12' width='8' height='40'/><rect x='46' y='28' width='8' height='8'/></g></svg>">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../../../index.html">
+      <span class="mark" aria-hidden="true"></span>ClickHouse HOLs
+    </a>
+    <div class="spacer"></div>
+    <div class="switch" role="group" aria-label="Language">
+      <button type="button" data-set-lang="ko" aria-pressed="false">KO</button>
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+    </div>
+    <div class="switch" role="group" aria-label="Theme">
+      <button type="button" data-set-theme="light" title="Light" aria-pressed="false">☀</button>
+      <button type="button" data-set-theme="auto" title="System" aria-pressed="true">◐</button>
+      <button type="button" data-set-theme="dark" title="Dark" aria-pressed="false">☾</button>
+    </div>
+    <a class="ghlink" href="https://github.com/litkhai/clickhouse-hols">GitHub</a>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <nav class="crumbs">
+    <a href="../../../index.html"><span class="en">All labs</span><span class="ko">전체 실습</span></a>
+    <span aria-hidden="true">/</span><code>workload/mv-chain-failure</code>
+    
+  </nav>
+  <div class="readme en" id="english"><h1 id="failure-propagation-in-a-clickhouse-materialized-view-chain">Failure Propagation in a ClickHouse Materialized View Chain</h1>
+<hr />
+<blockquote>
+<p><strong>Migrated, not verified.</strong> Moved on 2026-10-06 from the author's notes site (clickhouse.kr), as written there. The steps and numbers have not been re-run in this repository. The English text is an LLM-assisted translation of the Korean original.</p>
+</blockquote>
+<p>This is an experiment note that empirically verifies how errors in the middle of a ClickHouse Materialized View chain propagate. We built three independent and dependent chains and deliberately triggered a <code>toUInt32</code> conversion error. We confirmed two key phenomena: <strong>partial success within a chain</strong> and <strong>asymmetric failure propagation across chains</strong>. We analyse the cause from the viewpoint of nested INSERTs and Part activation timing, and summarise the defensive patterns and monitoring strategies that apply when designing ClickPipes/MV pipelines.</p>
+<hr />
+<h3 id="introduction-the-partial-success-trap-of-chained-mvs">Introduction: the "partial success" trap of chained MVs</h3>
+<p>When you run ClickHouse at the centre of a data pipeline, you often end up building a structure like this.</p>
+<blockquote>
+<p>source → mv1 → target1 → mv2 → target2 → mv3 → target3
+</p>
+</blockquote>
+<p>It looks like a simple ETL chain, but in practice it is a structure in which <strong>one INSERT fans out into several levels of nested INSERTs</strong>. A natural question follows.</p>
+<blockquote>
+<p>"If an error occurs in the middle of the chain, how far does the data remain, and from where does it disappear?"
+</p>
+</blockquote>
+<p>Many people intuitively assume "either everything rolls back or everything succeeds". But a ClickHouse MV is not a transaction; it is a <strong>block transformation pipeline</strong>, so the real behaviour is much more subtle. This article checks that quantitatively with an experiment that injects an error on purpose.</p>
+<hr />
+<h3 id="test-environment">Test environment</h3>
+<h4 id="version-and-database">Version and database</h4>
+<ul>
+<li><strong>ClickHouse version</strong>: 25.10.1.7140</li>
+<li><strong>Test database</strong>: <code>mv_chain_test</code></li>
+<li><strong>Test date</strong>: 2026-01-17</li>
+</ul>
+<h4 id="architecture">Architecture</h4>
+<p>We built three chains, each with a different purpose.</p>
+<ul>
+<li><strong>Chain 1 (normal two-stage chain)</strong>: the normal path that must succeed to the end</li>
+<li><strong>Chain 2 (chain with an error in the middle)</strong>: the second MV deliberately raises a <code>toUInt32</code> conversion error</li>
+<li><strong>Chain 3 (independent single MV)</strong>: a control separated from the other chains</li>
+</ul>
+<pre><code class="language-mermaid">%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#1f6feb', 'primaryTextColor': '#fff', 'primaryBorderColor': '#58a6ff', 'lineColor': '#90CAF9', 'background': '#0d1117', 'mainBkg': '#161b22', 'nodeBorder': '#30363d', 'clusterBkg': '#21262d', 'titleColor': '#f0f6fc'}}}%%
+flowchart LR
+    SRC[(&quot;source&quot;)] --&gt; M11[&quot;mv1_1&quot;]
+    M11 --&gt; T11[(&quot;target_mv1_1&quot;)]
+    T11 --&gt; M12[&quot;mv1_2&quot;]
+    M12 --&gt; T12[(&quot;target_mv1_2&quot;)]
+
+    SRC --&gt; M21[&quot;mv2_1&quot;]
+    M21 --&gt; T21[(&quot;target_mv2_1&quot;)]
+    T21 --&gt; M22[&quot;❌ mv2_2&lt;br/&gt;toUInt32 error&quot;]
+    M22 --&gt; T22[(&quot;target_mv2_2&quot;)]
+    T22 --&gt; M23[&quot;mv2_3&quot;]
+    M23 --&gt; T23[(&quot;target_mv2_3&quot;)]
+
+    SRC --&gt; M3[&quot;mv3&quot;]
+    M3 --&gt; T3[(&quot;target_mv3&quot;)]
+
+    style SRC fill:#1f6feb,stroke:#58a6ff,color:#fff
+    style M11 fill:#238636,stroke:#3fb950,color:#fff
+    style M12 fill:#238636,stroke:#3fb950,color:#fff
+    style M21 fill:#f0883e,stroke:#f0883e,color:#fff
+    style M22 fill:#d73a49,stroke:#f85149,color:#fff
+    style M23 fill:#6e40c9,stroke:#8957e5,color:#fff
+    style M3 fill:#238636,stroke:#3fb950,color:#fff
+    style T11 fill:#21262d,stroke:#30363d,color:#fff
+    style T12 fill:#21262d,stroke:#30363d,color:#fff
+    style T21 fill:#21262d,stroke:#30363d,color:#fff
+    style T22 fill:#21262d,stroke:#30363d,color:#fff
+    style T23 fill:#21262d,stroke:#30363d,color:#fff
+    style T3 fill:#21262d,stroke:#30363d,color:#fff
+
+</code></pre>
+<h4 id="mv-definition-summary">MV definition summary</h4>
+<p><strong>Chain 1 (normal chain)</strong></p>
+<ul>
+<li><code>mv1_1</code>: <code>source</code> → <code>target_mv1_1</code> (<code>data || '-step1'</code>)</li>
+<li><code>mv1_2</code>: <code>target_mv1_1</code> → <code>target_mv1_2</code> (<code>data || '-step2'</code>)</li>
+</ul>
+<p><strong>Chain 2 (error in the middle)</strong></p>
+<ul>
+<li><code>mv2_1</code>: <code>source</code> → <code>target_mv2_1</code> (<code>data || '-chain2-step1'</code>)</li>
+<li><code>mv2_2</code>: <code>target_mv2_1</code> → <code>target_mv2_2</code> (<code>toUInt32(data)</code>) ← ❌ where the error occurs</li>
+<li><code>mv2_3</code>: <code>target_mv2_2</code> → <code>target_mv2_3</code> (<code>parsed_value || '-step3'</code>)</li>
+</ul>
+<p><strong>Chain 3 (independent chain)</strong></p>
+<ul>
+<li><code>mv3</code>: <code>source</code> → <code>target_mv3</code> (<code>data || '-independent'</code>)</li>
+</ul>
+<hr />
+<h3 id="running-the-test-and-the-results">Running the test and the results</h3>
+<h4 id="the-insert-attempt">The insert attempt</h4>
+<pre><code class="language-sql">INSERT INTO source VALUES
+  (1, 'test1', '{&quot;key&quot;: &quot;value1&quot;}'),
+  (2, 'test2', '{&quot;key&quot;: &quot;value2&quot;}');
+
+</code></pre>
+<h4 id="the-error-that-occurred">The error that occurred</h4>
+<pre><code class="language-text">Code: 6. DB::Exception: Cannot parse string 'test1-chain2-step1' as UInt32:
+syntax error at begin of string.
+Note: there are toUInt32OrZero and toUInt32OrNull functions,
+which returns zero/NULL instead of throwing exception:
+while executing 'FUNCTION toUInt32(__table1.data :: 0)':
+while pushing to view mv_chain_test.mv2_2:
+while pushing to view mv_chain_test.mv2_1.
+
+</code></pre>
+<p>The "location clues" in the error are interesting. <code>while pushing to view mv2_2</code> is followed by <code>while pushing to view mv2_1</code>. In other words, from ClickHouse's point of view it was <strong>running mv2_2 as a nested stage of pushing mv2_1</strong>.</p>
+<h4 id="final-state-of-each-table">Final state of each table</h4>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Rows</th>
+<th>Result</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>source</strong></td>
+<td>2</td>
+<td>✅</td>
+<td>Source data inserted normally</td>
+</tr>
+<tr>
+<td>target_mv1_1</td>
+<td>0</td>
+<td>❌</td>
+<td>Start of Chain 1 — no data</td>
+</tr>
+<tr>
+<td>target_mv1_2</td>
+<td>0</td>
+<td>❌</td>
+<td>End of Chain 1 — no data</td>
+</tr>
+<tr>
+<td><strong>target_mv2_1</strong></td>
+<td><strong>2</strong></td>
+<td>⚠️</td>
+<td><strong>Chain 2 — data remains up to the stage before the error</strong></td>
+</tr>
+<tr>
+<td>target_mv2_2</td>
+<td>0</td>
+<td>❌</td>
+<td>Chain 2 — where the error occurred</td>
+</tr>
+<tr>
+<td>target_mv2_3</td>
+<td>0</td>
+<td>❌</td>
+<td>Chain 2 — stage after the error not executed</td>
+</tr>
+<tr>
+<td><strong>target_mv3</strong></td>
+<td><strong>2</strong></td>
+<td>✅</td>
+<td>Independent chain — fully succeeded</td>
+</tr>
+</tbody>
+</table>
+<h4 id="actual-written-rows-in-the-query-log">Actual written rows in the query log</h4>
+<pre><code class="language-text">event_time: 2026-01-17 02:31:24.833412
+type:       QueryStart
+tables:     [source, target_mv1_1, target_mv1_2,
+             target_mv2_1, target_mv2_2, target_mv2_3, target_mv3]
+
+event_time: 2026-01-17 02:31:24.995574
+type:       ExceptionWhileProcessing
+read_rows:  10
+written_rows: 8   ← the key point!
+
+</code></pre>
+<p>Even though an error occurred, <code>written_rows = 8</code>. The 2 source rows plus 3 successful MV targets (<code>source</code>, <code>target_mv2_1</code> and <code>target_mv3</code>, 2 rows each) = 8 rows. The query_log shows clearly that this is not "a total failure" but <strong>"a stop after some rows had already been written"</strong>.</p>
+<hr />
+<h3 id="three-key-findings">Three key findings</h3>
+<h4 id="1-partial-success-within-a-chain">1. Partial success within a chain</h4>
+<p>Chain 2 succeeded up to <code>mv2_1</code> and failed at <code>mv2_2</code>, but <strong>the data in <code>target_mv2_1</code> remained.</strong> So even within one chain, "the data up to the stage just before the error" can survive.</p>
+<pre><code class="language-mermaid">%%{init: {'theme': 'dark', 'themeVariables': { 'primaryTextColor': '#fff', 'lineColor': '#90CAF9', 'background': '#0d1117', 'mainBkg': '#161b22', 'titleColor': '#f0f6fc'}}}%%
+flowchart LR
+    A[&quot;source&lt;br/&gt;(2 rows ✅)&quot;] --&gt; B[&quot;mv2_1 runs ✅&quot;]
+    B --&gt; C[&quot;target_mv2_1&lt;br/&gt;(2 rows ✅ remain!)&quot;]
+    C --&gt; D[&quot;mv2_2 runs ❌&quot;]
+    D --&gt; E[&quot;target_mv2_2&lt;br/&gt;(0 rows)&quot;]
+    E --&gt; F[&quot;mv2_3 not run&quot;]
+
+    style A fill:#238636,stroke:#3fb950,color:#fff
+    style B fill:#238636,stroke:#3fb950,color:#fff
+    style C fill:#f0883e,stroke:#f0883e,color:#fff
+    style D fill:#d73a49,stroke:#f85149,color:#fff
+    style E fill:#6e40c9,stroke:#8957e5,color:#fff
+    style F fill:#6e40c9,stroke:#8957e5,color:#fff
+
+</code></pre>
+<h4 id="2-asymmetric-impact-across-chains">2. Asymmetric impact across chains</h4>
+<p>The three chains branching from the same source all show different results.</p>
+<table>
+<thead>
+<tr>
+<th>Chain</th>
+<th>Structure</th>
+<th>Result</th>
+<th>Presumed cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chain 1</td>
+<td>2 stages (nested)</td>
+<td>❌ Complete failure</td>
+<td>Error propagated while waiting on the nested INSERT</td>
+</tr>
+<tr>
+<td>Chain 2</td>
+<td>3 stages (contains the error)</td>
+<td>⚠️ Only stage 1 succeeded</td>
+<td>The mv2_1 Part had already been registered as active</td>
+</tr>
+<tr>
+<td>Chain 3</td>
+<td>1 stage (no nesting)</td>
+<td>✅ Complete success</td>
+<td>Independent execution, committed quickly</td>
+</tr>
+</tbody>
+</table>
+<h4 id="3-nested-inserts-are-not-atomic">3. Nested INSERTs are not atomic</h4>
+<p>In the flow <code>mv2_1</code> → <code>target_mv2_1</code> → <code>mv2_2</code>, the moment data enters <code>target_mv2_1</code> is <strong>separate</strong> from whether <code>mv2_2</code> succeeds. A nested INSERT is not a "single parent-child transaction"; it is closer to <strong>separate writes in which each stage independently creates a Part and registers it as active</strong>.</p>
+<hr />
+<h3 id="how-clickhouse-mvs-execute">How ClickHouse MVs execute</h3>
+<h4 id="an-mv-is-a-block-transformation-pipeline-not-a-trigger">An MV is a block transformation pipeline, not a trigger</h4>
+<p>A common misconception is that "an MV is post-processing triggered after the source commit". In reality:</p>
+<pre><code class="language-mermaid">%%{init: {'theme': 'dark', 'themeVariables': { 'primaryTextColor': '#fff', 'lineColor': '#90CAF9', 'background': '#0d1117', 'mainBkg': '#161b22', 'titleColor': '#f0f6fc'}}}%%
+flowchart TB
+    I[&quot;INSERT INTO source&quot;] --&gt; Q[&quot;Build the query plan&lt;br/&gt;identify the MVs that reference source&quot;]
+    Q --&gt; P[&quot;Block-wise transformation (parallel)&quot;]
+
+    P --&gt; W1[&quot;write source&quot;]
+    P --&gt; W2[&quot;mv1_1 transform → write target_mv1_1&lt;br/&gt;↳ nested: triggers mv1_2&quot;]
+    P --&gt; W3[&quot;mv2_1 transform → write target_mv2_1&lt;br/&gt;↳ nested: triggers mv2_2 ❌&quot;]
+    P --&gt; W4[&quot;mv3 transform → write target_mv3&quot;]
+
+    style I fill:#1f6feb,stroke:#58a6ff,color:#fff
+    style Q fill:#6e40c9,stroke:#8957e5,color:#fff
+    style P fill:#f0883e,stroke:#f0883e,color:#fff
+    style W1 fill:#238636,stroke:#3fb950,color:#fff
+    style W2 fill:#d73a49,stroke:#f85149,color:#fff
+    style W3 fill:#d73a49,stroke:#f85149,color:#fff
+    style W4 fill:#238636,stroke:#3fb950,color:#fff
+
+</code></pre>
+<p>The key is that <strong>the source write and all first-level MV writes happen in parallel in the same INSERT pipeline</strong>. And the write of each first-level MV triggers its own second-level MV again in nested form.</p>
+<h4 id="why-partial-success-happens-part-activation-timing">Why partial success happens: Part activation timing</h4>
+<p>On INSERT, ClickHouse's MergeTree does the following:</p>
+<ol>
+<li>Create a new Part in memory</li>
+<li><strong>Register the Part as active</strong> (from this point it is visible to SELECT)</li>
+<li>Flush to disk</li>
+</ol>
+<p>The problem is that an error in a nested INSERT can occur <strong>after the parent write's Part has already been registered as active</strong>.</p>
+<pre><code class="language-mermaid">%%{init: {'theme': 'dark', 'themeVariables': { 'primaryTextColor': '#fff', 'lineColor': '#90CAF9', 'background': '#0d1117', 'mainBkg': '#161b22', 'titleColor': '#f0f6fc'}}}%%
+sequenceDiagram
+    participant S as source
+    participant M21 as mv2_1
+    participant T21 as target_mv2_1
+    participant M22 as mv2_2
+
+    S-&gt;&gt;M21: transform block
+    M21-&gt;&gt;T21: create Part
+    T21-&gt;&gt;T21: ✅ registered as active (visible)
+    T21-&gt;&gt;M22: trigger nested INSERT
+    M22-&gt;&gt;M22: ❌ toUInt32 error
+    M22--&gt;&gt;T21: rollback signal
+    Note over T21: But the Part already registered&lt;br/&gt;as active is not removed
+
+</code></pre>
+<p>In contrast, <code>mv1_1</code> in Chain 1 had a long transformation and nested wait, and the whole transaction was treated as failed <strong>before its Part was registered as active</strong>, so nothing survived. In the end, the asymmetric result "Chain 1 failed / Chain 2 partially succeeded / Chain 3 succeeded" is explained by <strong>the difference in Part activation timing between chains</strong>.</p>
+<hr />
+<h3 id="implications-for-clickpipes--mv-pipelines">Implications for ClickPipes / MV pipelines</h3>
+<p>This experiment is not just a curiosity; it ties directly to real operational risks.</p>
+<h4 id="1-data-inconsistency-from-partial-success">1. Data inconsistency from partial success</h4>
+<p>When you run S3 → source → MV chains with ClickPipes and an error happens once in the middle:</p>
+<ul>
+<li><code>target_mv2_1</code> has data</li>
+<li>the stages from <code>target_mv2_2</code> onward have none</li>
+</ul>
+<p>If a downstream system refers only to <code>target_mv2_2</code>, it sees <strong>"data that does not exist"</strong>, and alerts and reports can go out of step.</p>
+<h4 id="2-harder-reprocessing">2. Harder reprocessing</h4>
+<p>Simply inserting from the source again accumulates duplicates in <code>target_mv2_1</code>. In the end, safe recovery requires knowing "how far the data remains and from where it must be refilled".</p>
+<h4 id="3-more-complex-monitoring">3. More complex monitoring</h4>
+<p>The more stages a chain has, the harder it is to trace "where it broke". Monitoring that compares per-stage row counts and last processing times is essential.</p>
+<hr />
+<h3 id="recommended-response-patterns">Recommended response patterns</h3>
+<h4 id="1-minimise-chain-length">1. Minimise chain length</h4>
+<p>Where possible, prefer <strong>a single MV that does the whole transformation at once</strong> over a multi-stage chain.</p>
+<pre><code class="language-sql">-- ❌ risky: 3-stage chain
+source → mv1 → target1 → mv2 → target2 → mv3 → target3
+
+-- ✅ recommended: do all the needed transformations in a single MV
+CREATE MATERIALIZED VIEW mv_all TO target_final
+AS SELECT
+    id,
+    transform1(data) AS step1,
+    transform2(transform1(data)) AS step2,
+    transform3(transform2(transform1(data))) AS step3
+FROM source;
+
+</code></pre>
+<h4 id="2-use-defensive-functions">2. Use defensive functions</h4>
+<p>ClickHouse has no SQL-level try-catch, so <strong>the <code>*OrZero</code> / <code>*OrNull</code> family of functions</strong> and <strong>WHERE pre-filters</strong> are effectively the standard defence.</p>
+<pre><code class="language-sql">-- ❌ risky version
+CREATE MATERIALIZED VIEW mv2_2 AS
+SELECT id, toUInt32(data) AS parsed_value
+FROM target_mv2_1;
+
+-- ✅ safe version
+CREATE MATERIALIZED VIEW mv2_2 AS
+SELECT id, toUInt32OrZero(data) AS parsed_value
+FROM target_mv2_1
+WHERE match(data, '^[0-9]+$');
+
+</code></pre>
+<h4 id="3-put-validation-columns-on-the-source-in-advance">3. Put validation columns on the source in advance</h4>
+<p>If you classify data that could cause conversion errors at the source, the MV "always sees only valid data".</p>
+<pre><code class="language-sql">CREATE TABLE source (
+    id UInt32,
+    data String,
+    json_data String,
+    data_is_numeric UInt8 DEFAULT match(data, '^[0-9]+$'),
+    json_is_valid UInt8 DEFAULT isValidJSON(json_data),
+    ts DateTime DEFAULT now()
+) ENGINE = MergeTree()
+ORDER BY id;
+
+CREATE MATERIALIZED VIEW mv2_1 AS
+SELECT ...
+FROM source
+WHERE data_is_numeric = 1 AND json_is_valid = 1;
+
+</code></pre>
+<h4 id="4-monitor-per-stage-row-counts">4. Monitor per-stage row counts</h4>
+<pre><code class="language-sql">SELECT 'source'        AS stage, count() AS rows, max(ts) AS last_ts FROM source
+UNION ALL
+SELECT 'target_mv2_1', count(), max(processed_at) FROM target_mv2_1
+UNION ALL
+SELECT 'target_mv2_2', count(), max(processed_at) FROM target_mv2_2;
+
+</code></pre>
+<p>It also helps to set up a query that detects mismatches automatically.</p>
+<pre><code class="language-sql">SELECT
+    (SELECT count() FROM source)       AS src,
+    (SELECT count() FROM target_mv2_1) AS t1,
+    (SELECT count() FROM target_mv2_2) AS t2,
+    src - t1 AS missing_in_t1,
+    t1  - t2 AS missing_in_t2;
+
+</code></pre>
+<h4 id="5-prepare-a-safe-reprocessing-query">5. Prepare a safe reprocessing query</h4>
+<p>When reprocessing from a partial-success state, the key is to "not touch rows that are already in".</p>
+<pre><code class="language-sql">INSERT INTO target_mv2_2
+SELECT
+    id,
+    'mv2_2' AS step,
+    toUInt32OrZero(data) AS parsed_value,
+    now() AS processed_at
+FROM target_mv2_1
+WHERE id NOT IN (SELECT id FROM target_mv2_2)
+  AND match(data, '^[0-9]+$');
+
+</code></pre>
+<hr />
+<h3 id="decision-flowchart">Decision flowchart</h3>
+<pre><code class="language-mermaid">%%{init: {'theme': 'dark', 'themeVariables': { 'primaryTextColor': '#fff', 'lineColor': '#90CAF9', 'background': '#0d1117', 'mainBkg': '#161b22', 'titleColor': '#f0f6fc'}}}%%
+flowchart TD
+    A[&quot;Need to design an MV chain&quot;] --&gt; B{&quot;2 stages or fewer?&quot;}
+    B --&gt;|yes| C{&quot;Casts or parsing in a middle stage?&quot;}
+    B --&gt;|no| D[&quot;Consider merging into a single MV&quot;]
+    C --&gt;|no| E[&quot;✅ Go ahead as is&quot;]
+    C --&gt;|yes| F[&quot;Apply OrZero/OrNull + WHERE filter&quot;]
+    F --&gt; G{&quot;Can it be pre-validated at the source?&quot;}
+    G --&gt;|yes| H[&quot;✅ Validation columns + MV filter&quot;]
+    G --&gt;|no| I[&quot;⚠️ Per-stage row-count monitoring is a must&quot;]
+    D --&gt; I
+
+    style A fill:#1f6feb,stroke:#58a6ff,color:#fff
+    style B fill:#6e40c9,stroke:#8957e5,color:#fff
+    style C fill:#6e40c9,stroke:#8957e5,color:#fff
+    style D fill:#f0883e,stroke:#f0883e,color:#fff
+    style E fill:#238636,stroke:#3fb950,color:#fff
+    style F fill:#f0883e,stroke:#f0883e,color:#fff
+    style G fill:#6e40c9,stroke:#8957e5,color:#fff
+    style H fill:#238636,stroke:#3fb950,color:#fff
+    style I fill:#d73a49,stroke:#f85149,color:#fff
+
+</code></pre>
+<hr />
+<h3 id="conclusion">Conclusion</h3>
+<p>What this experiment confirmed quantitatively:</p>
+<ol>
+<li><strong>Partial success within a chain really happens.</strong> Chain 2's <code>target_mv2_1</code> kept its data after the error.</li>
+<li><strong>An MV chain is not a single transaction.</strong> Each stage of a nested INSERT follows its own independent Part activation flow.</li>
+<li><strong>Results across chains are asymmetric.</strong> Differences in Part activation timing decided the fate of the chains branching from the same source.</li>
+<li><strong>ClickHouse has no try-catch.</strong> So defence has to combine "functions + pre-validation + monitoring".</li>
+</ol>
+<p>In practice, it is worth remembering:</p>
+<blockquote>
+<p><strong>"The stability of an MV chain should be judged not by whether errors never happen, but by whether the structure can recover when they do."</strong>
+</p>
+</blockquote>
+<p>Keeping chains short, not being afraid of <code>OrZero/OrNull</code>, and making per-stage row-count monitoring the default is the most realistic line of defence.</p>
+<hr />
+<h3 id="references">References</h3>
+<ul>
+<li><a href="https://clickhouse.com/docs/en/guides/developer/cascading-materialized-views">ClickHouse Materialized Views</a></li>
+<li><a href="https://clickhouse.com/docs/en/sql-reference/functions/type-conversion-functions">ClickHouse Type Conversion Functions (<code>toUInt32OrZero</code>, <code>toUInt32OrNull</code>)</a></li>
+<li><a href="https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/mergetree">ClickHouse MergeTree Engine</a></li>
+<li><a href="https://clickhouse.com/docs/en/integrations/clickpipes">ClickPipes Overview</a></li>
+</ul>
+<hr />
+<p><em>Test date: January 17, 2026 · ClickHouse 25.10.1.7140 · DB: <code>mv_chain_test</code></em></p>
+<hr /></div>
+  <div class="readme ko" id="한국어"><blockquote>
+<p><strong>이관본, 미검증.</strong> 2026-10-06 작성자의 노트 사이트(clickhouse.kr)에서 원문 그대로 옮겼습니다. 이 저장소에서 단계와 수치를 다시 실행하지 않았습니다. 영어본은 한국어 원문을 LLM 도움으로 번역한 것입니다.</p>
+</blockquote>
+<p>ClickHouse의 Materialized View 체인에서 중간 단계의 에러가 어떻게 전파되는지를 실증적으로 검증한 실험 노트입니다. 3개의 독립적·종속적 체인을 구성하고 의도적으로 <code>toUInt32</code> 변환 에러를 발생시킨 결과, <strong>체인 내 부분 성공(partial success)</strong> 과 <strong>체인 간 비대칭적 실패 전파</strong> 라는 두 가지 핵심 현상을 확인했습니다. Nested INSERT와 Part 활성화 타이밍의 관점에서 원인을 분석하고, ClickPipes/MV 파이프라인 설계 시 적용 가능한 방어적 패턴과 모니터링 전략을 정리했습니다.</p>
+<hr />
+<h3 id="들어가며-체인-mv의-부분-성공이라는-함정">들어가며: 체인 MV의 “부분 성공”이라는 함정</h3>
+<p>ClickHouse를 데이터 파이프라인의 중심에 두고 운영하다 보면 다음과 같은 구조를 자주 만들게 됩니다.</p>
+<blockquote>
+<p>source → mv1 → target1 → mv2 → target2 → mv3 → target3
+</p>
+</blockquote>
+<p>언뜻 보면 단순한 ETL 체인이지만, 실제로는 <strong>하나의 INSERT가 여러 단계의 nested INSERT로 확산</strong>되는 구조입니다. 그렇다면 자연스럽게 다음 질문이 따라옵니다.</p>
+<blockquote>
+<p>“체인 중간 단계에서 에러가 발생하면 데이터는 어디까지 남고, 어디부터 사라질까?”
+</p>
+</blockquote>
+<p>많은 사람들이 직관적으로 “전부 롤백되거나, 전부 성공하거나 둘 중 하나”라고 생각합니다. 하지만 ClickHouse의 MV는 트랜잭션이 아니라 <strong>블록 변환 파이프라인</strong>이기 때문에, 실제 동작은 그보다 훨씬 미묘합니다. 이 글에서는 의도적으로 에러를 주입한 실험을 통해 이 부분을 정량적으로 확인합니다.</p>
+<hr />
+<h3 id="테스트-환경">테스트 환경</h3>
+<h4 id="버전-및-데이터베이스">버전 및 데이터베이스</h4>
+<ul>
+<li><strong>ClickHouse 버전</strong>: 25.10.1.7140</li>
+<li><strong>테스트 데이터베이스</strong>: <code>mv_chain_test</code></li>
+<li><strong>테스트 수행일</strong>: 2026-01-17</li>
+</ul>
+<h4 id="아키텍처">아키텍처</h4>
+<p>3개의 체인을 구성했고, 각 체인은 의도가 다릅니다.</p>
+<ul>
+<li><strong>Chain 1 (정상 2단계 체인)</strong>: 끝까지 성공해야 하는 정상 경로</li>
+<li><strong>Chain 2 (중간 단계 에러 체인)</strong>: 두 번째 MV에서 의도적으로 <code>toUInt32</code> 변환 에러 발생</li>
+<li><strong>Chain 3 (독립 단일 MV)</strong>: 다른 체인과 분리된 통제군</li>
+</ul>
+<pre><code class="language-mermaid">%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#1f6feb', 'primaryTextColor': '#fff', 'primaryBorderColor': '#58a6ff', 'lineColor': '#90CAF9', 'background': '#0d1117', 'mainBkg': '#161b22', 'nodeBorder': '#30363d', 'clusterBkg': '#21262d', 'titleColor': '#f0f6fc'}}}%%
+flowchart LR
+    SRC[(&quot;source&quot;)] --&gt; M11[&quot;mv1_1&quot;]
+    M11 --&gt; T11[(&quot;target_mv1_1&quot;)]
+    T11 --&gt; M12[&quot;mv1_2&quot;]
+    M12 --&gt; T12[(&quot;target_mv1_2&quot;)]
+
+    SRC --&gt; M21[&quot;mv2_1&quot;]
+    M21 --&gt; T21[(&quot;target_mv2_1&quot;)]
+    T21 --&gt; M22[&quot;❌ mv2_2&lt;br/&gt;toUInt32 에러&quot;]
+    M22 --&gt; T22[(&quot;target_mv2_2&quot;)]
+    T22 --&gt; M23[&quot;mv2_3&quot;]
+    M23 --&gt; T23[(&quot;target_mv2_3&quot;)]
+
+    SRC --&gt; M3[&quot;mv3&quot;]
+    M3 --&gt; T3[(&quot;target_mv3&quot;)]
+
+    style SRC fill:#1f6feb,stroke:#58a6ff,color:#fff
+    style M11 fill:#238636,stroke:#3fb950,color:#fff
+    style M12 fill:#238636,stroke:#3fb950,color:#fff
+    style M21 fill:#f0883e,stroke:#f0883e,color:#fff
+    style M22 fill:#d73a49,stroke:#f85149,color:#fff
+    style M23 fill:#6e40c9,stroke:#8957e5,color:#fff
+    style M3 fill:#238636,stroke:#3fb950,color:#fff
+    style T11 fill:#21262d,stroke:#30363d,color:#fff
+    style T12 fill:#21262d,stroke:#30363d,color:#fff
+    style T21 fill:#21262d,stroke:#30363d,color:#fff
+    style T22 fill:#21262d,stroke:#30363d,color:#fff
+    style T23 fill:#21262d,stroke:#30363d,color:#fff
+    style T3 fill:#21262d,stroke:#30363d,color:#fff
+
+</code></pre>
+<h4 id="mv-정의-요약">MV 정의 요약</h4>
+<p><strong>Chain 1 (정상 체인)</strong></p>
+<ul>
+<li><code>mv1_1</code>: <code>source</code> → <code>target_mv1_1</code> (<code>data || '-step1'</code>)</li>
+<li><code>mv1_2</code>: <code>target_mv1_1</code> → <code>target_mv1_2</code> (<code>data || '-step2'</code>)</li>
+</ul>
+<p><strong>Chain 2 (중간 단계 에러)</strong></p>
+<ul>
+<li><code>mv2_1</code>: <code>source</code> → <code>target_mv2_1</code> (<code>data || '-chain2-step1'</code>)</li>
+<li><code>mv2_2</code>: <code>target_mv2_1</code> → <code>target_mv2_2</code> (<code>toUInt32(data)</code>) ← ❌ 에러 발생 지점</li>
+<li><code>mv2_3</code>: <code>target_mv2_2</code> → <code>target_mv2_3</code> (<code>parsed_value || '-step3'</code>)</li>
+</ul>
+<p><strong>Chain 3 (독립 체인)</strong></p>
+<ul>
+<li><code>mv3</code>: <code>source</code> → <code>target_mv3</code> (<code>data || '-independent'</code>)</li>
+</ul>
+<hr />
+<h3 id="테스트-실행과-결과">테스트 실행과 결과</h3>
+<h4 id="삽입-시도">삽입 시도</h4>
+<pre><code class="language-sql">INSERT INTO source VALUES
+  (1, 'test1', '{&quot;key&quot;: &quot;value1&quot;}'),
+  (2, 'test2', '{&quot;key&quot;: &quot;value2&quot;}');
+
+</code></pre>
+<h4 id="발생한-에러">발생한 에러</h4>
+<pre><code class="language-text">Code: 6. DB::Exception: Cannot parse string 'test1-chain2-step1' as UInt32:
+syntax error at begin of string.
+Note: there are toUInt32OrZero and toUInt32OrNull functions,
+which returns zero/NULL instead of throwing exception:
+while executing 'FUNCTION toUInt32(__table1.data :: 0)':
+while pushing to view mv_chain_test.mv2_2:
+while pushing to view mv_chain_test.mv2_1.
+
+</code></pre>
+<p>에러의 “위치 단서”가 흥미롭습니다. <code>while pushing to view mv2_2</code> 다음에 <code>while pushing to view mv2_1</code>이 따라옵니다. 즉 ClickHouse 입장에서는 <strong>mv2_1을 푸시하는 과정의 nested 단계로서 mv2_2를 실행</strong>하고 있었던 것입니다.</p>
+<h4 id="각-테이블의-최종-상태">각 테이블의 최종 상태</h4>
+<table>
+<thead>
+<tr>
+<th>테이블</th>
+<th>행 수</th>
+<th>결과</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>source</strong></td>
+<td>2</td>
+<td>✅</td>
+<td>원본 데이터 정상 삽입</td>
+</tr>
+<tr>
+<td>target_mv1_1</td>
+<td>0</td>
+<td>❌</td>
+<td>Chain 1 시작점 — 데이터 없음</td>
+</tr>
+<tr>
+<td>target_mv1_2</td>
+<td>0</td>
+<td>❌</td>
+<td>Chain 1 끝점 — 데이터 없음</td>
+</tr>
+<tr>
+<td><strong>target_mv2_1</strong></td>
+<td><strong>2</strong></td>
+<td>⚠️</td>
+<td><strong>Chain 2 — 에러 이전 단계까지 데이터 잔존</strong></td>
+</tr>
+<tr>
+<td>target_mv2_2</td>
+<td>0</td>
+<td>❌</td>
+<td>Chain 2 — 에러 발생 지점</td>
+</tr>
+<tr>
+<td>target_mv2_3</td>
+<td>0</td>
+<td>❌</td>
+<td>Chain 2 — 에러 이후 단계 미실행</td>
+</tr>
+<tr>
+<td><strong>target_mv3</strong></td>
+<td><strong>2</strong></td>
+<td>✅</td>
+<td>독립 체인 — 완전히 성공</td>
+</tr>
+</tbody>
+</table>
+<h4 id="query-log로-본-실제-written-rows">Query Log로 본 실제 written rows</h4>
+<pre><code class="language-text">event_time: 2026-01-17 02:31:24.833412
+type:       QueryStart
+tables:     [source, target_mv1_1, target_mv1_2,
+             target_mv2_1, target_mv2_2, target_mv2_3, target_mv3]
+
+event_time: 2026-01-17 02:31:24.995574
+type:       ExceptionWhileProcessing
+read_rows:  10
+written_rows: 8   ← 핵심!
+
+</code></pre>
+<p>에러가 발생했음에도 <code>written_rows = 8</code>입니다. 원본 2행 + 성공한 MV 3개(<code>source</code>, <code>target_mv2_1</code>, <code>target_mv3</code> 각각 2행) = 8행. <strong>"전체 실패"가 아니라 "일부는 이미 쓰여진 상태에서 중단된 것"</strong> 임을 query_log가 명확히 보여줍니다.</p>
+<hr />
+<h3 id="핵심-발견-3가지">핵심 발견 3가지</h3>
+<h4 id="1-체인-내-부분-성공-partial-success">1. 체인 내 부분 성공 (Partial Success)</h4>
+<p>Chain 2는 <code>mv2_1</code>까지 성공하고 <code>mv2_2</code>에서 실패했지만, <strong><code>target_mv2_1</code>의 데이터는 그대로 남았습니다.</strong> 즉 같은 체인 안에서도 “에러 직전 단계까지의 데이터”는 살아남을 수 있습니다.</p>
+<pre><code class="language-mermaid">%%{init: {'theme': 'dark', 'themeVariables': { 'primaryTextColor': '#fff', 'lineColor': '#90CAF9', 'background': '#0d1117', 'mainBkg': '#161b22', 'titleColor': '#f0f6fc'}}}%%
+flowchart LR
+    A[&quot;source&lt;br/&gt;(2 rows ✅)&quot;] --&gt; B[&quot;mv2_1 실행 ✅&quot;]
+    B --&gt; C[&quot;target_mv2_1&lt;br/&gt;(2 rows ✅ 잔존!)&quot;]
+    C --&gt; D[&quot;mv2_2 실행 ❌&quot;]
+    D --&gt; E[&quot;target_mv2_2&lt;br/&gt;(0 rows)&quot;]
+    E --&gt; F[&quot;mv2_3 미실행&quot;]
+
+    style A fill:#238636,stroke:#3fb950,color:#fff
+    style B fill:#238636,stroke:#3fb950,color:#fff
+    style C fill:#f0883e,stroke:#f0883e,color:#fff
+    style D fill:#d73a49,stroke:#f85149,color:#fff
+    style E fill:#6e40c9,stroke:#8957e5,color:#fff
+    style F fill:#6e40c9,stroke:#8957e5,color:#fff
+
+</code></pre>
+<h4 id="2-체인-간-비대칭적-영향">2. 체인 간 비대칭적 영향</h4>
+<p>같은 source에서 분기된 3개의 체인이 모두 다른 결과를 보입니다.</p>
+<table>
+<thead>
+<tr>
+<th>체인</th>
+<th>구조</th>
+<th>결과</th>
+<th>원인 추정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chain 1</td>
+<td>2단계 (nested 존재)</td>
+<td>❌ 완전 실패</td>
+<td>nested INSERT 대기 중 에러 전파</td>
+</tr>
+<tr>
+<td>Chain 2</td>
+<td>3단계 (에러 포함)</td>
+<td>⚠️ 1단계만 성공</td>
+<td>mv2_1 Part가 이미 active 등록됨</td>
+</tr>
+<tr>
+<td>Chain 3</td>
+<td>1단계 (nested 없음)</td>
+<td>✅ 완전 성공</td>
+<td>독립 실행, 빠르게 커밋 완료</td>
+</tr>
+</tbody>
+</table>
+<h4 id="3-nested-insert는-원자적이지-않다">3. Nested INSERT는 원자적이지 않다</h4>
+<p><code>mv2_1</code> → <code>target_mv2_1</code> → <code>mv2_2</code> 라는 흐름에서, <code>target_mv2_1</code>에 데이터가 들어가는 시점은 <code>mv2_2</code>의 성공 여부와 <strong>분리되어</strong> 있습니다. 즉 nested INSERT는 “부모-자식 단일 트랜잭션”이 아니라, <strong>각 단계가 독립적으로 Part를 생성하고 active 등록하는 별개의 쓰기</strong>에 가깝습니다.</p>
+<hr />
+<h3 id="clickhouse-mv-실행-메커니즘">ClickHouse MV 실행 메커니즘</h3>
+<h4 id="mv는-트리거가-아니라-블록-변환-파이프라인">MV는 트리거가 아니라 블록 변환 파이프라인</h4>
+<p>흔한 오해는 “MV는 source가 커밋된 후 트리거되는 후처리”라는 것입니다. 실제로는 다음과 같습니다.</p>
+<pre><code class="language-mermaid">%%{init: {'theme': 'dark', 'themeVariables': { 'primaryTextColor': '#fff', 'lineColor': '#90CAF9', 'background': '#0d1117', 'mainBkg': '#161b22', 'titleColor': '#f0f6fc'}}}%%
+flowchart TB
+    I[&quot;INSERT INTO source&quot;] --&gt; Q[&quot;쿼리 계획 수립&lt;br/&gt;source를 참조하는 MV 식별&quot;]
+    Q --&gt; P[&quot;블록 단위 변환 (병렬)&quot;]
+
+    P --&gt; W1[&quot;source 쓰기&quot;]
+    P --&gt; W2[&quot;mv1_1 변환 → target_mv1_1 쓰기&lt;br/&gt;↳ nested: mv1_2 트리거&quot;]
+    P --&gt; W3[&quot;mv2_1 변환 → target_mv2_1 쓰기&lt;br/&gt;↳ nested: mv2_2 트리거 ❌&quot;]
+    P --&gt; W4[&quot;mv3 변환 → target_mv3 쓰기&quot;]
+
+    style I fill:#1f6feb,stroke:#58a6ff,color:#fff
+    style Q fill:#6e40c9,stroke:#8957e5,color:#fff
+    style P fill:#f0883e,stroke:#f0883e,color:#fff
+    style W1 fill:#238636,stroke:#3fb950,color:#fff
+    style W2 fill:#d73a49,stroke:#f85149,color:#fff
+    style W3 fill:#d73a49,stroke:#f85149,color:#fff
+    style W4 fill:#238636,stroke:#3fb950,color:#fff
+
+</code></pre>
+<p>핵심은 <strong>source 쓰기와 모든 1차 MV 쓰기가 동일한 INSERT 파이프라인에서 병렬로 발생</strong>한다는 점입니다. 그리고 각 1차 MV의 쓰기는 자신의 2차 MV를 다시 nested 형태로 트리거합니다.</p>
+<h4 id="왜-부분-성공이-발생하는가-part-활성화-타이밍">왜 부분 성공이 발생하는가: Part 활성화 타이밍</h4>
+<p>ClickHouse의 MergeTree는 INSERT 시점에 다음을 수행합니다.</p>
+<ol>
+<li>새 Part를 메모리에 생성</li>
+<li>Part를 <strong>active 상태로 등록</strong> (이 시점부터 SELECT에서 보임)</li>
+<li>디스크에 flush</li>
+</ol>
+<p>문제는 nested INSERT의 에러가 발생하는 시점이 <strong>부모 쓰기의 Part가 이미 active로 등록된 이후</strong>일 수 있다는 것입니다.</p>
+<pre><code class="language-mermaid">%%{init: {'theme': 'dark', 'themeVariables': { 'primaryTextColor': '#fff', 'lineColor': '#90CAF9', 'background': '#0d1117', 'mainBkg': '#161b22', 'titleColor': '#f0f6fc'}}}%%
+sequenceDiagram
+    participant S as source
+    participant M21 as mv2_1
+    participant T21 as target_mv2_1
+    participant M22 as mv2_2
+
+    S-&gt;&gt;M21: 블록 변환
+    M21-&gt;&gt;T21: Part 생성
+    T21-&gt;&gt;T21: ✅ active 등록 (visible)
+    T21-&gt;&gt;M22: nested INSERT 트리거
+    M22-&gt;&gt;M22: ❌ toUInt32 에러
+    M22--&gt;&gt;T21: 롤백 신호
+    Note over T21: 그러나 이미 active로 등록된&lt;br/&gt;Part는 제거되지 않음
+
+</code></pre>
+<p>반면 Chain 1의 <code>mv1_1</code>은 변환과 nested 대기가 길어지면서 <strong>자신의 Part가 active로 등록되기 전에</strong> 전체 트랜잭션이 실패 처리되어 살아남지 못했습니다. 결국 “체인 1 실패 / 체인 2 부분 성공 / 체인 3 성공”이라는 비대칭 결과는 <strong>각 체인의 Part 활성화 타이밍 차이</strong> 로 설명됩니다.</p>
+<hr />
+<h3 id="clickpipes--mv-파이프라인에-주는-시사점">ClickPipes / MV 파이프라인에 주는 시사점</h3>
+<p>이번 실험은 단순한 호기심 차원의 이슈가 아니라, 다음과 같은 실제 운영 리스크와 직결됩니다.</p>
+<h4 id="1-부분-성공으로-인한-데이터-불일치">1. 부분 성공으로 인한 데이터 불일치</h4>
+<p>ClickPipes로 S3 → source → MV 체인을 운영 중일 때 중간 단계에서 한 번 에러가 나면:</p>
+<ul>
+<li><code>target_mv2_1</code>에는 데이터가 있고</li>
+<li><code>target_mv2_2</code> 이후 단계에는 데이터가 없음</li>
+</ul>
+<p>다운스트림 시스템이 <code>target_mv2_2</code>만 참조한다면 <strong>"존재하지 않는 데이터"</strong> 로 인식되어 알람·리포트가 어긋날 수 있습니다.</p>
+<h4 id="2-재처리의-난이도-증가">2. 재처리의 난이도 증가</h4>
+<p>단순히 source에서 다시 넣으면 <code>target_mv2_1</code>에 중복이 누적됩니다. 결국 “어디까지 남았고, 어디부터 다시 채워야 하는지”를 알아야 안전한 복구가 가능합니다.</p>
+<h4 id="3-모니터링의-복잡성">3. 모니터링의 복잡성</h4>
+<p>체인의 단계가 늘어날수록 “어디서 끊겼는지”를 추적하기 어려워집니다. 단계별 행 수와 최종 처리 시각을 비교하는 모니터링이 필수입니다.</p>
+<hr />
+<h3 id="권장-대응-패턴">권장 대응 패턴</h3>
+<h4 id="1-체인-길이-최소화">1. 체인 길이 최소화</h4>
+<p>가능하면 다단 체인 대신 <strong>단일 MV로 한 번에 변환</strong>하는 형태를 선호합니다.</p>
+<pre><code class="language-sql">-- ❌ 위험: 3단 체인
+source → mv1 → target1 → mv2 → target2 → mv3 → target3
+
+-- ✅ 권장: 단일 MV에서 필요한 변환을 모두 수행
+CREATE MATERIALIZED VIEW mv_all TO target_final
+AS SELECT
+    id,
+    transform1(data) AS step1,
+    transform2(transform1(data)) AS step2,
+    transform3(transform2(transform1(data))) AS step3
+FROM source;
+
+</code></pre>
+<h4 id="2-방어적-함수-사용">2. 방어적 함수 사용</h4>
+<p>ClickHouse는 SQL 레벨의 try-catch가 없기 때문에 <strong><code>*OrZero</code> / <code>*OrNull</code> 계열 함수</strong>와 <strong>WHERE 사전 필터</strong>가 사실상 표준 방어책입니다.</p>
+<pre><code class="language-sql">-- ❌ 위험한 버전
+CREATE MATERIALIZED VIEW mv2_2 AS
+SELECT id, toUInt32(data) AS parsed_value
+FROM target_mv2_1;
+
+-- ✅ 안전한 버전
+CREATE MATERIALIZED VIEW mv2_2 AS
+SELECT id, toUInt32OrZero(data) AS parsed_value
+FROM target_mv2_1
+WHERE match(data, '^[0-9]+$');
+
+</code></pre>
+<h4 id="3-검증-컬럼을-source에-미리-박아두기">3. 검증 컬럼을 source에 미리 박아두기</h4>
+<p>변환 에러를 일으킬 만한 데이터를 source 단에서 미리 분류해 두면, MV는 "항상 유효한 데이터만" 보게 됩니다.</p>
+<pre><code class="language-sql">CREATE TABLE source (
+    id UInt32,
+    data String,
+    json_data String,
+    data_is_numeric UInt8 DEFAULT match(data, '^[0-9]+$'),
+    json_is_valid UInt8 DEFAULT isValidJSON(json_data),
+    ts DateTime DEFAULT now()
+) ENGINE = MergeTree()
+ORDER BY id;
+
+CREATE MATERIALIZED VIEW mv2_1 AS
+SELECT ...
+FROM source
+WHERE data_is_numeric = 1 AND json_is_valid = 1;
+
+</code></pre>
+<h4 id="4-단계별-행-수-모니터링">4. 단계별 행 수 모니터링</h4>
+<pre><code class="language-sql">SELECT 'source'        AS stage, count() AS rows, max(ts) AS last_ts FROM source
+UNION ALL
+SELECT 'target_mv2_1', count(), max(processed_at) FROM target_mv2_1
+UNION ALL
+SELECT 'target_mv2_2', count(), max(processed_at) FROM target_mv2_2;
+
+</code></pre>
+<p>불일치 자동 감지 쿼리도 함께 구성해 두면 좋습니다.</p>
+<pre><code class="language-sql">SELECT
+    (SELECT count() FROM source)       AS src,
+    (SELECT count() FROM target_mv2_1) AS t1,
+    (SELECT count() FROM target_mv2_2) AS t2,
+    src - t1 AS missing_in_t1,
+    t1  - t2 AS missing_in_t2;
+
+</code></pre>
+<h4 id="5-안전한-재처리-쿼리-준비">5. 안전한 재처리 쿼리 준비</h4>
+<p>부분 성공 상태에서 재처리할 때는 “이미 들어간 행은 건드리지 않는” 방식이 핵심입니다.</p>
+<pre><code class="language-sql">INSERT INTO target_mv2_2
+SELECT
+    id,
+    'mv2_2' AS step,
+    toUInt32OrZero(data) AS parsed_value,
+    now() AS processed_at
+FROM target_mv2_1
+WHERE id NOT IN (SELECT id FROM target_mv2_2)
+  AND match(data, '^[0-9]+$');
+
+</code></pre>
+<hr />
+<h3 id="의사결정-플로우차트">의사결정 플로우차트</h3>
+<pre><code class="language-mermaid">%%{init: {'theme': 'dark', 'themeVariables': { 'primaryTextColor': '#fff', 'lineColor': '#90CAF9', 'background': '#0d1117', 'mainBkg': '#161b22', 'titleColor': '#f0f6fc'}}}%%
+flowchart TD
+    A[&quot;MV 체인을 설계해야 한다&quot;] --&gt; B{&quot;단계 수가 2단 이하인가?&quot;}
+    B --&gt;|예| C{&quot;중간 단계에 형변환·파싱 있나?&quot;}
+    B --&gt;|아니오| D[&quot;단일 MV로 통합 검토&quot;]
+    C --&gt;|아니오| E[&quot;✅ 그대로 진행&quot;]
+    C --&gt;|예| F[&quot;OrZero/OrNull + WHERE 필터 적용&quot;]
+    F --&gt; G{&quot;source 단 사전 검증 가능?&quot;}
+    G --&gt;|예| H[&quot;✅ 검증 컬럼 + MV 필터&quot;]
+    G --&gt;|아니오| I[&quot;⚠️ 단계별 행수 모니터링 필수&quot;]
+    D --&gt; I
+
+    style A fill:#1f6feb,stroke:#58a6ff,color:#fff
+    style B fill:#6e40c9,stroke:#8957e5,color:#fff
+    style C fill:#6e40c9,stroke:#8957e5,color:#fff
+    style D fill:#f0883e,stroke:#f0883e,color:#fff
+    style E fill:#238636,stroke:#3fb950,color:#fff
+    style F fill:#f0883e,stroke:#f0883e,color:#fff
+    style G fill:#6e40c9,stroke:#8957e5,color:#fff
+    style H fill:#238636,stroke:#3fb950,color:#fff
+    style I fill:#d73a49,stroke:#f85149,color:#fff
+
+</code></pre>
+<hr />
+<h3 id="결론">결론</h3>
+<p>이번 실험에서 정량적으로 확인한 것은 다음과 같습니다.</p>
+<ol>
+<li><strong>체인 내 부분 성공이 실제로 발생한다.</strong> Chain 2의 <code>target_mv2_1</code>은 에러 이후에도 데이터를 보유했다.</li>
+<li><strong>MV 체인은 단일 트랜잭션이 아니다.</strong> Nested INSERT의 각 단계는 독립적인 Part 활성화 흐름을 따른다.</li>
+<li><strong>체인 간 결과는 비대칭이다.</strong> Part 활성화 타이밍 차이로 같은 source에서 분기된 체인들의 운명이 갈렸다.</li>
+<li><strong>ClickHouse는 try-catch가 없다.</strong> 따라서 방어는 “함수 + 사전 검증 + 모니터링”의 조합으로 풀어야 한다.</li>
+</ol>
+<p>실무적으로는 다음을 기억해 두면 좋습니다.</p>
+<blockquote>
+<p><strong>"MV 체인의 안정성은 ‘에러가 안 나는 것’이 아니라 ‘에러가 나도 복구할 수 있는 구조인가’로 평가해야 한다."</strong>
+</p>
+</blockquote>
+<p>체인 길이를 짧게 유지하고, <code>OrZero/OrNull</code>을 두려워하지 말고, 단계별 행 수 모니터링을 기본값으로 가져가는 것이 가장 현실적인 방어선입니다.</p>
+<hr />
+<h3 id="참고-자료">참고 자료</h3>
+<ul>
+<li><a href="https://clickhouse.com/docs/en/guides/developer/cascading-materialized-views">ClickHouse Materialized Views</a></li>
+<li><a href="https://clickhouse.com/docs/en/sql-reference/functions/type-conversion-functions">ClickHouse Type Conversion Functions (<code>toUInt32OrZero</code>, <code>toUInt32OrNull</code>)</a></li>
+<li><a href="https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/mergetree">ClickHouse MergeTree Engine</a></li>
+<li><a href="https://clickhouse.com/docs/en/integrations/clickpipes">ClickPipes Overview</a></li>
+</ul>
+<hr />
+<p><em>테스트 수행일: 2026년 1월 17일 · ClickHouse 25.10.1.7140 · DB: <code>mv_chain_test</code></em></p></div>
+  <p class="src"><a href="https://github.com/litkhai/clickhouse-hols/tree/main/workload/mv-chain-failure"><span class="en">Open this lab on GitHub →</span><span class="ko">GitHub에서 이 실습 열기 →</span></a></p>
+  <nav class="pager"><a class="step prev" href="../../../labs/workload/cascading-mv-ttl/index.html"><span class="dir"><span class="en">← Previous</span><span class="ko">← 이전</span></span><span class="what">Data Lifecycle Management with Cascading Materialized Views and TTL</span></a><span class="step empty"></span></nav>
+</main>
+
+<footer class="wrap">
+  <p><span class="en">Generated from the repository by <code>.github/scripts/build_site.py</code>. <a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a>, except where a directory says otherwise. <a href="https://github.com/litkhai/clickhouse-hols">Source on GitHub</a>.</span><span class="ko">저장소 내용에서 <code>.github/scripts/build_site.py</code>로 생성됩니다. <a href="https://github.com/litkhai/clickhouse-hols/blob/main/LICENSE">MIT</a>, 디렉토리에 별도 표기가 있는 경우는 예외입니다. <a href="https://github.com/litkhai/clickhouse-hols">GitHub 저장소</a>.</span></p>
+</footer>
+</body>
+</html>
