@@ -5,7 +5,7 @@
 
 -- Projection 1: 카테고리별 분석
 ALTER TABLE projection_test.sales_events
-ADD PROJECTION category_analysis
+ADD PROJECTION IF NOT EXISTS category_analysis
 (
     SELECT
         category,
@@ -18,19 +18,16 @@ ADD PROJECTION category_analysis
     GROUP BY category, country, month
 );
 
--- Projection 구체화 (비동기)
+-- Projection 구체화. mutations_sync = 1: 끝날 때까지 기다린다
+-- (기본값 0은 백그라운드로 돌아, 04가 구체화되지 않은 파트를 읽을 수 있다)
 ALTER TABLE projection_test.sales_events
-MATERIALIZE PROJECTION category_analysis;
-
--- 동기 구체화 (테스트 시 사용)
--- ALTER TABLE projection_test.sales_events
--- MATERIALIZE PROJECTION category_analysis
--- SETTINGS mutations_sync = 1;
+MATERIALIZE PROJECTION category_analysis
+SETTINGS mutations_sync = 1;
 
 
 -- Projection 2: 브랜드별 일별 통계
 ALTER TABLE projection_test.sales_events
-ADD PROJECTION brand_daily_stats
+ADD PROJECTION IF NOT EXISTS brand_daily_stats
 (
     SELECT
         brand,
@@ -44,12 +41,8 @@ ADD PROJECTION brand_daily_stats
 
 -- Projection 구체화
 ALTER TABLE projection_test.sales_events
-MATERIALIZE PROJECTION brand_daily_stats;
-
--- 동기 구체화 (테스트 시 사용)
--- ALTER TABLE projection_test.sales_events
--- MATERIALIZE PROJECTION brand_daily_stats
--- SETTINGS mutations_sync = 1;
+MATERIALIZE PROJECTION brand_daily_stats
+SETTINGS mutations_sync = 1;
 
 
 -- Projection 목록 확인

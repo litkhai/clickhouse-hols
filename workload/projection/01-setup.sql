@@ -32,6 +32,9 @@ ENGINE = MergeTree()
 PARTITION BY toYYYYMM(event_time)
 ORDER BY (event_time, user_id, product_id);
 
+-- 재실행해도 1000만 건을 유지
+TRUNCATE TABLE projection_test.sales_events;
+
 -- 테스트 데이터 생성 (1000만 건)
 INSERT INTO projection_test.sales_events
 SELECT

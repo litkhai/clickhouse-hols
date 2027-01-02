@@ -8,6 +8,8 @@
 
 > **Related notes** (Korean): [ClickHouse 입수와 데이터 저장 (Ingestion & Merge)](https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-ingestion-merge/) · [ClickHouse Upsert 메커니즘의 발전 과정](https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-upsert/) · [ClickHouse의 FINAL 키워드](https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-final/)
 
+Verified on 26.8.39.19 and 26.12.1.2964, 2027-01-02 (every `0N-*.sql` in order, twice on one server; Docker, 12 CPUs, 3 GiB).
+
 A hands-on lab for the behaviour that surprises most ReplacingMergeTree users: deduplication is a **merge-time** side effect, not a write-time guarantee. Until parts merge, duplicate rows are visible, and every query that omits `FINAL` reads them.
 
 ### 📋 Overview
@@ -58,7 +60,7 @@ Three inserts of the same keys, each landing in its own part, then the same `SEL
 
 #### 3. Large Scale Tests (03-large-scale-tests.sql)
 
-100,000 initial rows, then overlapping update batches (500k and 1M row inserts), with part counts captured after each batch. Shows how duplicate exposure grows with ingest rate rather than staying constant.
+Three inserts of 1M, 500k and 100k rows over 100k, 50k and 10k keys. Each insert lands as a part with one row per key, because `optimize_on_insert` (on by default) collapses duplicates inside a single insert block. Duplicates *between* inserts stay: 160,000 rows for 100,000 keys.
 
 #### 4. Consistency Checks (04-consistency-checks.sql)
 
@@ -70,7 +72,18 @@ Per-key row counts, total row counts, and aggregate results computed both ways. 
 
 #### 6. Optimization (06-optimization.sql)
 
-`OPTIMIZE TABLE FINAL` before/after state on both tables, then the `argMax`-based rewrite that returns the latest version per key without `FINAL` and without waiting for a merge.
+The `argMax` rewrite while duplicates are still there: it returns the same rows and totals as `FINAL`. Then `OPTIMIZE TABLE FINAL` and the state after it: one part, 100,000 rows, with or without `FINAL`.
+
+On these 160,000 rows `FINAL` was the cheaper of the two for the whole-table total, and the two were level for a single key (median of 15 runs, merges stopped):
+
+| Query | 26.8.39.19 | 26.12.1.2964 |
+|---|---|---|
+| Total, `FINAL` | 8 ms, 2.6 MiB | 8 ms, 2.6 MiB |
+| Total, `argMax` | 32 ms, 21.4 MiB | 17 ms, 20.1 MiB |
+| One key, `FINAL` | 3 ms | 2 ms |
+| One key, `argMax` | 2 ms | 2 ms |
+
+For larger tables and more versions of ClickHouse, see [workload/final-across-versions](../final-across-versions/).
 
 #### 7. Monitoring (07-monitoring.sql)
 
@@ -78,9 +91,10 @@ Production-shaped queries: part-state monitoring, a duplicate-exposure check tha
 
 ### 🔑 Key Learning Points
 
-- `ReplacingMergeTree` collapses duplicates **when parts merge**, on an unspecified schedule — never on insert
+- `ReplacingMergeTree` collapses duplicates **when parts merge**, on an unspecified schedule. An insert collapses duplicates only within its own block
 - Reads without `FINAL` can return several versions of one key; aggregates over them are wrong, not approximate
-- `FINAL` is correct but costs a merge-on-read; `argMax` over the version column is often cheaper for a specific access pattern
+- `FINAL` is correct and merges on read; `argMax` over the version column gives the same answer but was not cheaper here. Measure both on your own query
+- When two versions of a key carry the same `updated_at`, `FINAL` keeps the last inserted row and `argMax` may return either. Use a version column that cannot tie
 - `OPTIMIZE TABLE FINAL` is a manual, whole-table rewrite. It is a maintenance operation, not a query-time fix
 - Duplicate exposure scales with insert frequency: more parts arriving means more windows where reads see duplicates
 - Comparing `count()` with and without `FINAL` is a cheap production canary for this class of bug
@@ -95,7 +109,7 @@ replacingmergetree/
 ├── 03-large-scale-tests.sql      # Overlapping batches up to 1M rows
 ├── 04-consistency-checks.sql     # Row counts and aggregates, with/without FINAL
 ├── 05-merge-monitoring.sql       # parts, merges, part_log, merge settings
-├── 06-optimization.sql           # OPTIMIZE TABLE FINAL and the argMax rewrite
+├── 06-optimization.sql           # the argMax rewrite, then OPTIMIZE TABLE FINAL
 ├── 07-monitoring.sql             # Operational monitoring queries
 └── 99-cleanup.sql                # Drop the test tables and database
 ```
@@ -112,6 +126,7 @@ replacingmergetree/
 - The scripts assume the `blog_test` database is free to create and drop
 - `02` and `03` truncate their tables at the top, so they are safe to re-run
 - Merge timing is not deterministic; if duplicates have already collapsed when you reach `04`, re-run `03` and query immediately
+- `05` and `07` run `SYSTEM FLUSH LOGS`, so the user needs that privilege; without it, a new server has no `system.part_log` or `system.query_log` yet
 - `99-cleanup.sql` is destructive and separate on purpose
 
 ---
@@ -119,6 +134,8 @@ replacingmergetree/
 ## 한국어
 
 > **관련 글**: [ClickHouse 입수와 데이터 저장 (Ingestion & Merge)](https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-ingestion-merge/) · [ClickHouse Upsert 메커니즘의 발전 과정](https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-upsert/) · [ClickHouse의 FINAL 키워드](https://clickhouse.litkhai.dev/articles/core-architecture/clickhouse-final/)
+
+26.8.39.19와 26.12.1.2964에서 검증, 2027-01-02 (`0N-*.sql` 전체를 순서대로, 한 서버에서 두 번 실행. Docker, CPU 12개, 3 GiB).
 
 ReplacingMergeTree에서 가장 많이 오해되는 지점을 직접 확인하는 실습입니다: 중복 제거는 쓰기 시점의 보장이 아니라 **머지 시점**의 부수 효과입니다. 파트가 머지되기 전까지 중복 행은 그대로 보이고, `FINAL`을 생략한 모든 쿼리가 그 중복을 읽습니다.
 
@@ -155,17 +172,18 @@ clickhouse-client --queries-file 99-cleanup.sql
 
 1. **01-setup.sql** — `blog_test` 데이터베이스와 `ReplacingMergeTree(updated_at)` 테이블 2개 생성 (`ORDER BY (user_id, event_type)`)
 2. **02-basic-operations.sql** — 같은 키를 3번 삽입해 각각 별도 파트를 만든 뒤 `FINAL` 유무 비교. 버전 컬럼이 삽입 시 중복을 제거하지 않음을 최소 예제로 확인
-3. **03-large-scale-tests.sql** — 초기 10만 행 후 겹치는 업데이트 배치(50만·100만 행), 배치별 파트 수 기록. 중복 노출이 적재 속도에 따라 늘어남을 확인
+3. **03-large-scale-tests.sql** — 키 10만·5만·1만 개에 대해 100만·50만·10만 행을 세 번 삽입. INSERT 블록 안의 중복은 `optimize_on_insert`(기본 켜짐)가 합치므로 파트마다 키당 한 행만 남지만, INSERT *사이*의 중복은 남아 키 10만 개에 16만 행이 됨
 4. **04-consistency-checks.sql** — 키별 행 수, 전체 행 수, 집계 결과를 양쪽으로 비교. 특히 집계는 `FINAL` 없이는 오래된 값이 아니라 **틀린 값**이 나옵니다
 5. **05-merge-monitoring.sql** — 파트 경과 시간이 포함된 `system.parts`, 진행 중 머지(`system.merges`), 머지 히스토리(`system.part_log`), 머지 시작 조건 설정
-6. **06-optimization.sql** — 두 테이블의 `OPTIMIZE TABLE FINAL` 전후 상태, 그리고 머지를 기다리지 않고 키별 최신 버전을 얻는 `argMax` 재작성
+6. **06-optimization.sql** — 중복이 남아 있는 상태에서 `argMax` 재작성이 `FINAL`과 같은 행·합계를 내는지 확인한 뒤 `OPTIMIZE TABLE FINAL` 실행(파트 1개, 10만 행). 이 16만 행에서 전체 합계는 `FINAL`이 더 쌌고(두 버전 모두 8 ms·2.6 MiB, `argMax`는 26.8에서 32 ms, 26.12에서 17 ms·약 20 MiB), 키 하나 조회는 비슷했음(2–3 ms). 15회 중앙값, 머지 중지 상태. 더 큰 테이블은 [workload/final-across-versions](../final-across-versions/) 참고
 7. **07-monitoring.sql** — 운영용 쿼리: 파트 상태 모니터링, `FINAL` 유무 행 수 비교를 통한 중복 노출 점검, `query_log` 기반 성능 비교, 테이블별 통계
 
 ### 🔑 핵심 학습 포인트
 
-- `ReplacingMergeTree`는 **파트가 머지될 때** 중복을 정리하며, 그 시점은 명시되지 않습니다 — 삽입 시점이 아닙니다
+- `ReplacingMergeTree`는 **파트가 머지될 때** 중복을 정리하며, 그 시점은 명시되지 않습니다. 삽입은 자기 블록 안의 중복만 합칩니다
 - `FINAL` 없는 읽기는 한 키의 여러 버전을 반환할 수 있고, 그 위의 집계는 근사값이 아니라 오답입니다
-- `FINAL`은 정확하지만 읽기 시점 머지 비용을 냅니다. 특정 접근 패턴에서는 버전 컬럼에 대한 `argMax`가 더 저렴합니다
+- `FINAL`은 정확하며 읽을 때 병합합니다. 버전 컬럼에 대한 `argMax`도 같은 답을 내지만 여기서는 더 싸지 않았습니다. 자신의 쿼리로 둘 다 측정하세요
+- 한 키의 두 버전이 같은 `updated_at`을 가지면 `FINAL`은 마지막에 삽입한 행을, `argMax`는 둘 중 아무 행이나 반환할 수 있습니다. 값이 겹치지 않는 버전 컬럼을 쓰세요
 - `OPTIMIZE TABLE FINAL`은 전체 테이블을 수동으로 재작성하는 유지보수 작업입니다 — 쿼리 시점의 해결책이 아닙니다
 - 중복 노출은 삽입 빈도에 비례합니다: 파트가 자주 생길수록 읽기가 중복을 보는 구간이 늘어납니다
 - `FINAL` 유무의 `count()` 비교는 이 부류의 버그를 잡는 값싼 프로덕션 카나리아입니다
@@ -182,6 +200,7 @@ clickhouse-client --queries-file 99-cleanup.sql
 - 스크립트는 `blog_test` 데이터베이스를 생성·삭제할 수 있다고 가정합니다
 - `02`, `03`은 시작 시 테이블을 TRUNCATE하므로 재실행이 안전합니다
 - 머지 시점은 결정적이지 않습니다. `04`에 도달했을 때 이미 중복이 정리됐다면 `03`을 다시 실행하고 곧바로 조회하세요
+- `05`, `07`은 `SYSTEM FLUSH LOGS`를 실행하므로 해당 권한이 필요합니다. 새로 띄운 서버에는 `system.part_log`, `system.query_log`가 아직 없기 때문입니다
 - `99-cleanup.sql`은 파괴적 작업이므로 의도적으로 분리해 두었습니다
 
 ---

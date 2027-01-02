@@ -30,6 +30,9 @@ FROM (
         (SELECT count(*) FROM blog_test.user_events_large FINAL) as count_with_final
 );
 
+-- system.*_log는 첫 flush 때 만들어진다. 새 서버에서도 아래 조회가 되도록 먼저 flush
+SYSTEM FLUSH LOGS;
+
 -- 쿼리 성능 비교 (query_log 확인)
 SELECT
     query,

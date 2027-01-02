@@ -3,6 +3,9 @@
 -- 6. 쿼리 성능 모니터링
 -- ============================================
 
+-- system.*_log는 첫 flush 때 만들어진다. 새 서버에서도 아래 조회가 되도록 먼저 flush
+SYSTEM FLUSH LOGS;
+
 -- 최근 쿼리 성능 확인
 SELECT
     query_duration_ms,
@@ -26,11 +29,12 @@ SELECT
     query_duration_ms,
     read_rows,
     formatReadableSize(read_bytes) as read_size,
-    ProfileEvents['SelectedProjectionParts'] as projection_parts_used,
+    projections as projections_used,
     substring(query, 1, 80) as query_preview
 FROM system.query_log
 WHERE
-    database = 'projection_test'
+    has(databases, 'projection_test')
+    AND query_kind = 'Select'
     AND type = 'QueryFinish'
     AND event_time > now() - INTERVAL 1 HOUR
 ORDER BY event_time DESC
@@ -39,7 +43,7 @@ LIMIT 20;
 
 -- 쿼리 통계 비교 (Projection 사용 vs 미사용)
 SELECT
-    if(ProfileEvents['SelectedProjectionParts'] > 0, 'With Projection', 'Without Projection') as query_type,
+    if(notEmpty(projections), 'With Projection', 'Without Projection') as query_type,
     count() as query_count,
     round(avg(query_duration_ms), 2) as avg_duration_ms,
     round(avg(read_rows), 0) as avg_rows_read,
@@ -47,7 +51,8 @@ SELECT
     formatReadableSize(round(avg(memory_usage), 0)) as avg_memory
 FROM system.query_log
 WHERE
-    database = 'projection_test'
+    has(databases, 'projection_test')
+    AND query_kind = 'Select'
     AND type = 'QueryFinish'
     AND event_time > now() - INTERVAL 1 HOUR
     AND query LIKE '%sales_events%'
@@ -60,12 +65,13 @@ SELECT
     query_duration_ms,
     read_rows,
     formatReadableSize(read_bytes) as read_size,
-    ProfileEvents['SelectedProjectionParts'] as projection_parts,
+    projections,
     exception,
     substring(query, 1, 150) as query_preview
 FROM system.query_log
 WHERE
-    database = 'projection_test'
+    has(databases, 'projection_test')
+    AND query_kind = 'Select'
     AND type = 'QueryFinish'
     AND event_time > now() - INTERVAL 1 HOUR
     AND query_duration_ms > 1000
